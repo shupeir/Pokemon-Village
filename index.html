@@ -1323,6 +1323,20 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .re-buy-block{ display:flex; flex-direction:column; gap:5px; }
 .re-full-note{ margin-top:0; font-size:12px; font-weight:700; color:#8A3A0A; text-align:center; line-height:1.4; }
 
+/* ── 보유 골드 부족(is-poor): 구매 버튼은 흑백·저채도, 가격 숫자(.price-num)만 선명한 빨간색 ──
+   버튼에 filter: grayscale()을 걸면 안쪽 빨간 숫자까지 회색이 되므로 배경·테두리·글자색을 개별 지정한다. */
+.btn.primary.is-poor{
+  background: linear-gradient(180deg,#ECECEC 0%, #C2C2C2 100%);
+  border-color:#4A4A4A;
+  box-shadow:0 3px 0 #3A3A3A, inset 0 2px 0 rgba(255,255,255,.6);
+  color:#3F3F3F; text-shadow:0 1px 0 rgba(255,255,255,.35);
+  filter:none;
+}
+.btn.primary.is-poor .buy-label{ color:#3F3F3F; text-shadow:0 1px 0 rgba(255,255,255,.35); }
+.btn.primary.is-poor .price,
+.btn.primary.is-poor .price .price-num{ color:#C62828; text-shadow:none; }
+.btn.primary.is-poor .price .ico{ filter:grayscale(1) contrast(.9); opacity:.7; }
+
 /* ── care : all owned pokemon cards ── */
 .care-list{ display:flex; flex-direction:column; gap:20px; padding-top:12px; }
 .care-item{ margin-top:0; }
@@ -2830,8 +2844,8 @@ function onPoke(ev){
   const bar = $('#sceneBar');
   if (bar) popClass(bar, 'bump', 320);
   updateHomeSlotCard(partner, after);       // 홈 '내 포켓몬' 카드 하트/호감도 실시간 갱신
-  SFX.play('affinity-up');
   if (after.idx > before.idx){
+    SFX.play('affinity-up');              // 호감도 수치만 오를 때는 재생하지 않고, 단계가 오를 때만 1회 재생
     const lv = $('#sceneLv');
     if (lv) lv.textContent = 'Lv.' + (after.idx + 1);
     showToast('친밀도 상승! \'' + sp.name + '\'' + josa(sp.name, '과', '와') + ' 이제 \'' + after.stage.name + '\' ♥', 'good');
@@ -3055,8 +3069,8 @@ function doCare(kind, uid){
     spawnHearts(anchor, 62, 52, 4);
   }
   showToast(c.name + '! 친밀도 +' + c.pts + extra + ' · ' + sp.name, 'good');
-  SFX.play('affinity-up');
   if (after.idx > before.idx){
+    SFX.play('affinity-up');              // 호감도 단계가 오를 때만 재생
     openStageUpModal(sp.id, after.idx);
   }
   return true;
@@ -3077,14 +3091,15 @@ function renderShop(){
   const itemRows = ITEM_ORDER.map(function(k){
     const it = ITEMS[k];
     const own = S.inventory[k] || 0;
+    const poor = S.coins < it.price;          // 보유 골드 부족: 버튼 흑백 + 가격 숫자 빨간색
     return '<div class="shop-row' + (own ? '' : ' zero') + '" data-shop-item="' + k + '">'
       + '<div class="r-ico">' + ITEM_ICON[k]
       +   '<span class="own-badge' + (own ? '' : ' zero') + '" aria-label="보유 ' + own + '개">×' + own + '</span>'
       + '</div>'
       + '<div class="r-main"><div class="r-name">' + it.name + '</div><div class="r-desc">' + esc(it.desc) + '</div></div>'
-      + '<button type="button" class="btn primary r-buy" data-act="buy-item" data-item="' + k + '" aria-label="' + it.name + ' 구매, ' + fmtNum(it.price) + 'G">'
+      + '<button type="button" class="btn primary r-buy' + (poor ? ' is-poor' : '') + '" data-act="buy-item" data-item="' + k + '" aria-label="' + it.name + ' 구매, ' + fmtNum(it.price) + 'G">'
       +   '<span class="buy-label">구매</span>'
-      +   '<span class="price">' + ICON.coin + fmtNum(it.price) + 'G</span>'
+      +   '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(it.price) + 'G</span></span>'
       + '</button>'
       + '</div>';
   }).join('');
@@ -3126,9 +3141,9 @@ function renderShop(){
             + '<button type="button" class="btn primary wide re-buy is-full" data-act="buy-gacha" disabled><span>보관소가 가득 찼어요</span></button>'
             + '<div class="re-full-note">방목하거나 박사님께 보내기로 자리를 비워 주세요!</div>'
             + '</div>'
-          : '<button type="button" class="btn primary wide re-buy" data-act="buy-gacha" aria-label="랜덤 알 구매, ' + fmtNum(GACHA.price) + 'G">'
+          : '<button type="button" class="btn primary wide re-buy' + (S.coins < GACHA.price ? ' is-poor' : '') + '" data-act="buy-gacha" aria-label="랜덤 알 구매, ' + fmtNum(GACHA.price) + 'G">'
             + '<span class="buy-label">알 구매</span>'
-            + '<span class="price">' + ICON.coin + fmtNum(GACHA.price) + 'G</span>'
+            + '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(GACHA.price) + 'G</span></span>'
             + '</button>')
     + '</div></div>'
     + '</div>'
