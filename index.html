@@ -3032,7 +3032,7 @@ function renderMission(){
 
   const todoHtml = open.length
     ? '<div class="mission-list" id="missionActive">' + open.map(missionKidCardHtml).join('') + '</div>'
-    : '<div class="mission-list" id="missionActive"><div class="mission-empty">아직 할 숙제가 없어요.<br>부모님이 <b>관리자</b>에서 숙제를 추가해 주면 여기에 나타나요!</div></div>';
+    : '<div class="mission-list" id="missionActive"><div class="mission-empty">아직 할 숙제가 없어요.<br>부모님이 <b>관리자 메뉴</b>에서 숙제를 추가해 주면 여기에 나타나요!</div></div>';
 
   const doneHtml = recentDone.length
     ? '<div class="mission-list" id="missionDone">' + recentDone.map(missionKidCardHtml).join('') + '</div>'
