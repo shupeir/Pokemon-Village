@@ -1391,6 +1391,252 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .btn.gold{ font-size:15.5px; }
 .modal-actions .gold{ font-size:1em; letter-spacing:0; }
 
+/* ───────────────────────── 오박사 인트로 (신규 유저 온보딩 · 관리자 미리보기) ───────────────────────── */
+.intro-overlay{
+  position:fixed; inset:0; z-index:200;
+  display:flex; justify-content:center;
+  background:#2A2622;
+  overflow:hidden;
+  animation: fadeIn .25s ease-out;
+  user-select:none;
+}
+/* 오박사 연구소 풀배경 (오박사가 정중앙에 그려져 있어 별도 스프라이트를 얹지 않는다) */
+.intro-backdrop{
+  position:absolute; inset:0;
+  background:#2A2622 url(sprites/oak-lab.jpg) center 45%/cover no-repeat;
+}
+.intro-backdrop::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(180deg, rgba(16,20,18,0) 58%, rgba(16,20,18,.20) 82%, rgba(16,20,18,.36) 100%);
+}
+.intro-qmark{
+  display:none; position:absolute; left:calc(50% + 62px); top:31%; z-index:0;
+  width:36px; height:36px; border-radius:50%; align-items:center; justify-content:center;
+  font-family:'Jua','Pretendard',sans-serif; font-size:24px; line-height:1; color:#8A3A0A;
+  background: linear-gradient(180deg,#FFF6D8,#FFD95A); border:3px solid #5A3417;
+  box-shadow: 0 2px 0 rgba(0,0,0,.35); transform: rotate(8deg);
+}
+.intro-overlay[data-step="riddle"] .intro-qmark{ display:flex; animation: qmarkPop .35s cubic-bezier(.2,1.6,.4,1) both; }
+@keyframes qmarkPop{ from{ transform:scale(.4) rotate(8deg); opacity:0 } to{ transform:scale(1) rotate(8deg); opacity:1 } }
+.intro-col{
+  position:relative; z-index:1;
+  width:100%; max-width:560px; height:100%;
+  display:flex; flex-direction:column;
+  padding: calc(8px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));
+}
+.intro-top{ flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 2px; }
+.intro-logo{
+  display:inline-flex; align-items:center; height:36px; padding:0 16px;
+  font-family:'Jua','Pretendard',sans-serif; font-size:19px; color:#5A3417; letter-spacing:.5px;
+  background: linear-gradient(180deg,#FFF8E6 0%, #F3E0B4 55%, #E2C88F 100%);
+  border:3px solid #C58B52; border-radius:5px;
+  box-shadow: inset 0 0 0 2px #5A3417, inset 0 2px 0 3px #fffdf2, 0 0 0 2px #3A2008, 0 3px 0 rgba(0,0,0,.3);
+  text-shadow: 0 1px 0 #fff8e2; white-space:nowrap;
+}
+.intro-close{
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  border:3px solid #33200E; background: linear-gradient(180deg,#FF9C86,#DE4D38); color:#fff;
+  font-family:'JetBrains Mono','Pretendard',monospace; font-weight:700; font-size:18px; cursor:pointer;
+  box-shadow: 0 2px 0 rgba(0,0,0,.4);
+}
+/* 하단 영역(대화창 · 카드 · 히든 연출)을 화면 아래에 붙여 오박사 얼굴/상반신을 가리지 않게 한다 */
+.intro-stage{
+  position:relative; flex:1 1 auto; min-height:0;
+  display:flex; flex-direction:column; align-items:center; justify-content:flex-end;
+  padding-top:4px;
+}
+.intro-extra{ width:100%; display:flex; justify-content:center; flex:0 0 auto; }
+.intro-overlay[data-step="choose"] .intro-extra{ margin-bottom:6px; }
+
+/* 스타팅 선택 카드 */
+.intro-cards{ display:flex; gap:8px; width:100%; justify-content:center; align-items:stretch; padding:0 2px; }
+.starter-card{
+  flex:1 1 0; min-width:0; max-width:122px;
+  display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:6px 4px 7px; cursor:pointer;
+  background: linear-gradient(180deg,#FFF8E6 0%, #F6E5BC 62%, #E9CE97 100%);
+  border:3px solid var(--bc,#3A200C); border-radius:9px;
+  box-shadow: 0 4px 0 #3B220D, inset 0 0 0 2px #fffdf2;
+  transition: transform .05s;
+  animation: introCardIn .3s cubic-bezier(.2,1.35,.5,1) both;
+}
+.starter-card:nth-child(2){ animation-delay:.07s; }
+.starter-card:nth-child(3){ animation-delay:.14s; }
+@keyframes introCardIn{ from{ transform:translateY(14px) scale(.9); opacity:0 } to{ transform:none; opacity:1 } }
+@keyframes introCardBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-3px) } }
+.starter-card:active{ transform:translateY(3px); box-shadow: 0 1px 0 #3B220D, inset 0 0 0 2px #fffdf2; }
+.starter-card:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.intro-overlay .g-normal{ --bc:var(--g-normal); }
+.intro-overlay .g-advanced{ --bc:var(--g-advanced); }
+.intro-overlay .g-rare{ --bc:var(--g-rare); }
+.intro-overlay .g-epic{ --bc:var(--g-epic); }
+.intro-overlay .g-legend{ --bc:var(--g-legend); }
+.starter-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; color:#7A5230; line-height:1; }
+.starter-portrait{ display:flex; align-items:center; justify-content:center; padding:1px 0; }
+.starter-sprite{ width:clamp(60px, 18vw, 78px); height:auto; aspect-ratio:1/1; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); animation: introCardBob 2.6s ease-in-out infinite; }
+.starter-name{ font-family:'Jua','Pretendard',sans-serif; font-size:clamp(14.5px, 4.1vw, 17px); color:#4A2A12; line-height:1.15; white-space:nowrap; }
+.starter-types{ display:flex; gap:3px; flex-wrap:wrap; justify-content:center; }
+.starter-types .chip{ font-size:10px; padding:0 5px; line-height:1.5; border-width:1.5px; }
+
+/* 선택 완료 카드 */
+.intro-chosen{ display:flex; justify-content:center; width:100%; margin-bottom:6px; }
+.intro-chosen-card{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:6px 20px 6px; min-width:136px;
+  background: linear-gradient(180deg,#FFF8E6 0%, #F6E5BC 62%, #E9CE97 100%);
+  border:3px solid var(--bc,#3A200C); border-radius:12px;
+  box-shadow: 0 5px 0 #3B220D, inset 0 0 0 2px #fffdf2;
+  animation: introCardIn .38s cubic-bezier(.2,1.35,.5,1) both;
+}
+.chosen-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10.5px; color:#7A5230; line-height:1; }
+.chosen-sprite{ width:clamp(76px, 22vw, 90px); height:auto; aspect-ratio:1/1; filter: drop-shadow(0 3px 0 rgba(60,35,12,.25)); }
+.chosen-name{ font-family:'Jua','Pretendard',sans-serif; font-size:18px; color:#4A2A12; line-height:1.1; }
+.chosen-types{ display:flex; gap:3px; justify-content:center; }
+.chosen-types .chip{ font-size:11px; padding:0 6px; line-height:1.5; }
+
+/* 히든 루트: 피카츄 깜짝 공개 */
+.intro-reveal{ position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; margin-bottom:8px; padding-top:2px; }
+.intro-reveal::before, .intro-reveal::after{
+  content:"✦"; position:absolute; z-index:2; color:#FFF3A0; text-shadow:0 0 8px #FFD54A, 0 1px 0 #8A5A00;
+  font-size:24px; animation: sparkTwinkle 1.1s ease-in-out infinite; pointer-events:none;
+}
+.intro-reveal::before{ left:8%; top:6%; }
+.intro-reveal::after{ right:10%; top:34%; font-size:18px; animation-delay:.35s; }
+@keyframes sparkTwinkle{ 0%,100%{ transform:scale(.7) rotate(0); opacity:.5 } 50%{ transform:scale(1.15) rotate(25deg); opacity:1 } }
+.reveal-rays{
+  position:absolute; left:50%; top:50px; width:232px; height:232px; transform:translate(-50%,-50%);
+  background: repeating-conic-gradient(from 0deg, rgba(255,232,120,.9) 0deg 7deg, rgba(255,232,120,0) 7deg 20deg);
+  border-radius:50%; opacity:0; z-index:0; pointer-events:none;
+  animation: revealRays 1s ease-out .1s both;
+}
+@keyframes revealRays{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.25) rotate(0deg) } 30%{ opacity:.95 } 100%{ opacity:.5; transform:translate(-50%,-50%) scale(1.02) rotate(30deg) } }
+.reveal-flash{
+  position:absolute; left:50%; top:50px; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%);
+  background: radial-gradient(circle, #fff 0%, #FFF3A0 35%, rgba(255,220,80,0) 70%);
+  opacity:0; z-index:0; pointer-events:none;
+  animation: revealFlash .6s ease-out both;
+}
+@keyframes revealFlash{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(6) } 100%{ opacity:0; transform:translate(-50%,-50%) scale(46) } }
+.reveal-card{
+  position:relative; z-index:1; width:104px; height:104px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background: radial-gradient(circle at 50% 42%, #FFFBE8 0%, #FFE98E 52%, #F5C63A 100%);
+  border:4px solid #5A3417;
+  box-shadow: 0 0 0 4px #FFE27A, 0 6px 0 2px rgba(0,0,0,.35), inset 0 0 18px rgba(255,255,255,.8);
+  animation: revealPop .55s cubic-bezier(.2,1.7,.4,1) both, revealBob 1.8s ease-in-out .55s infinite;
+}
+@keyframes revealPop{ 0%{ transform:scale(.1) rotate(-25deg); opacity:0 } 55%{ transform:scale(1.14) rotate(4deg); opacity:1 } 100%{ transform:scale(1) rotate(0); opacity:1 } }
+@keyframes revealBob{ 0%,100%{ transform:translateY(0) scale(1) } 50%{ transform:translateY(-4px) scale(1.02) } }
+.reveal-sprite{ width:82px; height:82px; aspect-ratio:1/1; }
+.reveal-plate{
+  position:relative; z-index:1; display:inline-flex; align-items:center; gap:5px;
+  padding:2px 10px 2px 12px; border-radius:16px;
+  background: linear-gradient(180deg,#FFF8E6,#EDD49E); border:2.5px solid #5A3417;
+  box-shadow: 0 2px 0 rgba(0,0,0,.35);
+  opacity:0; animation: revealPlateIn .35s ease-out .45s both;
+}
+@keyframes revealPlateIn{ from{ opacity:0; transform:translateY(6px) } to{ opacity:1; transform:none } }
+.reveal-name{ font-family:'Jua','Pretendard',sans-serif; font-size:18px; color:#4A2A12; line-height:1.15; }
+.reveal-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:11px; color:#7A5230; }
+.reveal-plate .chip{ font-size:10.5px; padding:0 6px; line-height:1.5; }
+
+/* 나무판 RPG 대화창 (화면 하단) */
+.intro-dialog-wrap{ flex:0 0 auto; width:100%; padding-top:8px; }
+.intro-dialog{
+  position:relative; width:100%;
+  background:
+    repeating-linear-gradient(90deg, rgba(70,35,8,.10) 0 2px, transparent 2px 30px),
+    linear-gradient(180deg,#DBA265 0%, #B97F45 52%, #9A6432 100%);
+  border:3px solid #3A200C; border-radius:10px;
+  padding:17px 7px 7px;
+  box-shadow: inset 0 2px 0 rgba(255,232,190,.5), inset 0 -3px 0 rgba(50,25,5,.35), 0 5px 0 rgba(0,0,0,.35);
+}
+.intro-speaker{
+  position:absolute; top:-15px; left:12px; z-index:2;
+  display:inline-flex; align-items:center;
+  padding:3px 13px; line-height:1.25;
+  background: linear-gradient(180deg,#FFE070 0%, #F2A81F 100%);
+  border:3px solid #3B220D; border-radius:6px;
+  font-family:'Jua','Pretendard',sans-serif; font-size:15px; color:#4A2A12;
+  box-shadow: 0 2px 0 #3B220D, inset 0 1px 0 rgba(255,255,255,.55);
+}
+.intro-paper{
+  position:relative;
+  background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
+  border:2px solid #5A3417; border-radius:6px;
+  box-shadow: inset 0 0 0 2px #FFF8E4;
+  padding: 10px 11px 9px;
+  text-align:left;
+  user-select:text;
+}
+.intro-text{
+  font-size: 15px; line-height: 1.56; color: var(--ink); font-weight: 600;
+  word-break: keep-all; letter-spacing: -0.1px;
+}
+.intro-text b{ color:#B4530A; font-weight: 800; }
+.intro-p{ margin:0; }
+.intro-p + .intro-p{ margin-top:6px; }
+.intro-area{ margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+.intro-area:empty{ display:none; }
+.intro-next-row{ display:flex; align-items:center; gap:8px; }
+.intro-dots{ display:flex; gap:5px; padding-left:4px; }
+.intro-dot{ width:9px; height:9px; border-radius:50%; background:#D8BE8E; border:2px solid #8A6436; display:block; }
+.intro-dot.on{ background:#F2A81F; border-color:#5A3417; }
+.intro-next-btn{ flex:1 1 auto; }
+.intro-form{ display:flex; flex-direction:column; gap:6px; }
+.intro-form-row{ display:flex; align-items:center; gap:8px; }
+.intro-label{ flex:0 0 32px; font-size:12px; font-weight:800; color:#5A3417; margin:0; line-height:1.2; }
+.intro-input{ flex:1 1 auto; min-width:0; }
+.intro-genders{ flex:1 1 auto; min-width:0; display:flex; gap:8px; }
+.intro-gender-btn{
+  flex:1 1 0; min-height:46px; display:inline-flex; align-items:center; justify-content:center; gap:5px;
+  border:3px solid #5A3417; border-radius:6px; cursor:pointer;
+  background: linear-gradient(180deg,#FFF6E0 0%, #EBD3A4 100%);
+  color:#5A3417; font-family:'Jua','Pretendard',sans-serif; font-size:16.5px;
+  box-shadow: 0 3px 0 #3B220D, inset 0 1px 0 #fff;
+  transition: transform .05s;
+}
+.intro-gender-btn:active{ transform:translateY(2px); box-shadow: 0 1px 0 #3B220D, inset 0 1px 0 #fff; }
+.intro-gender-btn.selected{
+  background: linear-gradient(180deg,#FFE070 0%, #F2A81F 100%);
+  border-color:#3B220D; color:#3B1E07;
+  box-shadow: 0 0 0 2px #FFD54A, 0 3px 0 #3B220D, inset 0 2px 0 rgba(255,255,255,.5);
+}
+.intro-gender-btn:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.intro-gender-btn .gender-mark{ font-family:'JetBrains Mono','Pretendard',monospace; font-size:16px; line-height:1; }
+.intro-area .form-err{ min-height:16px; line-height:1.25; font-size:12px; margin-top:0; }
+.intro-hint{ text-align:center; font-size:12.5px; font-weight:700; color:#7A5230; }
+.intro-choice-row{ display:flex; gap:8px; }
+.intro-choice-row .btn{ flex:1 1 0; min-width:0; padding-left:6px; padding-right:6px; font-size:14.5px; white-space:normal; line-height:1.2; }
+
+@media (max-width: 420px){
+  .intro-qmark{ left:calc(50% + 54px); }
+}
+@media (max-height: 760px){
+  .intro-text{ font-size:14px; line-height:1.5; }
+  .intro-paper{ padding:8px 10px 7px; }
+  .intro-dialog-wrap{ padding-top:7px; }
+  .intro-dialog{ padding:15px 6px 6px; }
+  .intro-area{ margin-top:6px; gap:5px; }
+  .intro-label{ flex-basis:28px; font-size:11px; }
+  .intro-input{ min-height:42px; padding:8px 10px; }
+  .intro-gender-btn{ min-height:42px; font-size:15px; }
+  .intro-area .form-err{ min-height:14px; font-size:11.5px; }
+  .starter-card{ padding:5px 3px 6px; }
+  .starter-sprite{ width:56px; }
+  .starter-name{ font-size:14px; }
+  .chosen-sprite{ width:76px; }
+  .intro-chosen-card{ padding:6px 18px 6px; min-width:128px; }
+  .chosen-name{ font-size:17px; }
+  .reveal-card{ width:94px; height:94px; }
+  .reveal-sprite{ width:74px; height:74px; }
+  .reveal-rays{ top:47px; width:210px; height:210px; }
+  .reveal-flash{ top:47px; }
+  .reveal-name{ font-size:16px; }
+  .intro-hint{ font-size:11.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -1428,6 +1674,28 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 </div>
 <div id="toastWrap" aria-live="polite"></div>
 <div id="modalRoot" class="modal-root hidden" role="dialog" aria-modal="true" aria-label="대화상자"></div>
+<div id="introOverlay" class="intro-overlay hidden" role="dialog" aria-modal="true" aria-label="오박사 인트로">
+  <div class="intro-backdrop" aria-hidden="true"></div>
+  <div class="intro-qmark" aria-hidden="true">?</div>
+  <div class="intro-col">
+    <div class="intro-top">
+      <div class="intro-logo">포켓몬 빌리지</div>
+      <button type="button" class="intro-close hidden" id="introClose" data-intro="close" aria-label="미리보기 닫기" title="미리보기 닫기">✕</button>
+    </div>
+    <div class="intro-stage" id="introStage">
+      <div class="intro-extra" id="introExtra"></div>
+    </div>
+    <div class="intro-dialog-wrap">
+      <div class="intro-dialog" id="introDialog">
+        <div class="intro-speaker">오박사</div>
+        <div class="intro-paper">
+          <div class="intro-text" id="introText"></div>
+          <div class="intro-area" id="introArea"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script>
 const SPECIES=[{"id":1,"name":"이상해씨","types":["풀","독"],"grade":"advanced"},
@@ -1592,7 +1860,8 @@ const SPECIES=[{"id":1,"name":"이상해씨","types":["풀","독"],"grade":"adva
 const STORAGE_KEY = 'pokemon-dot-garden-v1';
 const EGG_MS = 6 * 60 * 60 * 1000;           // 예전 알 최대 6시간 (마이그레이션 호환용)
 const MAX_PTS = 500;                          // 친밀도 최대치 기준값 (희귀 등급 = 100%)
-const START_COINS = 500;
+const START_COINS = 500;                      // 기존 세이브의 누락된 금화 복구용 기본값
+const ONBOARD_COINS = 300;                    // 오박사 인트로를 마친 신규 트레이너의 초기 자본금
 /* 등급별 호감도 필요 수치 배율 — 희귀(100%) 기준으로 일반 60% · 고급 80% · 레어 150% · 전설 200% */
 const GRADE_INTIMACY_PCT = { normal:0.6, advanced:0.8, rare:1.0, epic:1.5, legend:2.0 };
 const PROF_STACK_MAX = 5;                     // 박사님께 보내기 5스택: 꽉 차면 다음 알 구매 시 최소 고급 이상 확정
@@ -2122,37 +2391,41 @@ let dexFilter = 'all';
 let saveTimer = null;
 let lastSceneBgFile = null;
 const readyNotified = new Set();
+/* 오박사 인트로(신규 유저 온보딩) 상태 — 진행 중에는 세이브를 덮어쓰지 않는다 */
+let intro = null;
+let introSaveLocked = false;
 
-function defaultState(){
+/* 세이브가 없을 때의 빈 시작 상태 (인트로를 마치기 전 임시 상태로만 쓰이고 저장되지 않는다) */
+function baseState(){
   const now = Date.now();
   return {
     v: 1,
-    coins: START_COINS,
+    coins: ONBOARD_COINS,
     pin: '1234',
     missionMode: 'approve',
     bgMode: 'auto',
-    slots: [
-      { type:'pokemon', uid:uid(), id:25, intimacy:0, partner:true, bornAt:now },
-      { type:'egg', uid:uid(), grade:'normal', startedAt:now, endsAt:now + GRADES.normal.hatchMs, hatchTotalMs: GRADES.normal.hatchMs, luck:0 },
-      null, null, null, null, null, null, null
-    ],
+    slots: [null, null, null, null, null, null, null, null, null],
     missions: [],
     inventory: { booster:0, vitamin:0, blanket:0, feed:0 },
-    dex: { 25: now },
-    dexMax: { 25: 0 },
+    dex: {},
+    dexMax: {},
     cooldowns: {},
     professorStack: 0,          // 박사님께 보내기 스택 (0~5)
     stats: { clicks:0, hatches:0, sold:0, released:0, earned:0 },
-    createdAt: now
+    createdAt: now,
+    playerName: '',
+    playerGender: '',
+    introDone: false
   };
 }
 
+/* 저장된 세이브가 있으면 마이그레이션해 돌려주고, 세이브가 아예 없으면 null을 돌려준다 (→ 오박사 인트로). */
 function loadState(){
   try{
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return defaultState();
+    if (!raw) return null;
     const s = JSON.parse(raw);
-    if (!s || typeof s !== 'object' || !Array.isArray(s.slots)) return defaultState();
+    if (!s || typeof s !== 'object' || !Array.isArray(s.slots)) return null;
     if (!Number.isFinite(s.coins)) s.coins = START_COINS;
     if (typeof s.pin !== 'string' || !/^\d{4}$/.test(s.pin)) s.pin = '1234';
     s.missionMode = (s.missionMode === 'instant') ? 'instant' : 'approve';
@@ -2190,15 +2463,21 @@ function loadState(){
     s.cooldowns = (s.cooldowns && typeof s.cooldowns === 'object') ? s.cooldowns : {};
     s.professorStack = Number.isFinite(s.professorStack) ? Math.max(0, Math.min(PROF_STACK_MAX, Math.round(s.professorStack))) : 0;
     s.stats = Object.assign({ clicks:0, hatches:0, sold:0, released:0, earned:0 }, s.stats || {});
+    // 신규 온보딩 필드 — 기존 세이브에는 없어도 인트로를 다시 띄우지 않고 그대로 이어 간다
+    if (typeof s.playerName !== 'string') s.playerName = '';
+    if (s.playerGender !== 'male' && s.playerGender !== 'female') s.playerGender = '';
+    if (typeof s.introDone !== 'boolean') s.introDone = true;
     return s;
   }catch(e){
-    return defaultState();
+    return null;
   }
 }
 function doSave(){
+  if (introSaveLocked) return;   // 온보딩 인트로 진행 중에는 세이브를 쓰지 않는다
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
 }
 function scheduleSave(immediate){
+  if (introSaveLocked) return;
   if (immediate){ doSave(); return; }
   if (saveTimer) return;
   saveTimer = setTimeout(function(){ saveTimer = null; doSave(); }, 450);
@@ -3849,6 +4128,15 @@ function renderAdmin(){
     + '</div>'
 
     + '<div class="panel">'
+    + '<div class="panel-head">오박사 인트로 <span class="sub">INTRO</span></div>'
+    + '<div class="paper">'
+    +   '<div class="section-title">' + ICON.frame + ' 신규 트레이너 온보딩 미리보기</div>'
+    +   '<div class="detail-note" style="margin-top:6px">저장된 포켓몬·금화·숙제는 그대로 두고, 오박사 인트로 연출만 처음부터 끝까지 재생해 볼 수 있어요.</div>'
+    +   '<button type="button" class="btn primary wide sm" style="margin-top:10px" data-act="admin-intro-preview">오박사 인트로 미리보기</button>'
+    + '</div>'
+    + '</div>'
+
+    + '<div class="panel">'
     + '<div class="panel-head">설정 <span class="sub">SETTINGS</span></div>'
     + '<div class="paper">'
     +   '<div class="section-title">' + ICON.key + ' 관리자 PIN</div>'
@@ -3916,20 +4204,19 @@ function adminGift(amt){
 }
 function adminReset(){
   confirmModal('데이터 초기화',
-    '<div class="modal-msg"><b>정말 처음 상태로 돌아갈까요?</b><br>모든 포켓몬, 알, 금화, 숙제, 도감,<br>관리자 PIN(1234)이 처음 상태가 돼요.<br>되돌릴 수 없어요!</div>',
+    '<div class="modal-msg"><b>정말 처음 상태로 돌아갈까요?</b><br>모든 포켓몬, 알, 금화, 숙제, 도감,<br>관리자 PIN(1234)이 처음 상태가 되고<br>오박사 인트로부터 다시 시작해요.<br>되돌릴 수 없어요!</div>',
     '초기화', function(){
       try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
-      S = defaultState();
+      S = baseState();
       selEggUid = null;
       adminUnlocked = false;
       dexFilter = 'all';
       readyNotified.clear();
-      doSave();
       closeModal();
       currentTab = 'home';
       $$('.tab-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === 'home'); });
       renderAll();
-      showToast('처음 상태로 돌아갔어요!', 'good');
+      startIntro('onboarding');   // 처음 상태 = 신규 트레이너 온보딩(오박사 인트로)부터
     }, { okClass:'red' });
 }
 
@@ -4097,6 +4384,7 @@ function onDocClick(ev){
     case 'admin-gift-custom': openGiftCustomModal(); break;
     case 'admin-pin': openPinChangeModal(); break;
     case 'admin-reset': adminReset(); break;
+    case 'admin-intro-preview': startIntro('preview'); break;
   }
 }
 /* 일반 버튼·하단 탭 클릭 확인음 — 전용 효과음이 이미 나는 동작(poke·care·hatch·buy-gacha)과 음소거 버튼, 알 획득 오버레이 닫기 터치는 제외 */
@@ -4116,13 +4404,329 @@ function onDocPointer(ev){
   }
 }
 
+/* ───────────────────────── 오박사 인트로 (신규 유저 온보딩 · 관리자 미리보기) ───────────────────────── */
+const INTRO_STARTERS = [1, 4, 7];              // 이상해씨 · 파이리 · 꼬부기
+const INTRO_HIDDEN_ID = 25;                    // 30초 무입력 히든 루트: 피카츄
+const INTRO_WAIT_MS = 30000;                   // 선택 화면에서 30초 무입력 시 히든 이벤트 발생 (안내 카운트다운은 숨김)
+
+function introHonorific(name, gender){
+  return String(name || '') + (gender === 'female' ? '양' : '군');
+}
+
+/* 인트로 완료 후의 신규 트레이너 세이브: 300G · 고른 스타팅 1마리(대표) · 추가 알 없음 · 도감 1종 */
+function buildOnboardingState(name, gender, starterId){
+  const now = Date.now();
+  const s = baseState();
+  s.coins = ONBOARD_COINS;
+  s.slots[0] = { type:'pokemon', uid:uid(), id:starterId, intimacy:0, partner:true, bornAt:now };
+  s.dex[starterId] = now;
+  s.dexMax[starterId] = 0;
+  s.playerName = name;
+  s.playerGender = gender;
+  s.introDone = true;
+  s.createdAt = now;
+  return s;
+}
+
+function startIntro(mode){
+  closeIntro(true);
+  intro = { mode: mode === 'preview' ? 'preview' : 'onboarding', step:'greet', name:'', gender:'', pickedId:null,
+            timerUsed:false, waitTimer:null, revealTimers:[], revealed:false };
+  if (intro.mode === 'onboarding') introSaveLocked = true;   // 완료 전까지는 세이브를 쓰지 않는다
+  const ov = $('#introOverlay');
+  if (!ov) return;
+  ov.classList.remove('hidden', 'is-surprised', 'is-reveal', 'revealed');
+  ov.dataset.mode = intro.mode;
+  ov.dataset.step = intro.step;
+  $('#introClose').classList.toggle('hidden', intro.mode !== 'preview');
+  try{ window.scrollTo(0, 0); }catch(e){}
+  renderIntro();
+}
+
+function closeIntro(silent){
+  if (intro){
+    if (intro.waitTimer){ clearTimeout(intro.waitTimer); intro.waitTimer = null; }
+    (intro.revealTimers || []).forEach(function(t){ clearTimeout(t); });
+  }
+  const ov = $('#introOverlay');
+  if (ov){
+    ov.classList.add('hidden');
+    ov.classList.remove('is-surprised', 'is-reveal', 'revealed');
+    ov.dataset.step = '';
+  }
+  intro = null;
+  if (!silent){ /* 호출자가 필요하면 세이브 잠금을 직접 풀어 준다 */ }
+}
+
+function closeIntroPreview(){
+  const wasPreview = intro && intro.mode === 'preview';
+  closeIntro(true);
+  renderAll();
+  if (wasPreview) showToast('미리보기를 닫았어요. 저장된 데이터는 그대로예요', 'good');
+}
+
+function setIntroStep(step){
+  if (!intro) return;
+  intro.step = step;
+  renderIntro();
+}
+
+function introStarterCardHtml(id){
+  const sp = SP[id];
+  if (!sp) return '';
+  return '<button type="button" class="starter-card g-' + sp.grade + '" data-intro="pick" data-id="' + id + '" aria-label="' + esc(sp.name) + ' 선택">'
+    + '<span class="starter-no">No.' + pad3(id) + '</span>'
+    + '<span class="starter-portrait">' + spriteHtml(id, 'starter-sprite') + '</span>'
+    + '<span class="starter-name">' + esc(sp.name) + '</span>'
+    + '<span class="starter-types">' + typeChips(sp) + '</span>'
+    + '</button>';
+}
+
+function renderIntro(){
+  if (!intro) return;
+  const ov = $('#introOverlay');
+  const extra = $('#introExtra');
+  const area = $('#introArea');
+  const textEl = $('#introText');
+  if (!ov || !extra || !area || !textEl) return;
+  ov.dataset.step = intro.step;
+  ov.classList.toggle('is-surprised', intro.step === 'riddle');
+  ov.classList.toggle('is-reveal', intro.step === 'reveal');
+  ov.classList.toggle('revealed', intro.step === 'reveal' && !!intro.revealed);
+
+  if (intro.step === 'greet'){
+    extra.innerHTML = '';
+    textEl.innerHTML = '반갑네! 포켓몬 빌리지의 세계에 온 걸 환영한다! 나는 포켓몬을 연구하는 <b>오박사</b>라네.';
+    area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
+  }
+  else if (intro.step === 'name'){
+    extra.innerHTML = '';
+    textEl.innerHTML = '새로운 <b>트레이너</b>구나! 이름과 성별을 알려 주겠나?';
+    area.innerHTML =
+      '<div class="intro-form">'
+      +   '<div class="intro-form-row"><label class="intro-label" for="introName">이름</label>'
+      +     '<input id="introName" class="px-input intro-input" type="text" maxlength="10" placeholder="이름 (1~10자)" autocomplete="off" autocapitalize="off" spellcheck="false"></div>'
+      +   '<div class="intro-form-row"><span class="intro-label" id="introGenderLabel">성별</span>'
+      +     '<div class="intro-genders" role="group" aria-labelledby="introGenderLabel">'
+      +       '<button type="button" class="intro-gender-btn" id="introGenderMale" data-intro="gender" data-gender="male" aria-pressed="false"><span class="gender-mark" aria-hidden="true">♂</span>남자</button>'
+      +       '<button type="button" class="intro-gender-btn" id="introGenderFemale" data-intro="gender" data-gender="female" aria-pressed="false"><span class="gender-mark" aria-hidden="true">♀</span>여자</button>'
+      +     '</div></div>'
+      +   '<div class="form-err" id="introNameErr"></div>'
+      +   '<button type="button" class="btn primary wide" id="introNameNext" data-intro="name-next" disabled>다음</button>'
+      + '</div>';
+    const inp = $('#introName');
+    if (inp){
+      inp.value = intro.name || '';
+      inp.addEventListener('input', validateIntroName);
+      inp.addEventListener('keydown', function(ev){
+        if (ev.key === 'Enter'){ ev.preventDefault(); submitIntroName(); }
+      });
+    }
+    validateIntroName();
+  }
+  else if (intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3'){
+    const hon = introHonorific(intro.name, intro.gender);
+    extra.innerHTML = '';
+    if (intro.step === 'guide1') textEl.innerHTML = esc(hon) + ', 여기는 나만의 포켓몬을 부화시키고 키우는 <b>포켓몬 빌리지</b>라네!';
+    else if (intro.step === 'guide2') textEl.innerHTML = '<b>숙제</b>를 완료해서 금화를 모으고, <b>상점</b>에서 알과 케어 아이템을 사서 부화시켜 보게.';
+    else textEl.innerHTML = '부화한 포켓몬과 <b>친밀도</b>를 쌓고, <b>방목(판매)</b>이나 <b>박사님께 보내기(연구소)</b>로 연구를 도우며 <b>151종 도감</b>을 채워 가는 거라네!';
+    const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3].map(function(n){
+      const cur = intro.step === 'guide' + n;
+      return '<i class="intro-dot' + (cur ? ' on' : '') + '"></i>';
+    }).join('') + '</span>';
+    area.innerHTML = '<div class="intro-next-row">' + dots + '<button type="button" class="btn primary intro-next-btn" id="introNextBtn" data-intro="next">다음</button></div>';
+  }
+  else if (intro.step === 'choose'){
+    const hon = introHonorific(intro.name, intro.gender);
+    textEl.innerHTML = '자, 이제 ' + esc(hon) + '의 첫 번째 파트너를 고를 시간일세!';
+    extra.innerHTML = '<div class="intro-cards" role="group" aria-label="스타팅 포켓몬 선택">' + INTRO_STARTERS.map(introStarterCardHtml).join('') + '</div>';
+    area.innerHTML = '<div class="intro-hint">카드를 눌러 마음에 드는 친구를 골라 보게.</div>';
+  }
+  else if (intro.step === 'riddle'){
+    extra.innerHTML = '';
+    textEl.innerHTML = '<p class="intro-p">어라…? 설마 셋 다 마음에 들지 않는 겐가?</p>'
+      + '<p class="intro-p">사실… 말썽꾸러기 포켓몬이 한 마리 남아 있는데, 정말 괜찮겠느냐?</p>';
+    area.innerHTML = '<div class="intro-choice-row">'
+      + '<button type="button" class="btn wood2" id="introDeclineBtn" data-intro="decline-hidden">아니요, 고를게요</button>'
+      + '<button type="button" class="btn primary" id="introAcceptBtn" data-intro="accept-hidden">좋아요!</button>'
+      + '</div>';
+  }
+  else if (intro.step === 'reveal'){
+    const sp = SP[INTRO_HIDDEN_ID];
+    extra.innerHTML = '<div class="intro-reveal" id="introReveal">'
+      + '<div class="reveal-rays" aria-hidden="true"></div>'
+      + '<div class="reveal-flash" aria-hidden="true"></div>'
+      + '<div class="reveal-card g-' + sp.grade + '">' + spriteHtml(INTRO_HIDDEN_ID, 'reveal-sprite') + '</div>'
+      + '<div class="reveal-plate"><span class="reveal-name">' + esc(sp.name) + '</span><span class="reveal-no">No.' + pad3(INTRO_HIDDEN_ID) + '</span>' + typeChips(sp) + '</div>'
+      + '</div>';
+    textEl.innerHTML = '어라…? 이 녀석, 가만히 있을 리가 없는데…?';
+    area.innerHTML = '<div class="intro-hint">…두구두구…</div>';
+    intro.revealTimers.push(setTimeout(function(){
+      if (!intro || intro.step !== 'reveal') return;
+      intro.revealed = true;
+      const ov2 = $('#introOverlay');
+      if (ov2) ov2.classList.add('revealed');
+      SFX.play('hatch-rare');
+      textEl.innerHTML = '짜잔—! 말썽꾸러기의 정체는 바로 <b>피카츄</b>였다네!<br>전기 주머니 가득 짜릿한 에너지를 품은 친구지!';
+      area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
+    }, 650));
+  }
+  else if (intro.step === 'final'){
+    const sp = SP[intro.pickedId];
+    const hon = introHonorific(intro.name, intro.gender);
+    extra.innerHTML = '<div class="intro-chosen">'
+      + '<div class="intro-chosen-card g-' + sp.grade + '">'
+      +   '<span class="chosen-no">No.' + pad3(sp.id) + '</span>'
+      +   spriteHtml(sp.id, 'chosen-sprite')
+      +   '<span class="chosen-name">' + esc(sp.name) + '</span>'
+      +   '<span class="chosen-types">' + typeChips(sp) + '</span>'
+      + '</div>'
+      + '</div>';
+    textEl.innerHTML = esc(hon) + '! <b>' + esc(sp.name) + '</b>' + josa(sp.name, '과', '와') + ' 함께 멋진 모험을 시작해 보게!';
+    area.innerHTML = '<button type="button" class="btn primary wide intro-start-btn" id="introStartBtn" data-intro="finish">시작하기</button>';
+  }
+}
+
+function validateIntroName(){
+  if (!intro) return;
+  const inp = $('#introName');
+  if (!inp) return;
+  const raw = inp.value || '';
+  const trimmed = raw.trim();
+  intro.name = raw;
+  const err = $('#introNameErr');
+  if (err) err.textContent = (raw.length > 0 && trimmed.length === 0) ? '공백만으로는 이름을 정할 수 없어요!' : '';
+  $$('.intro-gender-btn').forEach(function(b){
+    const on = b.dataset.gender === intro.gender;
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    b.classList.toggle('selected', on);
+  });
+  const next = $('#introNameNext');
+  if (next) next.disabled = !(trimmed.length >= 1 && trimmed.length <= 10 && (intro.gender === 'male' || intro.gender === 'female'));
+}
+
+function submitIntroName(){
+  if (!intro || intro.step !== 'name') return;
+  const inp = $('#introName');
+  const raw = inp ? (inp.value || '') : (intro.name || '');
+  const name = raw.trim();
+  const err = $('#introNameErr');
+  if (name.length < 1 || name.length > 10){
+    if (err) err.textContent = (raw.length > 0 && name.length === 0) ? '공백만으로는 이름을 정할 수 없어요!' : '이름은 1~10자로 적어 주세요!';
+    return;
+  }
+  if (intro.gender !== 'male' && intro.gender !== 'female') return;
+  intro.name = name;
+  setIntroStep('guide1');
+}
+
+function nextIntroDialogue(){
+  if (!intro) return;
+  if (intro.step === 'greet') setIntroStep('name');
+  else if (intro.step === 'guide1') setIntroStep('guide2');
+  else if (intro.step === 'guide2') setIntroStep('guide3');
+  else if (intro.step === 'guide3') enterIntroChoose();
+  else if (intro.step === 'reveal'){ if (intro.revealed) setIntroStep('final'); }
+  else if (intro.step === 'final') finishIntro();
+}
+
+/* 스타팅 선택 화면 진입 — 최초 1회에만 30초 무입력 타이머를 건다. (히든 루트를 본 뒤 돌아오면 무한 대기) */
+function enterIntroChoose(){
+  if (!intro) return;
+  setIntroStep('choose');
+  if (!intro.timerUsed && !intro.waitTimer){
+    intro.waitTimer = setTimeout(function(){
+      if (!intro) return;
+      intro.waitTimer = null;
+      if (intro.step === 'choose'){
+        intro.timerUsed = true;
+        setIntroStep('riddle');
+      }
+    }, INTRO_WAIT_MS);
+  }
+}
+
+function pickIntroStarter(id){
+  if (!intro || !SP[id]) return;
+  if (intro.waitTimer){ clearTimeout(intro.waitTimer); intro.waitTimer = null; }
+  intro.pickedId = id;
+  setIntroStep('final');
+}
+
+function acceptIntroHidden(){
+  if (!intro) return;
+  if (intro.waitTimer){ clearTimeout(intro.waitTimer); intro.waitTimer = null; }
+  intro.timerUsed = true;
+  intro.pickedId = INTRO_HIDDEN_ID;
+  intro.revealed = false;
+  setIntroStep('reveal');
+}
+
+function finishIntro(){
+  if (!intro) return;
+  const mode = intro.mode;
+  const name = intro.name;
+  const gender = intro.gender;
+  const picked = intro.pickedId;
+  if (mode === 'onboarding'){
+    if (!SP[picked]) return;
+    S = buildOnboardingState(name, gender, picked);
+    introSaveLocked = false;
+    closeIntro();
+    selEggUid = null;
+    adminUnlocked = false;
+    currentTab = 'home';
+    $$('.tab-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === 'home'); });
+    doSave();
+    renderAll();
+    SFX.play('affinity-up');
+    showToast(introHonorific(name, gender) + '! 포켓몬 빌리지에 온 걸 환영한다구!', 'good');
+  } else {
+    closeIntro();
+    renderAll();   // 미리보기: 저장된 데이터·S는 손대지 않고 보던 화면 그대로 복귀
+    showToast('오박사 인트로 미리보기를 마쳤어요! 저장된 데이터는 그대로예요', 'good');
+  }
+}
+
+function onIntroClick(ev){
+  if (!intro) return;
+  const b = ev.target.closest('[data-intro]');
+  if (!b){
+    // 탭해서 넘기기: 대화 단계에서는 대화창을 눌러도 다음으로 넘어간다
+    const dialog = ev.target.closest('#introDialog');
+    if (dialog && !ev.target.closest('input,button') && (intro.step === 'greet' || intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3')){
+      nextIntroDialogue();
+    }
+    return;
+  }
+  const act = b.dataset.intro;
+  if (b.disabled) return;
+  if (act === 'next') nextIntroDialogue();
+  else if (act === 'gender'){
+    intro.gender = b.dataset.gender === 'female' ? 'female' : 'male';
+    validateIntroName();
+  }
+  else if (act === 'name-next') submitIntroName();
+  else if (act === 'pick') pickIntroStarter(Number(b.dataset.id));
+  else if (act === 'decline-hidden'){ intro.pickedId = null; enterIntroChoose(); }
+  else if (act === 'accept-hidden') acceptIntroHidden();
+  else if (act === 'finish') finishIntro();
+  else if (act === 'close') closeIntroPreview();
+}
+
 /* ───────────────────────── 초기화 ───────────────────────── */
 function init(){
-  let hadSaved = false;
-  try{ hadSaved = !!localStorage.getItem(STORAGE_KEY); }catch(e){}
-  S = loadState();
-  normalizeMissions();
-  if (!hadSaved) doSave();   // 첫 실행에만 기본 상태를 저장한다
+  let saved = null;
+  try{ saved = loadState(); }catch(e){ saved = null; }
+  if (saved){
+    S = saved;
+    normalizeMissions();
+  } else {
+    // 저장된 세이브가 아예 없는 최초 접속: 인트로를 마치기 전까지 저장하지 않고 빈 상태로 시작한다
+    S = baseState();
+    normalizeMissions();
+    introSaveLocked = true;
+  }
   // 사냥 시간이 끝난 포켓몬도 자동으로 보상을 주지 않는다 — 사용자가 '사냥 보상 받기'를 눌러야 받는다.
   // 헤더 아이콘 주입
   $('#coinIcoSlot').innerHTML = ICON.coin;
@@ -4133,6 +4737,11 @@ function init(){
   document.addEventListener('click', onDocClick);
   document.addEventListener('click', onDocClickSfx);
   document.addEventListener('pointerdown', onDocPointer);
+  const introOv = $('#introOverlay');
+  if (introOv){
+    introOv.addEventListener('click', onIntroClick);
+    introOv.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'introName') validateIntroName(); });
+  }
   $('#btnAdminKey').addEventListener('click', function(){ switchTab('admin'); });
   $('#btnSfx').addEventListener('click', function(){
     const muted = SFX.toggle();
@@ -4143,6 +4752,7 @@ function init(){
   setInterval(tick, 1000);
   window.addEventListener('pagehide', doSave);
   document.addEventListener('visibilitychange', function(){ if (document.hidden) doSave(); else tick(); });
+  if (!saved) startIntro('onboarding');   // 세이브가 없을 때만 오박사 인트로 자동 실행 (기존 세이브는 그대로)
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
