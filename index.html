@@ -843,16 +843,38 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .mission-empty{ text-align:center; font-size:13px; color:#8A6A44; padding:11px 4px; line-height:1.55; }
 .chip.paid{ background:#3FA34D; color:#fff; }
 
-/* ── 숙제 게시판 탭 ── */
-.mission-sum-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
-.mission-sum-grid .stat-box{ padding:8px 3px; }
-.mission-sum-grid .stat-box b{ font-size:15px; }
-.mission-sum-grid .stat-box span{ font-size:11.5px; line-height:1.25; display:block; margin-top:1px; }
-.mission-sum-line{ display:flex; flex-wrap:wrap; justify-content:center; gap:2px 12px; margin-top:8px; font-size:12.5px; color:#7A5230; font-weight:700; text-align:center; }
-.mission-sum-line b{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; color:#7A4A00; font-size:13px; }
-.mission-block-btn{ margin-top:9px; }
-.mission-note{ font-size:12px; color:#8A6A44; line-height:1.45; margin-top:7px; }
-.mission-note b{ color:#5A3417; }
+/* ── 숙제 탭: 헤더 아래~하단 내비 위를 꽉 채우는 6:4 두 게시판 + 게시판 내부 스크롤 ── */
+body.mission-fit{ overflow:hidden; }
+body.mission-fit #app{ height:100vh; height:100dvh; }
+body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
+#page-mission.tab-page.active{
+  display:flex; flex-direction:column; gap:18px;
+  flex:1 1 0; min-height:0; overflow:hidden;
+  padding:16px 0 0;
+}
+#page-mission .mission-slot{ display:flex; min-height:0; }
+#page-mission .mission-slot.mb-todo{ flex:6 1 0; }
+#page-mission .mission-slot.mb-done{ flex:4 1 0; }
+#page-mission .mission-board{
+  display:flex; flex-direction:column;
+  flex:1 1 0; min-height:0; min-width:0;
+  margin:0; padding:18px 5px 5px;
+}
+#page-mission .mission-board > .paper{
+  flex:1 1 0; min-height:0; overflow:hidden;
+  display:flex; flex-direction:column; padding:8px;
+}
+#page-mission .mission-board .mission-list{
+  flex:1 1 0; min-height:0; overflow-y:auto; overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch; padding:1px 2px 1px 0;
+}
+/* 빈 안내 문구도 숙제 제목과 같은 Jua 폰트·굵기로 */
+#page-mission .mission-empty{
+  margin:auto 0;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-style:normal;
+  font-size:14px; color:#8A6A44; padding:11px 4px; line-height:1.55;
+}
+#page-mission .mission-empty b{ font-family:inherit; font-weight:400; color:#5A3417; }
 
 /* ── modal ── */
 .modal-root{
@@ -1365,7 +1387,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .gold,
 .coin-box #coinVal, .coin-box .g,
 .price, .re-price b,
-.mission-reward, .mission-sum-line b, .stat-box b.gold,
+.mission-reward, .stat-box b.gold,
 .reward-cell .val, .reward-cell .multi,
 .care-foot .cf-txt span, .care-btn .tt span,
 .fx-float, .toast, .modal-msg, .modal-fine,
@@ -1380,8 +1402,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .price{ font-size:15px; font-weight:600; }
 .re-price b{ font-size:18px; font-weight:600; letter-spacing:.02em; }
 .mission-reward{ font-size:13.5px; font-weight:600; }
-.mission-sum-grid .stat-box b.gold{ font-size:18px; font-weight:700; }
-.mission-sum-line b{ font-size:15px; font-weight:700; }
+.stat-box b.gold{ font-size:18px; font-weight:700; }
 .reward-cell .val{ font-size:17px; font-weight:600; }
 .reward-cell .multi{ font-size:12.5px; font-weight:600; }
 .care-foot .cf-txt span{ font-size:13px; }
@@ -2583,20 +2604,14 @@ function claimHunt(item){
   else if (currentTab === 'home') renderHome();
   return reward;
 }
-/* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤 3~9개 (현행 1~3개 → 3배 상향).
-   등급·친밀도 단계가 높을수록 개수와 상위 아이템 확률이 좋아진다. */
+/* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤 1~6개.
+   등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아진다. */
 const PROF_ITEM_ORDER = ['feed','blanket','vitamin','booster'];
 function rollProfessorReward(sp, stageIdx){
   const gIdx = Math.max(0, GRADE_ORDER.indexOf(sp.grade));
   const lv = Math.max(0, stageIdx);
   const power = gIdx + lv;
-  const pExtra1 = Math.min(0.9, 0.25 + gIdx * 0.07 + lv * 0.09);
-  const pExtra2 = Math.min(0.65, 0.05 + gIdx * 0.05 + lv * 0.07);
-  let base = 1;
-  if (Math.random() < pExtra1) base++;
-  if (Math.random() < pExtra2) base++;
-  // 현행 1~3개를 그대로 3배 → 최소 3개, 최대 9개 (최대 시 3배)
-  const count = base * 3;
+  const count = randInt(1, 6);              // 1~6개
   const weights = [
     Math.max(6, 44 - power * 4),
     24 + power,
@@ -2795,7 +2810,15 @@ function switchTab(tab){
   renderNav();
   try{ window.scrollTo(0, 0); }catch(e){}
 }
+function syncMissionFit(){
+  // 숙제 탭에서는 화면 높이에 딱 맞춰 두 게시판(6:4)이 채워지고 페이지 전체는 스크롤되지 않는다
+  const on = currentTab === 'mission';
+  document.body.classList.toggle('mission-fit', on);
+  const app = $('#app');
+  if (app) app.classList.toggle('mission-fit', on);
+}
 function renderPage(){
+  syncMissionFit();
   if (currentTab === 'home') renderHome();
   else if (currentTab === 'care') renderCare();
   else if (currentTab === 'shop') renderShop();
@@ -2979,7 +3002,7 @@ function setBgMode(mode){
   showToast('홈 배경: ' + label, 'good');
 }
 
-/* ───────────────────────── 숙제 게시판 탭 ───────────────────────── */
+/* ───────────────────────── 숙제 탭 ───────────────────────── */
 function missionDateText(ts){
   if (!ts) return '';
   const d = new Date(ts);
@@ -3003,60 +3026,32 @@ function renderMission(){
   const el = $('#page-mission');
   const active = S.missions.filter(m => m.status === 'active');
   const pending = S.missions.filter(m => m.status === 'pending');
+  const open = active.concat(pending);          // 승인 대기 중인 숙제도 할 일 게시판에 '확인 중…'으로 표시
   const allDone = S.missions.filter(m => m.status === 'done');
   const recentDone = allDone.slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); }).slice(0, 12);
-  const pool = active.reduce(function(s, m){ return s + m.reward; }, 0) + pending.reduce(function(s, m){ return s + m.reward; }, 0);
-  const earnedTotal = allDone.reduce(function(s, m){ return s + m.reward; }, 0);
-  const earnedToday = allDone.filter(function(m){ return isTodayTs(m.doneAt); }).reduce(function(s, m){ return s + m.reward; }, 0);
-  const approveMode = S.missionMode !== 'instant';
-  const goAdminBtn = '<button type="button" class="btn primary wide sm mission-block-btn" data-act="go-admin">' + ICON.key + ' <span>관리자에서 숙제 추가/승인하기</span></button>';
 
-  const activeHtml = active.length
-    ? '<div class="mission-list" id="missionActive">' + active.map(missionKidCardHtml).join('') + '</div>'
+  const todoHtml = open.length
+    ? '<div class="mission-list" id="missionActive">' + open.map(missionKidCardHtml).join('') + '</div>'
     : '<div class="mission-list" id="missionActive"><div class="mission-empty">아직 할 숙제가 없어요.<br>부모님이 <b>관리자</b>에서 숙제를 추가해 주면 여기에 나타나요!</div></div>';
-
-  let pendingBody;
-  if (!approveMode){
-    pendingBody = '<div class="mission-empty">지금은 <b>누르면 즉시 지급</b> 모드예요.<br>\'완료했어요!\'를 누르면 바로 금화가 들어와요.</div>';
-  } else if (pending.length){
-    pendingBody = '<div class="mission-list" id="missionPending">' + pending.map(missionKidCardHtml).join('') + '</div>'
-      + '<div class="mission-note">부모님이 PIN으로 관리자에 들어가 <b>승인 지급</b>을 누르면 금화가 들어와요.</div>'
-      + '<button type="button" class="btn primary wide sm mission-block-btn" data-act="go-admin">' + ICON.key + ' <span>관리자에서 승인하기</span></button>';
-  } else {
-    pendingBody = '<div class="mission-list" id="missionPending"><div class="mission-empty">승인을 기다리는 숙제가 없어요.</div></div>';
-  }
 
   const doneHtml = recentDone.length
     ? '<div class="mission-list" id="missionDone">' + recentDone.map(missionKidCardHtml).join('') + '</div>'
     : '<div class="mission-list" id="missionDone"><div class="mission-empty">아직 완료한 숙제가 없어요.</div></div>';
 
+  // 화면을 꽉 채우는 두 게시판(할 일 6 : 완료 기록 4) — 각 게시판 안에서만 스크롤된다
   el.innerHTML =
-    '<div class="panel">'
-    + '<div class="panel-head">숙제 게시판 <span class="sub">HOMEWORK</span></div>'
-    + '<div class="paper">'
-    +   '<div class="mission-sum-grid">'
-    +     '<div class="stat-box"><b>' + active.length + '</b><span>진행 중 숙제</span></div>'
-    +     '<div class="stat-box"><b>' + pending.length + '</b><span>승인 대기</span></div>'
-    +     '<div class="stat-box"><b class="gold">' + fmtNum(pool) + ' G</b><span>받을 수 있는 금화</span></div>'
-    +   '</div>'
-    +   '<div class="mission-sum-line"><span>오늘 획득 <b>' + fmtNum(earnedToday) + ' G</b></span><span>지금까지 <b>' + fmtNum(earnedTotal) + ' G</b></span></div>'
-    +   goAdminBtn
+    '<div class="mission-slot mb-todo">'
+    + '<div class="panel mission-board" id="boardTodo">'
+    +   '<div class="panel-head">할 일 <span class="sub">TO DO ' + open.length + '</span></div>'
+    +   '<div class="paper">' + todoHtml + '</div>'
     + '</div>'
     + '</div>'
 
-    + '<div class="panel">'
-    + '<div class="panel-head">할 일 <span class="sub">TO DO ' + active.length + '</span></div>'
-    + '<div class="paper">' + activeHtml + '</div>'
+    + '<div class="mission-slot mb-done">'
+    + '<div class="panel mission-board" id="boardDone">'
+    +   '<div class="panel-head">완료 기록 <span class="sub">DONE ' + allDone.length + '</span></div>'
+    +   '<div class="paper">' + doneHtml + '</div>'
     + '</div>'
-
-    + '<div class="panel">'
-    + '<div class="panel-head">승인 대기 <span class="sub">WAITING ' + pending.length + '</span></div>'
-    + '<div class="paper">' + pendingBody + '</div>'
-    + '</div>'
-
-    + '<div class="panel">'
-    + '<div class="panel-head">완료 기록 <span class="sub">DONE ' + allDone.length + '</span></div>'
-    + '<div class="paper">' + doneHtml + '</div>'
     + '</div>';
 }
 
@@ -3678,7 +3673,7 @@ function openDetail(uid){
       + (item.huntUntil ? huntBannerHtml(item, now) : '')
       + '<div class="reward-box">'
       +   '<div class="reward-cell"><span class="lb">방목하면</span><span class="val">' + ICON.coin + ' ' + fmtNum(rel) + ' G</span><span class="multi">기본 ' + GRADES[sp.grade].base + 'G × ' + si.mult.toFixed(1) + '배</span></div>'
-      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 3~9개</span></div>'
+      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 1~6개</span></div>'
       + '</div>'
       + '<div class="detail-note">' + (hunting
           ? '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)'
@@ -3698,7 +3693,7 @@ function confirmRelease(idx, mode){
   if (item.partner){ showToast('대표 포켓몬은 먼저 대표를 바꿔야 해요'); return; }
   const sp = SP[item.id];
   if (isProf){
-    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 3~9개</b>를 받아요!';
+    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 1~6개</b>를 받아요!';
     confirmModal('오박사님께 보내볼까요?', '<div class="modal-msg">' + msg + '</div>', '보내기', function(){
       removePokemon(idx, 'prof');
     }, { okClass:'green' });
@@ -3819,7 +3814,7 @@ function revealHatch(egg){
   showModal({
     title: '부화!',
     modalClass: 'hatch-modal',
-    dismissible: true,
+    dismissible: false,               // 배경 터치·Escape로 닫히지 않음 — 아래 확인 버튼으로만 닫힌다
     body: '<div class="hatch-stage" id="hatchStage">'
       + '<div class="stars"></div>'
       + '<div class="hatch-reveal"><div class="hatch-poke-wrap"><div class="rays"></div>'
@@ -3879,6 +3874,7 @@ function openStageUpModal(id, stageIdx){
   const st = STAGES[stageIdx];
   showModal({
     title: '친밀도 상승!',
+    dismissible: false,                 // 배경 터치·Escape로 닫히지 않음 — 아래 확인 버튼으로만 닫힌다
     body: '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
       + spriteHtml(id, 'stageup-poke')
       + '<div class="detail-hearts">' + heartsHtml(stageIdx + 1) + '</div>'
