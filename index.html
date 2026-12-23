@@ -1728,7 +1728,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   padding:2px 3px 3px; border:0; border-radius:6px; background:transparent; cursor:pointer; color:inherit; min-width:0;
 }
 .badge-master .bm-wrap{ position:relative; width:74px; height:74px; display:flex; align-items:center; justify-content:center; border-radius:8px; }
-.badge-master .badge-img{ width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
+.badge-master .badge-img{ position:relative; z-index:1; width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.4)); }
 .badge-master-name{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1.15; color:#FFE8C0; text-shadow:0 1px 0 #2A0608; white-space:nowrap; }
 .badge-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:9px 7px; margin-top:13px; }
 .badge-slot{
@@ -1737,10 +1737,10 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   background: radial-gradient(circle at 50% 42%, #6E1D24 0%, #4C1318 65%, #370B0F 100%);
   box-shadow: inset 0 0 0 2px #2C080B, 0 2px 0 rgba(0,0,0,.42);
 }
-.badge-slot .badge-img{ width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+.badge-slot .badge-img{ position:relative; z-index:1; width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 
-/* 3단계 상태: locked(어두운 실루엣+자물쇠) · claimable(황금 테두리 펄스+받기!) · claimed(선명한 컬러+은은한 광채) */
-.badge-slot.state-locked .badge-img, .badge-master.state-locked .badge-img{ filter: grayscale(1) brightness(.38); opacity:.9; }
+/* 3단계 상태: locked(흑백+자물쇠) · claimable(황금 테두리 펄스 + 샤인 스윕 + ✦ 스파클 + 받기!) · claimed(선명한 컬러+은은한 광채) */
+.badge-slot.state-locked .badge-img, .badge-master.state-locked .badge-img{ filter: grayscale(1) brightness(.65) contrast(1.05); opacity:.78; }
 .badge-slot.state-claimed .badge-img, .badge-master.state-claimed .badge-img{ filter: drop-shadow(0 0 5px rgba(255,210,90,.55)) drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
 .badge-slot.state-claimable{
   border-color:#FFE27A;
@@ -1751,6 +1751,37 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   animation: badgePulse 1.15s ease-in-out infinite;
 }
 .badge-slot.state-claimable .badge-img, .badge-master.state-claimable .badge-img{ filter: drop-shadow(0 0 7px rgba(255,225,120,.95)) drop-shadow(0 2px 0 rgba(0,0,0,.35)); }
+/* claimable 반짝임 ①: 뱃지 위를 대각선으로 스쳐 지나가는 샤인 광택 스윕(::after) */
+.badge-slot.state-claimable::after, .badge-master.state-claimable .bm-wrap::after{
+  content:""; position:absolute; inset:0; border-radius:4px; z-index:2; pointer-events:none;
+  background: linear-gradient(115deg, rgba(255,255,255,0) 34%, rgba(255,252,230,.55) 46%, rgba(255,255,255,.95) 50%, rgba(255,252,230,.55) 54%, rgba(255,255,255,0) 66%);
+  background-size: 280% 280%; background-repeat:no-repeat; background-position: 130% 130%;
+  mix-blend-mode: screen; animation: badgeShimmer 2.1s ease-in-out infinite;
+}
+.badge-master.state-claimable .bm-wrap::after{ border-radius:8px; }
+@keyframes badgeShimmer{
+  0%{ background-position: 130% 130%; opacity:1; }
+  8%{ opacity:1; }
+  42%{ background-position: -30% -30%; opacity:1; }
+  52%{ background-position: -30% -30%; opacity:0; }
+  100%{ background-position: -30% -30%; opacity:0; }
+}
+/* claimable 반짝임 ②: 모서리 주변에서 반짝반짝 깜빡이는 작은 별(✦) 3개 */
+.badge-spark{
+  position:absolute; z-index:3; pointer-events:none; line-height:1; font-size:13px; color:#FFF8CC;
+  text-shadow: 0 0 5px #FFD54A, 0 0 10px rgba(255,214,90,.95), 0 0 2px #fff;
+  opacity:0; animation: badgeTwinkle 1.35s ease-in-out infinite;
+}
+.badge-spark.s1{ top:0; left:4px; font-size:12px; animation-delay:0s; }
+.badge-spark.s2{ top:6px; right:5px; font-size:15px; animation-delay:.45s; }
+.badge-spark.s3{ bottom:8px; left:7px; font-size:10px; animation-delay:.9s; }
+.badge-master .badge-spark.s1{ top:-2px; left:2px; }
+.badge-master .badge-spark.s2{ top:4px; right:2px; }
+.badge-master .badge-spark.s3{ bottom:4px; left:4px; }
+@keyframes badgeTwinkle{
+  0%,100%{ opacity:0; transform:scale(.35) rotate(0deg); }
+  50%{ opacity:1; transform:scale(1.15) rotate(28deg); }
+}
 @keyframes badgePulse{
   0%,100%{ box-shadow: 0 0 0 2px #FFE27A, 0 0 8px 1px rgba(255,214,80,.55), 0 2px 0 rgba(0,0,0,.4); }
   50%{ box-shadow: 0 0 0 3px #FFF3B0, 0 0 18px 4px rgba(255,214,80,.95), 0 2px 0 rgba(0,0,0,.4); }
@@ -3801,19 +3832,21 @@ function buyItem(key, btn){
 }
 
 /* ───────────────────────── 업적 · 내 뱃지 (8종 + 포켓몬 마스터) ───────────────────────── */
-/* 점수: 도감 등록 1종 +10점 · 호감도 단계(0~5단계) 1단계 +1점 → 151종 최대 151 × 15 = 2,265점 */
+/* 점수: 도감 등록 1종 +5점 · 호감도 단계 누적(+1/+2/+3/+4/+5 → 0/1/3/6/10/15점) → 151종 최대 151 × 20 = 3,020점 */
 const BADGES = [
-  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png', req:150 },
-  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png', req:350 },
-  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png', req:600 },
-  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png', req:900 },
-  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png', req:1200 },
-  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png', req:1550 },
-  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png', req:1900 },
-  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png', req:2265 }
+  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png', req:200 },
+  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png', req:460 },
+  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png', req:800 },
+  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png', req:1200 },
+  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png', req:1600 },
+  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png', req:2050 },
+  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png', req:2530 },
+  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png', req:3020 }
 ];
-const BADGE_MAX_SCORE = SPECIES.length * 15;   // 2,265점 (도감 등록 +10 · 호감도 단계 +1×5)
+const BADGE_MAX_SCORE = SPECIES.length * 20;   // 3,020점 (도감 등록 +5 · 호감도 누적 최대 +15)
 const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png', req: BADGE_MAX_SCORE };
+const BADGE_INTIMACY_PTS = [0, 1, 3, 6, 10, 15];   // 호감도 0~5단계 누적 점수 (+1/+2/+3/+4/+5)
+const BADGE_SPARKS = '<span class="badge-spark s1" aria-hidden="true">✦</span><span class="badge-spark s2" aria-hidden="true">✦</span><span class="badge-spark s3" aria-hidden="true">✦</span>';
 const BADGE_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#3B220D" stroke-width="3.4"/><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#FFE9B0" stroke-width="1.6"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="#FFD54A" stroke="#3B220D" stroke-width="2"/><circle cx="12" cy="15" r="1.7" fill="#3B220D"/><rect x="11.15" y="15" width="1.7" height="3.6" fill="#3B220D"/></svg>';
 
 let badgeTipId = null;   // 클릭 툴팁을 열어 둔 뱃지 id (없으면 null)
@@ -3844,7 +3877,7 @@ function badgeScore(){
   Object.keys(S.dex).forEach(function(k){
     const id = Number(k);
     if (!SP[id]) return;
-    score += 10 + badgeIntimacySteps(id);   // 도감 등록 +10점 · 호감도 단계 +1점 (종당 최대 15점)
+    score += 5 + BADGE_INTIMACY_PTS[badgeIntimacySteps(id)];   // 도감 등록 +5점 · 호감도 단계 누적 0/1/3/6/10/15점 (종당 최대 20점)
   });
   return Math.max(0, Math.min(BADGE_MAX_SCORE, score));
 }
@@ -3896,7 +3929,7 @@ function badgeSlotHtml(def){
   return '<button type="button" class="badge-slot ' + def.id + ' state-' + st + (badgeTipId === def.id ? ' tip-open' : '') + '" data-act="badge-tap" data-badge="' + def.id + '" data-state="' + st + '" aria-label="' + esc(def.name) + ' 뱃지 · 필요 점수 ' + fmtNum(def.req) + '점">'
     + '<img class="badge-img" src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false">'
     + (st === 'locked' ? '<span class="badge-lock" aria-hidden="true">' + BADGE_LOCK_SVG + '</span>' : '')
-    + (st === 'claimable' ? '<span class="badge-get">받기!</span>' : '')
+    + (st === 'claimable' ? '<span class="badge-get">받기!</span>' + BADGE_SPARKS : '')
     + '</button>';
 }
 function badgeMasterHtml(){
@@ -3905,7 +3938,7 @@ function badgeMasterHtml(){
     + '<span class="bm-wrap">'
     +   '<img class="badge-img" src="' + MASTER_BADGE.img + '" alt="포켓몬 마스터" draggable="false">'
     +   (st === 'locked' ? '<span class="badge-lock" aria-hidden="true">' + BADGE_LOCK_SVG + '</span>' : '')
-    +   (st === 'claimable' ? '<span class="badge-get">받기!</span>' : '')
+    +   (st === 'claimable' ? '<span class="badge-get">받기!</span>' + BADGE_SPARKS : '')
     + '</span>'
     + '<span class="badge-master-name">포켓몬 마스터</span>'
     + '</button>';
@@ -3914,7 +3947,7 @@ function badgeCaseHtml(score){
   const scorePct = Math.max(0, Math.min(100, score / BADGE_MAX_SCORE * 100));
   return '<div class="badge-case" id="badgeCase">'
     + '<div class="badge-title">내 뱃지</div>'
-    + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +10점 · 호감도 단계 +1점)</span></div>'
+    + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +5점 · 호감도 Lv.1~5: +1/+2/+3/+4/+5점)</span></div>'
     + '<div class="badge-top">'
     +   '<div class="badge-gauge-wrap">'
     +     '<div class="badge-gauge"><i id="badgeGaugeFill" style="width:' + scorePct.toFixed(1) + '%"></i></div>'
