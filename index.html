@@ -164,7 +164,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .tab-page:not(#page-home){ padding-bottom: 22px; }
 @keyframes pageIn{ from{opacity:.4; transform:translateY(4px)} to{opacity:1; transform:none} }
 
-/* ── wood panel frame + protruding plaque + metal rivets ── */
+/* ── wood panel frame + protruding plaque ── */
 .panel{
   position:relative;
   margin: 15px 0 11px;
@@ -190,17 +190,6 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .panel-head .sub, .badge-title .sub{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:11.5px; color:#FFF3D6; font-weight:700; text-shadow:1px 1px 0 #4A2A12; letter-spacing:0; }
 .panel-head .leaf{ width:12px; height:12px; display:block; flex:0 0 auto; filter: drop-shadow(1px 1px 0 rgba(40,20,5,.45)); }
 .panel-head .leaf:last-child{ transform:scaleX(-1); }
-
-.riv{ position:absolute; z-index:6; width:15px; height:15px; pointer-events:none;
-  background: linear-gradient(135deg,#EDF2F6 0%, #B4BEC8 45%, #7E8A96 100%);
-  border:2px solid #2E2218;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.4);
-}
-.riv::after{ content:""; position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px; background:#55606c; box-shadow: inset 0 1px 0 rgba(0,0,0,.55); }
-.riv.tl{ top:-4px; left:-4px; border-right:0; border-bottom:0; }
-.riv.tr{ top:-4px; right:-4px; border-left:0; border-bottom:0; }
-.riv.bl{ bottom:-4px; left:-4px; border-right:0; border-top:0; }
-.riv.br2{ bottom:-4px; right:-4px; border-left:0; border-top:0; }
 
 .panel-inner{
   position:relative; background: linear-gradient(180deg,#316E6A 0%, #2A5F5C 100%);
@@ -2644,7 +2633,6 @@ function nestSvg(cls){
 function brackets(){ return '<i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br br2"></i>'; }
 function leafSvg(){ return '<svg class="leaf" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><rect x="5" y="0" width="3" height="2" fill="#8AD964"/><rect x="2" y="2" width="3" height="3" fill="#5DBB47"/><rect x="6" y="2" width="3" height="3" fill="#5DBB47"/><rect x="4" y="5" width="2" height="3" fill="#3F8F31"/><rect x="5" y="8" width="1" height="2" fill="#2F6B25"/></svg>'; }
 function plaqueHtml(text){ return '<div class="panel-head">' + leafSvg() + '<span>' + text + '</span>' + leafSvg() + '</div>'; }
-function rivets(){ return '<i class="riv tl"></i><i class="riv tr"></i><i class="riv bl"></i><i class="riv br2"></i>'; }
 function gradeChip(g){ return '<span class="chip g-' + g + '">' + GRADES[g].name + '</span>'; }
 function typeChips(sp){
   return sp.types.map(t => '<span class="chip type" style="background:' + (TYPE_COLORS[t] || '#ddd') + '">' + esc(t) + '</span>').join('');
@@ -3128,7 +3116,6 @@ function renderPage(){
   else if (currentTab === 'mission') renderMission();
   else if (currentTab === 'dex') renderDex();
   else if (currentTab === 'admin') renderAdmin();
-  $$('.tab-page.active .panel').forEach(function(p){ if (!p.querySelector('.riv')) p.insertAdjacentHTML('afterbegin', rivets()); });
 }
 function renderAll(){
   updateHeader();
@@ -3221,7 +3208,7 @@ function renderHome(){
   el.innerHTML = scene
     + '<div class="home-below">'
     +   '<div class="panel home-storage">'
-    +     rivets() + plaqueHtml('내 포켓몬 <span class="sub">' + fmtNum(slotsCount) + '/9</span>')
+    +     plaqueHtml('내 포켓몬 <span class="sub">' + fmtNum(slotsCount) + '/9</span>')
     +     '<div class="panel-inner brown"><div class="slots" id="slotGrid">' + S.slots.map(slotHtml).join('') + '</div></div>'
     +   '</div>'
     + '</div>';
@@ -3558,7 +3545,7 @@ function renderCare(){
 
   el.innerHTML =
     '<div class="panel care-inc-panel">'
-    + rivets() + plaqueHtml('알 부화기')
+    + plaqueHtml('알 부화기')
     + '<div class="panel-inner">'
     + chipsHtml
     + incHtml
@@ -3566,7 +3553,7 @@ function renderCare(){
     + '</div>'
     + '</div>'
     + '<div class="panel care-card-panel">'
-    + rivets() + plaqueHtml('보유 포켓몬 <span class="sub">' + fmtNum(pokes.length) + '/9</span>')
+    + plaqueHtml('보유 포켓몬 <span class="sub">' + fmtNum(pokes.length) + '/9</span>')
     + '<div class="panel-inner">'
     + petsHtml
     + '</div>'
