@@ -1981,6 +1981,21 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   background: radial-gradient(circle, rgba(255,252,225,.85) 0%, rgba(255,230,130,.50) 30%, rgba(255,204,84,.20) 52%, rgba(255,196,64,0) 72%);
 }
 @keyframes bscHaloPulse{ 0%,100%{ opacity:.8; transform:translate(-50%,-50%) scale(.95); } 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.07); } }
+/* 감상 쇼케이스 파티클 폭죽(모든 뱃지 공통): .gfx.gfx-epic(주황·금빛 2연발)을 .bsc-center 중앙에 그대로 얹는다.
+   빛줄기·후광 위, 뱃지(z-index:2)·✦ 반짝이(z-index:3) 아래 레이어. */
+.badge-showcase-overlay .bsc-fx{ z-index:1; }
+/* 포켓몬 마스터 전용: 황금 후광 1겹 추가 — 기존 .bsc-halo(246px)보다 바깥을 넓게 감싸되 흰빛은 낮춰 과노출 없이 금빛으로 */
+.badge-showcase-overlay.master .bsc-fx .gfx-halo{
+  width:280px; height:280px; margin:-140px 0 0 -140px;
+  background: radial-gradient(circle, rgba(255,244,190,.50) 0%, rgba(255,224,118,.36) 34%, rgba(255,200,70,.15) 56%, rgba(255,194,60,0) 74%);
+  animation: bscMasterHaloPulse 3.6s ease-in-out infinite;
+}
+@keyframes bscMasterHaloPulse{ 0%,100%{ transform:scale(.88); opacity:.55; } 50%{ transform:scale(1.08); opacity:.92; } }
+/* 포켓몬 마스터 전용: 퍼지는 링 1개 반복 펄스(.gfx-ring 스타일 재사용, 뱃지 163px에 맞춰 크기·주기 조정) */
+.badge-showcase-overlay.master .bsc-fx .gfx-ring{
+  width:210px; height:210px; margin:-105px 0 0 -105px;
+  animation-duration:1.7s; animation-delay:-.3s;   /* 뱃지가 튀어나오는 동안 링이 바로 뱃지 밖으로 퍼지도록 위상 -0.3초 */
+}
 .bsc-badge-pop{ position:relative; z-index:2; animation: bscBadgePop .55s cubic-bezier(.2,1.5,.4,1) both; }
 @keyframes bscBadgePop{ 0%{ transform:scale(.28) rotate(-10deg); opacity:0; } 62%{ transform:scale(1.1) rotate(2deg); opacity:1; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
 /* 느리게 둥실 떠 있는 초대형 뱃지 (256x256 원본을 그대로 크게) */
@@ -4241,6 +4256,17 @@ function closeBadgeShowcase(immediate){
     try{ el.remove(); }catch(e){}
   }, 200);
 }
+/* 감상 쇼케이스 배경 이펙트: 모든 뱃지에 주황·금빛 파티클 폭죽 2연발(레어 알 획득 폭죽과 같은 톤,
+   뱃지 크기 149px/163px에 맞춰 scale 0.95~1.0). 포켓몬 마스터에는 황금 후광 1겹(.gfx-halo)과
+   퍼지는 링 1개(.gfx-ring)를 더해 기존 .bsc-halo·.bsc-rays 위에 겹친다. */
+function badgeShowcaseFxHtml(isMaster){
+  const k = isMaster ? 1.0 : 0.95;
+  return '<div class="gfx gfx-epic bsc-fx" aria-hidden="true">'
+    + (isMaster ? '<div class="gfx-halo"></div><div class="gfx-ring"></div>' : '')
+    +   '<div class="gfx-burst b1">' + gfxParticlesHtml(16, 76 * k, 122 * k, GFX_EPIC_COLORS, 0, 1150, 3) + '</div>'
+    +   '<div class="gfx-burst b2">' + gfxParticlesHtml(14, 56 * k, 98 * k, GFX_EPIC_COLORS.slice().reverse(), 520, 1250, 4) + '</div>'
+    + '</div>';
+}
 function openBadgeShowcase(badge){
   const def = (typeof badge === 'string') ? badgeDef(badge) : badge;
   if (!def) return;
@@ -4261,6 +4287,7 @@ function openBadgeShowcase(badge){
     '<div class="bsc-center">'
     +   '<span class="bsc-rays" aria-hidden="true"></span>'
     +   '<span class="bsc-halo" aria-hidden="true"></span>'
+    +   badgeShowcaseFxHtml(isMaster)
     +   badgeShowcaseSparksHtml()
     +   '<div class="bsc-badge-pop">'
     +     '<div class="bsc-badge-wrap" style="--badge-mask:url(\'' + def.img + '\')">'
