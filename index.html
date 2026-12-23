@@ -1943,7 +1943,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
    알 획득 오버레이(.egg-get-overlay)와 같은 톤: 모달 박스·테두리 카드 없이 어두운 비네팅 + 블러 위에
    초대형 뱃지 + 회전 빛줄기 + 황금 후광 + ✦ 반짝이 + 뱃지 이름만 띄운다. 아무 곳이나 탭하거나 ESC로 닫힌다. */
 .badge-showcase-overlay{
-  --bsc-size: clamp(180px, 52vw, 206px);
+  --bsc-size: 149px;
   position:fixed; inset:0; z-index:145; cursor:pointer; overflow:hidden;
   -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none;
   background:
@@ -1952,7 +1952,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
   animation: bscFadeIn .22s ease-out both;
 }
-.badge-showcase-overlay.master{ --bsc-size: clamp(220px, 59vw, 238px); }
+.badge-showcase-overlay.master{ --bsc-size: 163px; }
 .badge-showcase-overlay.closing{ animation: bscFadeOut .2s ease-in forwards; pointer-events:none; }
 @keyframes bscFadeIn{ from{ opacity:0; } to{ opacity:1; } }
 @keyframes bscFadeOut{ from{ opacity:1; } to{ opacity:0; } }
@@ -1962,22 +1962,22 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 /* 16줄기 단일 골드빛 회전 빛줄기 */
 .bsc-rays{
-  position:absolute; left:50%; top:50%; width:min(94vw, 340px); height:min(94vw, 340px); border-radius:50%; pointer-events:none;
+  position:absolute; left:50%; top:50%; width:260px; height:260px; border-radius:50%; pointer-events:none;
   background: repeating-conic-gradient(from 0deg, rgba(255,236,150,.58) 0deg 7.5deg, rgba(255,236,150,0) 7.5deg 22.5deg);
   -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 24%, rgba(0,0,0,.36) 46%, rgba(0,0,0,0) 68%);
   mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 24%, rgba(0,0,0,.36) 46%, rgba(0,0,0,0) 68%);
   animation: bscRaysSpin 18s linear infinite;
 }
-.badge-showcase-overlay.master .bsc-rays{ width:min(100vw, 372px); height:min(100vw, 372px); }
+.badge-showcase-overlay.master .bsc-rays{ width:290px; height:290px; }
 @keyframes bscRaysSpin{ from{ transform:translate(-50%,-50%) rotate(0deg); } to{ transform:translate(-50%,-50%) rotate(360deg); } }
 /* 은은한 황금 후광 */
 .bsc-halo{
-  position:absolute; left:50%; top:50%; width:280px; height:280px; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+  position:absolute; left:50%; top:50%; width:220px; height:220px; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
   background: radial-gradient(circle, rgba(255,250,220,.72) 0%, rgba(255,226,120,.42) 32%, rgba(255,200,70,.16) 54%, rgba(255,196,64,0) 72%);
   animation: bscHaloPulse 3.6s ease-in-out infinite;
 }
 .badge-showcase-overlay.master .bsc-halo{
-  width:316px; height:316px;
+  width:246px; height:246px;
   background: radial-gradient(circle, rgba(255,252,225,.85) 0%, rgba(255,230,130,.50) 30%, rgba(255,204,84,.20) 52%, rgba(255,196,64,0) 72%);
 }
 @keyframes bscHaloPulse{ 0%,100%{ opacity:.8; transform:translate(-50%,-50%) scale(.95); } 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.07); } }
@@ -2037,8 +2037,8 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   text-align:center; pointer-events:none;
 }
 @media (max-height: 520px){
-  .badge-showcase-overlay{ --bsc-size: clamp(130px, 40vh, 180px); }
-  .badge-showcase-overlay.master{ --bsc-size: clamp(150px, 46vh, 210px); }
+  .badge-showcase-overlay{ --bsc-size: clamp(110px, 40vh, 149px); }
+  .badge-showcase-overlay.master{ --bsc-size: clamp(126px, 46vh, 163px); }
   .bsc-title{ font-size:26px; }
 }
 
