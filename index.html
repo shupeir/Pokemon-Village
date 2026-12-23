@@ -18,8 +18,8 @@
 <meta name="twitter:title" content="포켓몬 빌리지" />
 <meta name="twitter:description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta name="twitter:image" content="https://shupeir.github.io/Pokemon-Village/og-image.png?v=5" />
-<link rel="icon" type="image/png" href="favicon.png" />
-<link rel="apple-touch-icon" href="favicon.png" />
+<link rel="icon" type="image/png" href="favicon.png?v=2" />
+<link rel="apple-touch-icon" href="favicon.png?v=2" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
@@ -186,7 +186,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   color:#FFF8E6; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:17px; letter-spacing:.3px;
   text-shadow: 1.5px 1.5px 0 #4A2A12, -1px 1px 0 #4A2A12, 1px -1px 0 #4A2A12, -1.5px -1px 0 #4A2A12, 0 2px 0 #3A2008;
 }
-.panel-head .sub{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:11.5px; color:#FFF3D6; font-weight:700; text-shadow:1px 1px 0 #4A2A12; letter-spacing:0; }
+.panel-head .sub, .badge-title .sub{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:11.5px; color:#FFF3D6; font-weight:700; text-shadow:1px 1px 0 #4A2A12; letter-spacing:0; }
 .panel-head .leaf{ width:12px; height:12px; display:block; flex:0 0 auto; filter: drop-shadow(1px 1px 0 rgba(40,20,5,.45)); }
 .panel-head .leaf:last-child{ transform:scaleX(-1); }
 
@@ -1453,17 +1453,22 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   animation: fadeIn .25s ease-out;
   user-select:none;
 }
-/* 오박사 연구소 풀배경 (오박사가 정중앙에 그려져 있어 별도 스프라이트를 얹지 않는다) */
+/* 오박사 연구소 풀배경 (오박사가 정중앙에 그려져 있어 별도 스프라이트를 얹지 않는다)
+   원래 배율(너비 100% → 390×844에서 390×693)에서 정확히 10% 확대(110% auto)하고
+   세로 위치는 위로(-40px) 고정해 최상단 천장(래프터·조명 윗부분)만 화면 밖으로 빼고
+   2층 창문·복도 난간·서재는 시원하게 열어 둔다. 가로 가운데 기준 확대라 창문 상단 위치(y -40px)는
+   그대로고 좌우·아래로 10% 커진다. 이미지 하단(y≈723)은 아래 그라데이션이 덮는다 */
 .intro-backdrop{
   position:absolute; inset:0;
-  background:#2A2622 url(sprites/oak-lab.jpg) center 45%/cover no-repeat;
+  background:#0E0906 url(sprites/oak-lab.jpg) center -40px / 110% auto no-repeat;
 }
+/* 하단(58%부터 최하단)은 투명 → 딥 다크우드로 덮어 바닥과 이미지 끝(y≈723, 85.6% 아래)을 자연스럽게 숨긴다 */
 .intro-backdrop::after{
   content:""; position:absolute; inset:0; pointer-events:none;
-  background: linear-gradient(180deg, rgba(16,20,18,0) 58%, rgba(16,20,18,.20) 82%, rgba(16,20,18,.36) 100%);
+  background: linear-gradient(180deg, rgba(18,12,8,0) 58%, rgba(18,12,8,.48) 72%, rgba(14,9,6,.90) 80%, #0E0906 84%, #0E0906 100%);
 }
 .intro-qmark{
-  display:none; position:absolute; left:calc(50% + 62px); top:31%; z-index:0;
+  display:none; position:absolute; left:calc(50% + 77px); top:27.4%; z-index:0;
   width:36px; height:36px; border-radius:50%; align-items:center; justify-content:center;
   font-family:'Jua','Pretendard',sans-serif; font-size:24px; line-height:1; color:#8A3A0A;
   background: linear-gradient(180deg,#FFF6D8,#FFD95A); border:3px solid #5A3417;
@@ -1500,37 +1505,81 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   padding-top:4px;
 }
 .intro-extra{ width:100%; display:flex; justify-content:center; flex:0 0 auto; }
-.intro-overlay[data-step="choose"] .intro-extra{ margin-bottom:6px; }
+/* 선택 단계: 대화창 바로 위에 3마리가 시원하게 떠서 오박사 스피커 태그·대화창과 여유 있게 분리 */
+.intro-overlay[data-step="choose"] .intro-extra,
+.intro-overlay[data-step="reveal"] .intro-extra{ margin-bottom:14px; }
 
-/* 스타팅 선택 카드 */
-.intro-cards{ display:flex; gap:8px; width:100%; justify-content:center; align-items:stretch; padding:0 2px; }
+/* 스타팅 선택 — 카드 박스 없이 홈 화면처럼 포켓몬만 공중에 부유 */
+.intro-cards{ display:flex; gap:4px; width:100%; justify-content:center; align-items:flex-end; padding:0 2px; }
 .starter-card{
-  flex:1 1 0; min-width:0; max-width:122px;
-  display:flex; flex-direction:column; align-items:center; gap:2px;
-  padding:6px 4px 7px; cursor:pointer;
-  background: linear-gradient(180deg,#FFF8E6 0%, #F6E5BC 62%, #E9CE97 100%);
-  border:3px solid var(--bc,#3A200C); border-radius:9px;
-  box-shadow: 0 4px 0 #3B220D, inset 0 0 0 2px #fffdf2;
-  transition: transform .05s;
-  animation: introCardIn .3s cubic-bezier(.2,1.35,.5,1) both;
+  /* 스프라이트 시트 셀(96px) 안 투명 여백까지 포함한 박스. 도트가 차지하는 부분이 기존의 약 2배가 되는 크기 */
+  --sw: clamp(180px, 50vw, 210px);
+  position:relative; flex:1 1 0; min-width:0; max-width:140px;
+  display:flex; flex-direction:column; align-items:center; gap:1px;
+  margin:0; padding:4px 2px 3px; cursor:pointer; text-align:center;
+  background:transparent; background-image:none; border:0; border-radius:12px;
+  box-shadow:none; -webkit-appearance:none; appearance:none;
+  color:inherit; font:inherit; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+  transition: transform .08s;
+  animation: introCardIn .34s cubic-bezier(.2,1.35,.5,1) both;
 }
-.starter-card:nth-child(2){ animation-delay:.07s; }
-.starter-card:nth-child(3){ animation-delay:.14s; }
+.starter-card:nth-child(2){ animation-delay:.07s; --starter-delay:-.55s; }
+.starter-card:nth-child(3){ animation-delay:.14s; --starter-delay:-1.1s; }
 @keyframes introCardIn{ from{ transform:translateY(14px) scale(.9); opacity:0 } to{ transform:none; opacity:1 } }
-@keyframes introCardBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-3px) } }
-.starter-card:active{ transform:translateY(3px); box-shadow: 0 1px 0 #3B220D, inset 0 0 0 2px #fffdf2; }
+.starter-card:active{ transform:translateY(2px); }
+.starter-card:active .starter-sprite{ transform:scale(.94); }
 .starter-card:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
 .intro-overlay .g-normal{ --bc:var(--g-normal); }
 .intro-overlay .g-advanced{ --bc:var(--g-advanced); }
 .intro-overlay .g-rare{ --bc:var(--g-rare); }
 .intro-overlay .g-epic{ --bc:var(--g-epic); }
 .intro-overlay .g-legend{ --bc:var(--g-legend); }
-.starter-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; color:#7A5230; line-height:1; }
-.starter-portrait{ display:flex; align-items:center; justify-content:center; padding:1px 0; }
-.starter-sprite{ width:clamp(60px, 18vw, 78px); height:auto; aspect-ratio:1/1; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); animation: introCardBob 2.6s ease-in-out infinite; }
-.starter-name{ font-family:'Jua','Pretendard',sans-serif; font-size:clamp(14.5px, 4.1vw, 17px); color:#4A2A12; line-height:1.15; white-space:nowrap; }
-.starter-types{ display:flex; gap:3px; flex-wrap:wrap; justify-content:center; }
-.starter-types .chip{ font-size:10px; padding:0 5px; line-height:1.5; border-width:1.5px; }
+/* 포켓몬+빛줄기+후광이 한 묶음으로 살짝 위아래 부유 (카드마다 위상이 달라 자연스럽게)
+   스프라이트 박스(--sw)는 커졌지만 셀 안의 투명 여백만큼 레이아웃 높이를 잘라내,
+   이름·타입 줄은 제자리에 둔 채 도트 본체만 약 2배로 커진다 */
+.starter-portrait{
+  position:relative; width:100%; height:calc(var(--sw) * 0.54);
+  display:flex; align-items:center; justify-content:center;
+  animation: starterFloat 2.8s ease-in-out infinite; animation-delay: var(--starter-delay, 0s);
+}
+@keyframes starterFloat{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-6px) } }
+/* 부화 공개 화면(.rays)과 같은 회전 conic-gradient 빛줄기 + 고정된 은은한 금빛 후광 (포켓몬 뒤, 클릭 방해 없음) */
+.starter-halo, .starter-rays{
+  position:absolute; left:50%; top:50%; z-index:0; border-radius:50%; pointer-events:none;
+}
+/* 후광은 확대·축소 펄스 없이 고정된 은은한 빛으로만 둔다 (회전하는 빛줄기 한 겹만 움직임) */
+.starter-halo{
+  width:clamp(168px, 48vw, 200px); height:clamp(168px, 48vw, 200px);
+  transform: translate(-50%,-50%);
+  background: radial-gradient(circle, rgba(255,252,225,.88) 0%, rgba(255,236,150,.54) 32%, rgba(255,214,90,.20) 54%, rgba(255,214,90,0) 70%);
+}
+/* 16줄기 단일 톤(밝은 크림골드 한 색) 회전 빛줄기 */
+.starter-rays{
+  width:clamp(176px, 52vw, 208px); height:clamp(176px, 52vw, 208px);
+  background: repeating-conic-gradient(from 0deg, rgba(255,248,200,.82) 0deg 8deg, rgba(255,248,200,0) 8deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.82) 30%, rgba(0,0,0,.35) 50%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, rgba(0,0,0,.82) 30%, rgba(0,0,0,.35) 50%, transparent 68%);
+  opacity:.82;
+  animation: starterRaysSpin 16s linear infinite; animation-delay: var(--starter-delay, 0s);
+}
+@keyframes starterRaysSpin{ from{ transform:translate(-50%,-50%) rotate(0deg) } to{ transform:translate(-50%,-50%) rotate(360deg) } }
+.starter-sprite{
+  position:relative; z-index:1; display:block; flex:0 0 auto; pointer-events:none;
+  width:var(--sw); height:var(--sw); aspect-ratio:1/1;
+  filter: drop-shadow(0 0 3px rgba(255,250,220,.95)) drop-shadow(0 0 12px rgba(255,230,140,.75)) drop-shadow(0 5px 0 rgba(40,22,8,.38));
+  transition: transform .08s;
+}
+.starter-name{
+  position:relative; z-index:2;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400;
+  font-size:clamp(16.5px, 4.7vw, 20px); color:#FFF8DC; line-height:1.15; letter-spacing:.2px; white-space:nowrap;
+  text-shadow:
+    0 2px 0 #2E1708, 2px 0 0 #2E1708, -2px 0 0 #2E1708, 0 -2px 0 #2E1708,
+    1.6px 1.6px 0 #2E1708, -1.6px 1.6px 0 #2E1708, 1.6px -1.6px 0 #2E1708, -1.6px -1.6px 0 #2E1708,
+    0 4px 6px rgba(0,0,0,.5);
+}
+.starter-types{ position:relative; z-index:2; display:flex; gap:3px; flex-wrap:wrap; justify-content:center; margin-top:1px; }
+.starter-types .chip{ font-size:10.5px; padding:0 6px; line-height:1.55; border-width:1.5px; box-shadow:0 2px 0 rgba(30,14,4,.45); }
 
 /* 선택 완료 카드 */
 .intro-chosen{ display:flex; justify-content:center; width:100%; margin-bottom:6px; }
@@ -1548,61 +1597,41 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .chosen-types{ display:flex; gap:3px; justify-content:center; }
 .chosen-types .chip{ font-size:11px; padding:0 6px; line-height:1.5; }
 
-/* 히든 루트: 피카츄 깜짝 공개 */
-.intro-reveal{ position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; margin-bottom:8px; padding-top:2px; }
-.intro-reveal::before, .intro-reveal::after{
-  content:"✦"; position:absolute; z-index:2; color:#FFF3A0; text-shadow:0 0 8px #FFD54A, 0 1px 0 #8A5A00;
-  font-size:24px; animation: sparkTwinkle 1.1s ease-in-out infinite; pointer-events:none;
+/* 히든 루트: 피카츄 깜짝 공개 — 스타팅 선택 카드(.starter-*)와 완전히 같은 레이아웃·크기·이펙트
+   (같은 --sw · starterFloat · starter-rays · starter-halo · starter-sprite · starter-name · starter-types 재사용) */
+.intro-reveal{
+  /* .starter-card와 동일: 390px에서 195px · 360px에서 180px (셀 96px 안 투명 여백 포함 박스) */
+  --sw: clamp(180px, 50vw, 210px);
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:1px;
+  margin:0; padding:4px 2px 3px;
+  animation: introCardIn .34s cubic-bezier(.2,1.35,.5,1) both;
 }
-.intro-reveal::before{ left:8%; top:6%; }
-.intro-reveal::after{ right:10%; top:34%; font-size:18px; animation-delay:.35s; }
-@keyframes sparkTwinkle{ 0%,100%{ transform:scale(.7) rotate(0); opacity:.5 } 50%{ transform:scale(1.15) rotate(25deg); opacity:1 } }
-.reveal-rays{
-  position:absolute; left:50%; top:50px; width:232px; height:232px; transform:translate(-50%,-50%);
-  background: repeating-conic-gradient(from 0deg, rgba(255,232,120,.9) 0deg 7deg, rgba(255,232,120,0) 7deg 20deg);
-  border-radius:50%; opacity:0; z-index:0; pointer-events:none;
-  animation: revealRays 1s ease-out .1s both;
+.reveal-portrait{
+  position:relative; width:var(--sw); height:calc(var(--sw) * 0.54);
+  display:flex; align-items:center; justify-content:center;
+  animation: starterFloat 2.8s ease-in-out infinite;
 }
-@keyframes revealRays{ 0%{ opacity:0; transform:translate(-50%,-50%) scale(.25) rotate(0deg) } 30%{ opacity:.95 } 100%{ opacity:.5; transform:translate(-50%,-50%) scale(1.02) rotate(30deg) } }
 .reveal-flash{
-  position:absolute; left:50%; top:50px; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%);
+  position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%);
   background: radial-gradient(circle, #fff 0%, #FFF3A0 35%, rgba(255,220,80,0) 70%);
   opacity:0; z-index:0; pointer-events:none;
   animation: revealFlash .6s ease-out both;
 }
 @keyframes revealFlash{ 0%{ opacity:1; transform:translate(-50%,-50%) scale(6) } 100%{ opacity:0; transform:translate(-50%,-50%) scale(46) } }
-.reveal-card{
-  position:relative; z-index:1; width:104px; height:104px; border-radius:50%;
-  display:flex; align-items:center; justify-content:center;
-  background: radial-gradient(circle at 50% 42%, #FFFBE8 0%, #FFE98E 52%, #F5C63A 100%);
-  border:4px solid #5A3417;
-  box-shadow: 0 0 0 4px #FFE27A, 0 6px 0 2px rgba(0,0,0,.35), inset 0 0 18px rgba(255,255,255,.8);
-  animation: revealPop .55s cubic-bezier(.2,1.7,.4,1) both, revealBob 1.8s ease-in-out .55s infinite;
-}
+/* 알 부화 연출(.hatch-reveal .px-sprite)이 이 이름의 키프레임을 함께 쓴다 */
 @keyframes revealPop{ 0%{ transform:scale(.1) rotate(-25deg); opacity:0 } 55%{ transform:scale(1.14) rotate(4deg); opacity:1 } 100%{ transform:scale(1) rotate(0); opacity:1 } }
-@keyframes revealBob{ 0%,100%{ transform:translateY(0) scale(1) } 50%{ transform:translateY(-4px) scale(1.02) } }
-.reveal-sprite{ width:82px; height:82px; aspect-ratio:1/1; }
-.reveal-plate{
-  position:relative; z-index:1; display:inline-flex; align-items:center; gap:5px;
-  padding:2px 10px 2px 12px; border-radius:16px;
-  background: linear-gradient(180deg,#FFF8E6,#EDD49E); border:2.5px solid #5A3417;
-  box-shadow: 0 2px 0 rgba(0,0,0,.35);
-  opacity:0; animation: revealPlateIn .35s ease-out .45s both;
-}
-@keyframes revealPlateIn{ from{ opacity:0; transform:translateY(6px) } to{ opacity:1; transform:none } }
-.reveal-name{ font-family:'Jua','Pretendard',sans-serif; font-size:18px; color:#4A2A12; line-height:1.15; }
-.reveal-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:11px; color:#7A5230; }
-.reveal-plate .chip{ font-size:10.5px; padding:0 6px; line-height:1.5; }
 
-/* 나무판 RPG 대화창 (화면 하단) */
+/* 나무판 RPG 대화창 (화면 하단) — 화면 높이의 29%(≈기존 대화창의 2/3) */
 .intro-dialog-wrap{ flex:0 0 auto; width:100%; padding-top:8px; }
 .intro-dialog{
   position:relative; width:100%;
+  display:flex; flex-direction:column;
+  min-height:29vh;
   background:
     repeating-linear-gradient(90deg, rgba(70,35,8,.10) 0 2px, transparent 2px 30px),
     linear-gradient(180deg,#DBA265 0%, #B97F45 52%, #9A6432 100%);
   border:3px solid #3A200C; border-radius:10px;
-  padding:17px 7px 7px;
+  padding:21px 10px 12px;
   box-shadow: inset 0 2px 0 rgba(255,232,190,.5), inset 0 -3px 0 rgba(50,25,5,.35), 0 5px 0 rgba(0,0,0,.35);
 }
 .intro-speaker{
@@ -1615,29 +1644,30 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   box-shadow: 0 2px 0 #3B220D, inset 0 1px 0 rgba(255,255,255,.55);
 }
 .intro-paper{
-  position:relative;
+  position:relative; flex:1 1 auto;
+  display:flex; flex-direction:column; justify-content:flex-start;
   background: linear-gradient(180deg, var(--paper) 0%, var(--paper-2) 100%);
   border:2px solid #5A3417; border-radius:6px;
   box-shadow: inset 0 0 0 2px #FFF8E4;
-  padding: 10px 11px 9px;
+  padding: 16px 14px 14px;
   text-align:left;
   user-select:text;
 }
 .intro-text{
-  font-size: 15px; line-height: 1.56; color: var(--ink); font-weight: 600;
+  font-size: 15px; line-height: 1.62; color: var(--ink); font-weight: 600;
   word-break: keep-all; letter-spacing: -0.1px;
 }
 .intro-text b{ color:#B4530A; font-weight: 800; }
 .intro-p{ margin:0; }
-.intro-p + .intro-p{ margin-top:6px; }
-.intro-area{ margin-top:8px; display:flex; flex-direction:column; gap:6px; }
+.intro-p + .intro-p{ margin-top:8px; }
+.intro-area{ margin-top:auto; display:flex; flex-direction:column; gap:8px; }
 .intro-area:empty{ display:none; }
 .intro-next-row{ display:flex; align-items:center; gap:8px; }
 .intro-dots{ display:flex; gap:5px; padding-left:4px; }
 .intro-dot{ width:9px; height:9px; border-radius:50%; background:#D8BE8E; border:2px solid #8A6436; display:block; }
 .intro-dot.on{ background:#F2A81F; border-color:#5A3417; }
 .intro-next-btn{ flex:1 1 auto; }
-.intro-form{ display:flex; flex-direction:column; gap:6px; }
+.intro-form{ display:flex; flex-direction:column; gap:8px; }
 .intro-form-row{ display:flex; align-items:center; gap:8px; }
 .intro-label{ flex:0 0 32px; font-size:12px; font-weight:800; color:#5A3417; margin:0; line-height:1.2; }
 .intro-input{ flex:1 1 auto; min-width:0; }
@@ -1664,29 +1694,27 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .intro-choice-row .btn{ flex:1 1 0; min-width:0; padding-left:6px; padding-right:6px; font-size:14.5px; white-space:normal; line-height:1.2; }
 
 @media (max-width: 420px){
-  .intro-qmark{ left:calc(50% + 54px); }
+  .intro-qmark{ left:calc(50% + 70px); }
 }
 @media (max-height: 760px){
-  .intro-text{ font-size:14px; line-height:1.5; }
-  .intro-paper{ padding:8px 10px 7px; }
+  .intro-text{ font-size:14px; line-height:1.56; }
+  .intro-paper{ padding:12px 12px 12px; }
   .intro-dialog-wrap{ padding-top:7px; }
-  .intro-dialog{ padding:15px 6px 6px; }
-  .intro-area{ margin-top:6px; gap:5px; }
+  .intro-dialog{ padding:17px 8px 10px; }
+  .intro-area{ gap:6px; }
+  .intro-form{ gap:6px; }
   .intro-label{ flex-basis:28px; font-size:11px; }
   .intro-input{ min-height:42px; padding:8px 10px; }
   .intro-gender-btn{ min-height:42px; font-size:15px; }
   .intro-area .form-err{ min-height:14px; font-size:11.5px; }
-  .starter-card{ padding:5px 3px 6px; }
-  .starter-sprite{ width:56px; }
-  .starter-name{ font-size:14px; }
+  .intro-overlay[data-step="choose"] .intro-extra,
+  .intro-overlay[data-step="reveal"] .intro-extra{ margin-bottom:12px; }
+  .starter-card{ padding:3px 2px 3px; }
+  .intro-reveal{ padding:3px 2px 3px; }
+  .starter-name{ font-size:17px; }
   .chosen-sprite{ width:76px; }
   .intro-chosen-card{ padding:6px 18px 6px; min-width:128px; }
   .chosen-name{ font-size:17px; }
-  .reveal-card{ width:94px; height:94px; }
-  .reveal-sprite{ width:74px; height:74px; }
-  .reveal-rays{ top:47px; width:210px; height:210px; }
-  .reveal-flash{ top:47px; }
-  .reveal-name{ font-size:16px; }
   .intro-hint{ font-size:11.5px; }
 }
 
@@ -1700,16 +1728,14 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   box-shadow: 0 0 0 2px #3A1F0C, 0 4px 0 rgba(0,0,0,.42), inset 0 0 0 2px rgba(122,42,46,.9), inset 0 0 22px rgba(0,0,0,.5);
 }
 .badge-title{
-  position:absolute; top:-15px; left:50%; transform:translateX(-50%); z-index:2; padding:4px 18px; white-space:nowrap; line-height:1.25;
+  position:absolute; top:-15px; left:50%; transform:translateX(-50%); z-index:2;
+  display:inline-flex; align-items:center; gap:5px;
+  padding:4px 18px; white-space:nowrap; line-height:1.25;
   background: linear-gradient(180deg,#F2C987 0%, #D49A56 52%, #B37A3E 100%);
   border:3px solid #3A200C; border-radius:5px;
   box-shadow: inset 0 2px 0 rgba(255,240,205,.55), inset 0 -2px 0 rgba(60,30,8,.4), 0 3px 0 rgba(0,0,0,.35);
   color:#FFF8E6; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:17.5px; letter-spacing:.4px;
   text-shadow: 1.5px 1.5px 0 #4A2A12, -1px 1px 0 #4A2A12, 1px -1px 0 #4A2A12, -1.5px -1px 0 #4A2A12, 0 2px 0 #3A2008;
-}
-.badge-title .sub{
-  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:11.5px; color:#FFF3D6; font-weight:700;
-  letter-spacing:0; margin-left:2px;
 }
 .badge-desc{
   text-align:center; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; line-height:1.65; letter-spacing:.15px;
@@ -3924,9 +3950,14 @@ function badgeTipHtml(id){
   let status = '', note = '';
   if (id === 'master'){
     const owned = BADGES.filter(function(b){ return !!badgeClaimedMap()[b.id]; }).length;
-    if (st === 'claimed') status = '달성 완료!';
-    else status = '앞으로 ' + fmtNum(Math.max(0, BADGES.length - owned)) + '개 남았어요!';
-    note = '모든 8개 뱃지 획득 시 (' + fmtNum(def.req) + '점)';
+    if (st === 'claimed'){
+      status = '달성 완료!';
+      note = '모든 8개 뱃지 획득 시 (' + fmtNum(def.req) + '점)';
+    } else {
+      // 미달성: 한 줄 안내 — "모든 8개 뱃지 획득 시 · 앞으로 {N}개 남았어요!" (중복되는 아래 줄 없음)
+      return '<div class="tip-name">' + esc(def.name) + '</div>'
+        + '<div class="tip-line">모든 <span class="tip-req"><b>8개</b></span> 뱃지 획득 시 · <span class="tip-status">앞으로 ' + fmtNum(Math.max(0, BADGES.length - owned)) + '개 남았어요!</span></div>';
+    }
   } else if (st === 'claimed'){
     status = '달성 완료!';
   } else {
@@ -4082,7 +4113,7 @@ function renderDex(){
 
   const dexComplete = ownedIds.length >= total;
   const dexGuide = dexComplete
-    ? '<div class="dex-guide dex-guide-complete">' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!</div>'
+    ? '<div class="dex-guide dex-guide-complete">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!</div>'
     : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!</div>';
 
   el.innerHTML = badgeCaseHtml(badgeScore())
@@ -4968,8 +4999,11 @@ function introStarterCardHtml(id){
   const sp = SP[id];
   if (!sp) return '';
   return '<button type="button" class="starter-card g-' + sp.grade + '" data-intro="pick" data-id="' + id + '" aria-label="' + esc(sp.name) + ' 선택">'
-    + '<span class="starter-no">No.' + pad3(id) + '</span>'
-    + '<span class="starter-portrait">' + spriteHtml(id, 'starter-sprite') + '</span>'
+    + '<span class="starter-portrait">'
+    +   '<span class="starter-halo" aria-hidden="true"></span>'
+    +   '<span class="starter-rays" aria-hidden="true"></span>'
+    +   spriteHtml(id, 'starter-sprite')
+    + '</span>'
     + '<span class="starter-name">' + esc(sp.name) + '</span>'
     + '<span class="starter-types">' + typeChips(sp) + '</span>'
     + '</button>';
@@ -5031,9 +5065,10 @@ function renderIntro(){
   }
   else if (intro.step === 'choose'){
     const hon = introHonorific(intro.name, intro.gender);
-    textEl.innerHTML = '자, 이제 ' + esc(hon) + '의 첫 번째 파트너를 고를 시간일세!';
+    textEl.innerHTML = '<p class="intro-p">자, 이제 ' + esc(hon) + '의 첫 번째 파트너를 고를 시간일세!</p>'
+      + '<p class="intro-p">마음에 드는 친구를 눌러 골라 보게.</p>';
     extra.innerHTML = '<div class="intro-cards" role="group" aria-label="스타팅 포켓몬 선택">' + INTRO_STARTERS.map(introStarterCardHtml).join('') + '</div>';
-    area.innerHTML = '<div class="intro-hint">카드를 눌러 마음에 드는 친구를 골라 보게.</div>';
+    area.innerHTML = '';
   }
   else if (intro.step === 'riddle'){
     extra.innerHTML = '';
@@ -5046,11 +5081,16 @@ function renderIntro(){
   }
   else if (intro.step === 'reveal'){
     const sp = SP[INTRO_HIDDEN_ID];
+    /* 스타팅 선택 카드와 완전히 같은 구조·클래스(.starter-halo/.starter-rays/.starter-sprite/.starter-name/.starter-types)를 그대로 재사용 */
     extra.innerHTML = '<div class="intro-reveal" id="introReveal">'
-      + '<div class="reveal-rays" aria-hidden="true"></div>'
-      + '<div class="reveal-flash" aria-hidden="true"></div>'
-      + '<div class="reveal-card g-' + sp.grade + '">' + spriteHtml(INTRO_HIDDEN_ID, 'reveal-sprite') + '</div>'
-      + '<div class="reveal-plate"><span class="reveal-name">' + esc(sp.name) + '</span><span class="reveal-no">No.' + pad3(INTRO_HIDDEN_ID) + '</span>' + typeChips(sp) + '</div>'
+      + '<div class="reveal-portrait">'
+      +   '<div class="reveal-flash" aria-hidden="true"></div>'
+      +   '<span class="starter-halo" aria-hidden="true"></span>'
+      +   '<span class="starter-rays" aria-hidden="true"></span>'
+      +   spriteHtml(INTRO_HIDDEN_ID, 'starter-sprite')
+      + '</div>'
+      + '<span class="starter-name">' + esc(sp.name) + '</span>'
+      + '<span class="starter-types">' + typeChips(sp) + '</span>'
       + '</div>';
     textEl.innerHTML = '어라…? 이 녀석, 가만히 있을 리가 없는데…?';
     area.innerHTML = '<div class="intro-hint">…두구두구…</div>';
