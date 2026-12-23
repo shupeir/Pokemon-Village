@@ -2782,6 +2782,7 @@ function loadState(){
 function doSave(){
   if (introSaveLocked) return;   // 온보딩 인트로 진행 중에는 세이브를 쓰지 않는다
   try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+  emitExternalSave();
 }
 function scheduleSave(immediate){
   if (introSaveLocked) return;
@@ -4739,6 +4740,197 @@ function adminReset(){
     }, { okClass:'red' });
 }
 
+/* ───────────────────────── 외부 실시간 동기화 브리지 ─────────────────────────
+   firebase-sync.js 와 조용히 통신하는 용도. 버튼·안내문 같은 UI 는 만들지 않는다.
+   · 저장할 때마다 document 로 'pkmn:save' 이벤트(detail: {snapshot, summary})를 보낸다.
+   · 'pkmn:command' 이벤트(detail: {command, respond})를 받아 원격 명령을 실행한다. */
+function syncSummary(){
+  const partner = getPartner();
+  const psp = partner ? SP[partner.id] : null;
+  const dex = (S && S.dex && typeof S.dex === 'object') ? S.dex : {};
+  let dexCount = 0;
+  Object.keys(dex).forEach(function(k){ if (SP[Number(k)]) dexCount += 1; });
+  const cm = (S && S.badgesClaimed && typeof S.badgesClaimed === 'object') ? S.badgesClaimed : {};
+  let badgeCount = 0;
+  BADGES.forEach(function(b){ if (cm[b.id]) badgeCount += 1; });
+  if (cm.master) badgeCount += 1;
+  const missions = (S && Array.isArray(S.missions)) ? S.missions : [];
+  return {
+    name: (S && typeof S.playerName === 'string' && S.playerName.trim()) ? S.playerName.trim() : '트레이너',
+    gender: (S && S.playerGender) ? S.playerGender : '',
+    coins: Math.max(0, Math.round(Number(S && S.coins) || 0)),
+    partnerId: (partner && psp) ? psp.id : null,
+    partnerName: psp ? psp.name : '',
+    dexCount: dexCount,
+    badgeCount: badgeCount,
+    badgeScore: badgeScore(),
+    missionsDoneCount: missions.filter(function(m){ return m && m.status === 'done'; }).length,
+    missionsTodoCount: missions.filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); }).length,
+    totalClicks: Math.max(0, Math.round(Number(S && S.stats && S.stats.clicks) || 0))
+  };
+}
+function emitExternalSave(force){
+  if (!S) return;
+  if (!force && introSaveLocked) return;
+  try{
+    const snapshot = JSON.stringify(S);
+    document.dispatchEvent(new CustomEvent('pkmn:save', { detail: { snapshot: snapshot, summary: syncSummary() } }));
+  }catch(e){}
+}
+function onExternalCommand(ev){
+  const detail = ev && ev.detail;
+  if (!detail || !detail.command) return;
+  let res;
+  try{ res = applyExternalCommand(detail.command); }
+  catch(e){ res = { ok:false, message:'명령을 처리하지 못했어요' }; }
+  if (typeof detail.respond === 'function'){ try{ detail.respond(res); }catch(e){} }
+}
+function applyExternalCommand(command){
+  if (!S) return { ok:false, deferred:true, message:'게임이 아직 준비되지 않았어요' };
+  if (introSaveLocked) return { ok:false, deferred:true, message:'온보딩 인트로가 끝나면 적용돼요' };
+  const p = Object.assign({}, command, (command.params && typeof command.params === 'object') ? command.params : {});
+  const type = String(command.type || command.action || '');
+  const silent = !!(p.silent || command.silent);
+  const say = function(msg, kind){ if (!silent) showToast(msg, kind); };
+
+  if (type === 'addCoins' || type === 'setCoins'){
+    const amount = Math.round(Number(p.amount));
+    if (!Number.isFinite(amount)) return { ok:false, message:'금액이 올바르지 않아요' };
+    if (type === 'setCoins'){
+      const next = Math.max(0, amount);
+      S.coins = next;
+      scheduleSave(true); updateHeader(true); renderPage();
+      say('관리자가 보유 골드를 ' + fmtNum(next) + ' G로 맞췄어요', 'good');
+      return { ok:true, message:'보유 골드 변경' };
+    }
+    if (amount === 0) return { ok:true, message:'변경 없음' };
+    S.coins = Math.max(0, Math.round((Number(S.coins) || 0) + amount));
+    if (amount > 0) S.stats.earned = (Number(S.stats.earned) || 0) + amount;
+    scheduleSave(true); updateHeader(true); renderPage();
+    say(amount > 0 ? '관리자 선물 도착! +' + fmtNum(amount) + ' G' : '관리자 조정: -' + fmtNum(Math.abs(amount)) + ' G', amount > 0 ? 'good' : undefined);
+    return { ok:true, message:'골드 조정' };
+  }
+  if (type === 'setPartnerAff'){
+    const partner = getPartner();
+    if (!partner || !SP[partner.id]) return { ok:false, message:'대표 포켓몬이 없어요' };
+    const sp = SP[partner.id];
+    const scale = gradeIntimacyPct(sp.grade);
+    const maxPts = gradeMaxPts(sp.grade);
+    const mode = p.mode || (p.max ? 'max' : (p.reset ? 'reset' : 'delta'));
+    let next = null, label = '';
+    if (mode === 'max' || p.max === true){ next = maxPts; label = 'MAX'; }
+    else if (mode === 'reset' || p.reset === true){ next = 0; label = '0'; }
+    else {
+      const delta = Math.round(Number(p.delta));
+      if (!Number.isFinite(delta) || delta === 0) return { ok:false, message:'호감도 변화량이 올바르지 않아요' };
+      const curIdx = stageInfo(partner.intimacy, sp.grade).idx;
+      const targetIdx = Math.max(0, Math.min(STAGES.length - 1, curIdx + delta));
+      next = Math.max(0, Math.min(maxPts, Math.round(STAGES[targetIdx].min * scale)));
+      label = (delta > 0 ? '+' : '') + delta + '단계';
+    }
+    partner.intimacy = next;
+    bumpDexMax(partner);
+    scheduleSave(true); renderAll();
+    say('관리자 선물! ' + sp.name + ' 호감도 ' + label + ' (' + fmtNum(next) + '/' + fmtNum(maxPts) + ')', 'good');
+    return { ok:true, message:'호감도 변경' };
+  }
+  if (type === 'unlockDexAll'){
+    const now = Date.now();
+    if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+    SPECIES.forEach(function(sp){
+      if (!S.dex[sp.id]) S.dex[sp.id] = now;
+      if (!Number.isFinite(S.dexMax[sp.id])) S.dexMax[sp.id] = 0;
+    });
+    scheduleSave(true); renderAll();
+    say('관리자 선물! 도감 151/151 전체 해금', 'good');
+    return { ok:true, message:'도감 전체 해금' };
+  }
+  if (type === 'unlockDexCount'){
+    const req = Math.max(1, Math.min(151, Math.round(Number(p.count) || 10)));
+    const now = Date.now();
+    if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+    const missing = SPECIES.filter(function(sp){ return !S.dex[sp.id]; }).map(function(sp){ return sp.id; });
+    for (let i = missing.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const t = missing[i]; missing[i] = missing[j]; missing[j] = t; }
+    const picked = missing.slice(0, req);
+    picked.forEach(function(id){ S.dex[id] = now; if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0; });
+    scheduleSave(true); renderAll();
+    say(picked.length ? '관리자 선물! 도감에 ' + picked.length + '종이 새로 등록됐어요' : '도감에 이미 모든 포켓몬이 등록돼 있어요', 'good');
+    return { ok:true, message:'도감 랜덤 해금' };
+  }
+  if (type === 'resetDex'){
+    S.dex = {}; S.dexMax = {};
+    scheduleSave(true); renderAll();
+    say('관리자가 도감을 초기화했어요');
+    return { ok:true, message:'도감 초기화' };
+  }
+  if (type === 'giveEgg'){
+    let grade = null;
+    if (typeof p.grade === 'string' && GRADES[p.grade]) grade = p.grade;
+    else {
+      const r = Math.round(Number(p.rarity));
+      if (Number.isFinite(r) && r >= 1 && r <= 5) grade = GRADE_ORDER[r - 1];
+    }
+    if (!grade) return { ok:false, message:'알 등급이 올바르지 않아요' };
+    if (firstEmptySlot() < 0) return { ok:false, message:'보관소가 가득 찼어요' };
+    placeInSlot(makeEgg(grade));
+    scheduleSave(true); renderAll();
+    say('관리자 선물 도착! ' + GRADES[grade].name + ' 알을 받았어요', 'good');
+    return { ok:true, message:'알 선물' };
+  }
+  if (type === 'spawnPokemon'){
+    const id = Math.round(Number(p.id != null ? p.id : p.pokemonId));
+    const sp = SP[id];
+    if (!sp) return { ok:false, message:'그런 번호의 포켓몬이 없어요 (#1~151)' };
+    if (firstEmptySlot() < 0) return { ok:false, message:'보관소가 가득 찼어요' };
+    const now = Date.now();
+    const noPartner = !getPartner();
+    placeInSlot({ type:'pokemon', uid:uid(), id:id, intimacy:0, partner:noPartner, bornAt:now });
+    if (noPartner) S.bgMode = 'auto';
+    S.dex[id] = S.dex[id] || now;
+    if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+    if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0;
+    S.stats.hatches = (Number(S.stats.hatches) || 0) + 1;
+    scheduleSave(true); renderAll();
+    say('관리자 선물 도착! ' + sp.name + josa(sp.name, '이', '가') + ' 보관소에 왔어요', 'good');
+    return { ok:true, message:'포켓몬 소환' };
+  }
+  if (type === 'completeAllMissions'){
+    const todo = (S.missions || []).filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); });
+    if (!todo.length) return { ok:true, message:'완료할 숙제가 없어요' };
+    const now = Date.now(); let total = 0;
+    todo.forEach(function(m){ m.status = 'done'; m.doneAt = now; total += Math.max(0, Number(m.reward) || 0); });
+    S.coins = Math.round((Number(S.coins) || 0) + total);
+    S.stats.earned = (Number(S.stats.earned) || 0) + total;
+    scheduleSave(true); updateHeader(true); renderPage();
+    say('숙제 ' + todo.length + '개 모두 완료! +' + fmtNum(total) + ' G', 'good');
+    return { ok:true, message:'숙제 완료' };
+  }
+  if (type === 'finishHunts'){
+    const now = Date.now(); let finished = 0;
+    S.slots.forEach(function(item){
+      if (item && item.type === 'pokemon' && item.huntUntil && item.huntUntil > now){ item.huntUntil = now - 1; finished += 1; }
+    });
+    if (!finished) return { ok:true, message:'진행 중인 사냥이 없어요' };
+    scheduleSave(true); renderAll();
+    say('사냥이 모두 끝났어요! 보상 받기를 눌러 주세요', 'good');
+    return { ok:true, message:'사냥 즉시 완료' };
+  }
+  if (type === 'resetSave'){
+    if (!(p.force === true || command.force === true)) return { ok:false, message:'force:true 확인이 필요해요' };
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    S = baseState();
+    selEggUid = null; adminUnlocked = false; dexFilter = 'all'; readyNotified.clear();
+    closeModal();
+    currentTab = 'home';
+    $$('.tab-page').forEach(function(pg){ pg.classList.toggle('active', pg.dataset.page === 'home'); });
+    renderAll();
+    startIntro('onboarding');
+    emitExternalSave(true);   // 초기화된 빈 상태를 바로 반영
+    return { ok:true, message:'저장 데이터 초기화' };
+  }
+  return { ok:false, message:'알 수 없는 명령이에요' };
+}
+
 /* ───────────────────────── 1초 타이머 ───────────────────────── */
 let huntRenderPending = false;
 function tick(){
@@ -5271,6 +5463,8 @@ function init(){
   document.addEventListener('click', onDocClick);
   document.addEventListener('click', onDocClickSfx);
   document.addEventListener('pointerdown', onDocPointer);
+  document.addEventListener('pkmn:command', onExternalCommand);
+  document.addEventListener('pkmn:sync-request', function(){ emitExternalSave(); });
   const introOv = $('#introOverlay');
   if (introOv){
     introOv.addEventListener('click', onIntroClick);
@@ -5286,6 +5480,7 @@ function init(){
   setInterval(tick, 1000);
   window.addEventListener('pagehide', doSave);
   document.addEventListener('visibilitychange', function(){ if (document.hidden) doSave(); else tick(); });
+  emitExternalSave();   // 기존 세이브가 있으면 로드 직후 요약을 한 번 보낸다 (인트로 중이면 건너뜀)
   if (!saved) startIntro('onboarding');   // 세이브가 없을 때만 오박사 인트로 자동 실행 (기존 세이브는 그대로)
 }
 
@@ -5295,5 +5490,6 @@ else init();
 })();
 
 </script>
+<script type="module" src="firebase-sync.js"></script>
 </body>
 </html>
