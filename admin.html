@@ -299,6 +299,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 .sec-count{ margin-left:auto; font-family:var(--font-mono); font-size:10.5px; color:var(--muted2); }
 .btn-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
 .btn-grid.cols3{ grid-template-columns:repeat(3, minmax(0,1fr)); }
+.btn-grid.cols2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
 .inline-form{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px; }
 .inline-form input{
   flex:1; min-width:120px; height:38px; padding:0 11px;
@@ -413,6 +414,7 @@ button{ -webkit-tap-highlight-color:transparent; }
   .live-note{ font-size:10.5px; }
   .btn-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   .btn-grid.cols3{ grid-template-columns:1fr; }
+  .btn-grid.cols2{ grid-template-columns:repeat(2, minmax(0,1fr)); }
   .dev-sec{ padding:12px 13px 13px; }
   .dev-head{ padding:13px 13px 12px; }
   .dev-name{ font-size:20px; }
@@ -536,6 +538,12 @@ button{ -webkit-tap-highlight-color:transparent; }
                 <button type="button" class="btn gold" data-cmd="unlockDexAll">151/151 전체 해금</button>
                 <button type="button" class="btn green" data-cmd="unlockDexCount" data-count="10">랜덤 +10종</button>
                 <button type="button" class="btn red" data-cmd="resetDex">초기화</button>
+              </div>
+              <div class="btn-grid cols2" style="margin-top:6px">
+                <button type="button" class="btn gold" data-cmd="maxAllAffinity" title="도감에 등록된 모든 포켓몬 + 보관소 포켓몬의 호감도를 한 번에 MAX(Lv.5)로 올려요">호감도 전체 MAX</button>
+                <button type="button" class="btn green" data-cmd="unlockNextBadge" title="아직 못 얻은 가장 낮은 뱃지 1개가 딱 수령 가능(claimable) 상태가 되도록 도감·호감도를 채워요">다음 뱃지 수령 가능</button>
+                <button type="button" class="btn gold" data-cmd="claimAllBadges" title="점수 조건과 무관하게 뱃지 8종 + 포켓몬 마스터까지 한 번에 수령 완료로 만들어요">뱃지 9종 전체 수령</button>
+                <button type="button" class="btn red" data-cmd="resetBadges" title="도감·호감도는 그대로 두고 뱃지 수령 상태만 초기화해요">뱃지 수령 초기화</button>
               </div>
             </section>
 
@@ -983,6 +991,10 @@ function cmdLabel(c){
     case 'unlockDexAll': return '도감 151/151 전체 해금';
     case 'unlockDexCount': return '도감 랜덤 +' + (Number(p.count) || 10) + '종';
     case 'resetDex': return '도감 초기화';
+    case 'maxAllAffinity': return '도감 호감도 전체 MAX';
+    case 'unlockNextBadge': return '다음 뱃지 수령 가능하게 채우기';
+    case 'claimAllBadges': return '뱃지 9종 전체 수령';
+    case 'resetBadges': return '뱃지 수령 초기화';
     case 'giveEgg': return (EGG_LABEL[Number(p.rarity)] || '알') + ' 알 선물';
     case 'spawnPokemon': {
       var sp = SP[Number(p.id)];
@@ -1103,6 +1115,10 @@ devPanel.addEventListener('click', function(ev){
   }
   if (cmd === 'unlockDexAll') return sendCommand('unlockDexAll', {});
   if (cmd === 'unlockDexCount') return sendCommand('unlockDexCount', { count: Number(btn.getAttribute('data-count')) || 10 });
+  if (cmd === 'maxAllAffinity') return sendCommand('maxAllAffinity', {});
+  if (cmd === 'unlockNextBadge') return sendCommand('unlockNextBadge', {});
+  if (cmd === 'claimAllBadges') return sendCommand('claimAllBadges', {});
+  if (cmd === 'resetBadges') return sendCommand('resetBadges', {});
   if (cmd === 'resetDex'){
     var p = getSelectedPlayer();
     confirmDialog('도감 초기화', '<b>' + esc(p ? p.name : '플레이어') + '</b>의 도감과 최고 호감도 기록을 모두 지울까요?<br>이미 받은 뱃지는 그대로 남아요.', '도감 초기화', function(){ sendCommand('resetDex', {}); });

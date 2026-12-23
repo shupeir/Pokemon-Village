@@ -110,6 +110,10 @@ async function flush(){
 }
 
 /* ── 원격 명령 수신 ───────────────────────────────────────────── */
+/* 명령은 type/params 를 그대로 게임에 전달한다(화이트리스트 없음).
+   지원 type: addCoins · setCoins · setPartnerAff · unlockDexAll · unlockDexCount · resetDex ·
+   maxAllAffinity · unlockNextBadge · claimAllBadges · resetBadges · giveEgg · spawnPokemon ·
+   completeAllMissions · finishHunts · resetSave */
 function runGameCommand(command){
   return new Promise(function(resolve){
     var done = false;
