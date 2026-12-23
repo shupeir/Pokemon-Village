@@ -745,18 +745,19 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 
 /* ── dex ── */
 .dex-paper{ margin-top:2px; }
-.dex-guide{ font-size:12.5px; font-weight:700; color:#5A3417; text-align:center; line-height:1.4; margin:1px 0 7px; word-break:keep-all; }
-.dex-guide b{ color:#8A3A0A; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; }
+.dex-guide{ font-family:'Jua','Pretendard',sans-serif; font-size:13px; font-weight:400; color:#5A3417; text-align:center; line-height:1.55; margin:2px 0 9px; word-break:keep-all; }
+.dex-guide b{ color:#8A3A0A; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14.5px; }
+.dex-guide.dex-guide-complete{ color:#8A3A0A; font-size:14px; }
 .dex-best{ display:flex; flex-wrap:wrap; align-items:center; gap:3px 5px; margin-top:2px; }
 .dex-best-lb{ font-family:'Jua','Pretendard',sans-serif; font-size:14px; font-weight:400; color:#5A3417; line-height:1.15; }
 .dex-best-stage{ font-family:'Jua','Pretendard',sans-serif; font-size:14px; font-weight:400; color:#B0354F; line-height:1.15; }
 .dex-best-pts{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10.5px; color:#7A5230; line-height:1.2; }
 .dex-best .detail-hearts{ flex:0 0 auto; }
 .dex-best .detail-hearts svg{ width:16px; height:16px; }
-.dex-top{ display:flex; align-items:center; gap:8px; }
-.dex-top .bar{ flex:1 1 auto; height:13px; border-radius:8px; background:#3E2410; border:2px solid #1E1105; overflow:hidden; }
-.dex-top .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#FFE066,#FF9A2E); border-radius:6px; }
-.dex-top .num{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:12px; color:#FFE9A8; white-space:nowrap; text-shadow:0 1px 0 #000; }
+.dex-top{ display:flex; align-items:center; gap:8px; background:transparent; border:0; padding:0; }
+.dex-top .bar{ flex:1 1 auto; height:14px; border-radius:8px; background:#E9D5A8; border:1.5px solid #8A6238; overflow:hidden; box-shadow: inset 0 1px 0 rgba(60,35,12,.14); }
+.dex-top .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#FFE066,#FF9A2E); border-radius:6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
+.dex-top .num{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:16px; line-height:1.1; letter-spacing:.01em; color:#4A311B; white-space:nowrap; text-shadow:none; }
 .dex-filters{ display:flex; gap:5px; overflow-x:auto; padding:8px 0 4px; min-width:0; }
 .filter-chip{
   flex:0 0 auto; min-height:36px; padding:5px 10px; border-radius:14px;
@@ -1297,7 +1298,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .re-title{ margin:0; width:100%; text-align:center; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:19px; color:#4A2A12; line-height:1.2; }
 .re-right{ display:flex; flex-direction:column; gap:6px; min-width:0; }
 .re-info{ min-width:0; display:flex; flex-direction:column; gap:1px; }
-.re-info p{ margin:0; font-size:11.5px; color:#7A5230; line-height:1.4; word-break:keep-all; }
+.re-info p{ margin:0; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12px; color:#7A5230; line-height:1.45; word-break:keep-all; }
 .re-table-wrap{ width:100%; min-width:0; }
 /* 확률·부화시간 표: 가로·세로 절반 크기로 축소해 랜덤 알 설명 오른쪽에 나란히 */
 .egg-prob-table{ width:100%; border-collapse:collapse; table-layout:fixed; border:1.5px solid #6B4423; background:#FFF8E6; }
@@ -1320,7 +1321,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .prof-stack .ps-dots{ display:flex; align-items:center; gap:5px; }
 .prof-stack .ps-dot{ flex:1 1 0; height:10px; border-radius:5px; background:#D8C6A2; border:1.5px solid #8A6238; box-shadow: inset 0 1px 0 rgba(0,0,0,.12); }
 .prof-stack .ps-dot.on{ background: linear-gradient(180deg,#FFE070 0%, #F2A81F 100%); border-color:#3B220D; box-shadow: inset 0 1px 0 rgba(255,255,255,.6); }
-.prof-stack .ps-sub{ font-size:10.5px; font-weight:700; color:#8A6A44; line-height:1.35; }
+.prof-stack .ps-sub{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; color:#7B5124; line-height:1.45; }
 .prof-stack .ps-hint{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#B0354F; line-height:1.35; text-align:center; word-break:keep-all; }
 .prof-stack.is-full{ background: linear-gradient(180deg,#FFF3C4 0%, #FFE28C 100%); box-shadow: inset 0 0 0 2px #FFC83D; }
 .re-buy{ flex-direction:row; justify-content:center; align-items:center; gap:16px; font-size:18px; min-height:58px; padding:6px 16px; }
@@ -1345,7 +1346,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 @media (max-width: 375px){
   .re-top{ grid-template-columns:96px minmax(0, 1fr); column-gap:8px; }
-  .re-info p{ font-size:11px; }
+  .re-info p{ font-size:11.5px; }
   .re-buy{ gap:14px; }
   .re-buy .buy-label{ font-size:18px; }
   .re-buy .price{ font-size:18px; }
@@ -1353,7 +1354,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 /* 만석 안내: 버튼과 문구 사이 세로 간격을 5px로 압축 */
 .re-buy-block{ display:flex; flex-direction:column; gap:5px; }
-.re-full-note{ margin-top:0; font-size:12px; font-weight:700; color:#8A3A0A; text-align:center; line-height:1.4; }
+.re-full-note{ margin-top:0; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; color:#8A3A0A; text-align:center; line-height:1.45; }
 
 /* ── 보유 골드 부족(is-poor): 어둡고 차분한 다크 그레이 비활성 톤, 가격 숫자(.price-num)만 밝은 레드 ──
    버튼에 filter: grayscale()을 걸면 안쪽 빨간 숫자까지 회색이 되므로 배경·테두리·글자색을 개별 지정한다. */
@@ -1691,7 +1692,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 
 /* ── 업적 탭 : 내 뱃지 (벨벳 케이스 풀이미지 + 9개 좌표 핫스팟) ───────────── */
 .badge-panel{
-  position:relative; margin:17px 0 13px; padding:20px 10px 12px; border-radius:8px; min-width:0;
+  position:relative; margin:17px 0 13px; padding:28px 10px 12px; border-radius:8px; min-width:0;
   background:
     radial-gradient(circle at 50% 0%, rgba(255,150,110,.16) 0%, rgba(255,150,110,0) 55%),
     linear-gradient(180deg,#5A171C 0%, #4C1318 48%, #3E0E12 100%);
@@ -1706,11 +1707,15 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   color:#FFF8E6; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:17.5px; letter-spacing:.4px;
   text-shadow: 1.5px 1.5px 0 #4A2A12, -1px 1px 0 #4A2A12, 1px -1px 0 #4A2A12, -1.5px -1px 0 #4A2A12, 0 2px 0 #3A2008;
 }
-.badge-desc{
-  text-align:center; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; line-height:1.42;
-  color:#FFE8C4; margin:0 2px 9px; word-break:keep-all; text-shadow:0 1px 0 rgba(30,5,8,.6);
+.badge-title .sub{
+  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-size:11.5px; color:#FFF3D6; font-weight:700;
+  letter-spacing:0; margin-left:2px;
 }
-.badge-desc .bd-sub{ display:block; font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:11px; color:#F2C98A; margin-top:1px; }
+.badge-desc{
+  text-align:center; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; line-height:1.65; letter-spacing:.15px;
+  color:#FFE8C4; margin:2px 4px 15px; word-break:keep-all; text-shadow:0 1px 0 rgba(30,5,8,.6);
+}
+.badge-desc .bd-sub{ display:block; font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:11.5px; line-height:1.55; letter-spacing:.05px; color:#F2C98A; margin-top:6px; }
 .badge-top{ display:flex; align-items:center; gap:8px; min-width:0; }
 .badge-gauge-wrap{ flex:1 1 auto; min-width:0; }
 .badge-gauge{ height:17px; border-radius:10px; background:#2A090C; border:2px solid #170405; overflow:hidden; box-shadow: inset 0 2px 0 rgba(0,0,0,.55); }
@@ -1737,8 +1742,8 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .badge-hot .badge-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:fill; display:block; pointer-events:none; }
 
 /* 3단계 상태 — 벨벳 쿠션은 항상 생생한 컬러 유지, 오직 보석 본체만 전환 */
-/* locked: 같은 자리에 얹은 RGBA PNG 를 흑백으로 + 우하단 자물쇠 */
-.badge-hot.state-locked .badge-img{ filter: grayscale(1) brightness(.62) contrast(1.06); }
+/* locked: 같은 자리에 얹은 RGBA PNG 를 완전 블랙 실루엣으로(색·명암 없이) + 정가운데 밝은 자물쇠 */
+.badge-hot.state-locked .badge-img{ filter: brightness(0); }
 /* claimed: 아무것도 덮지 않는 투명 버튼 — 원본 케이스의 벨벳 그림자·광택까지 100% 그대로 노출 */
 /* claimable: 황금 글로우 + 뱃지 모양으로 잘린 대각선 샤인 스윕 + ✦ 스파클 3개 + 받기! */
 .badge-hot.state-claimable::before{
@@ -1770,9 +1775,10 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   50%{ opacity:1; transform:scale(1.15) rotate(28deg); }
 }
 .badge-lock{
-  position:absolute; right:-2%; bottom:-2%; width:36%; max-width:19px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
-  pointer-events:none; filter: drop-shadow(0 1px 0 rgba(0,0,0,.55));
+  position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:56%; max-width:26px; min-width:15px; aspect-ratio:1/1; display:flex; align-items:center; justify-content:center;
+  pointer-events:none; filter: drop-shadow(0 1px 2px rgba(0,0,0,.7)) drop-shadow(0 0 3px rgba(255,236,160,.7));
 }
+.badge-hot.master .badge-lock{ width:40%; max-width:34px; min-width:20px; }
 .badge-lock svg{ width:100%; height:100%; display:block; }
 .badge-get{
   position:absolute; left:50%; bottom:-9%; transform:translateX(-50%); z-index:3; padding:1px 7px 0; border-radius:9px;
@@ -1784,14 +1790,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .badge-hot.master .badge-get{ left:auto; right:-2%; top:-5%; bottom:auto; transform:none; animation: badgeGetBobS 1s ease-in-out infinite; }
 @keyframes badgeGetBob{ 0%,100%{ transform:translate(-50%,0) } 50%{ transform:translate(-50%,-2px) } }
 @keyframes badgeGetBobS{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-2px) } }
-/* 포켓몬 마스터 엠블럼 바로 아래 금색 라벨 */
-.badge-master-name{
-  position:absolute; left:71.39%; top:73.2%; transform:translateX(-50%); z-index:2; pointer-events:none; white-space:nowrap;
-  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:11.5px; font-size: clamp(8.5px, 3.25cqw, 14px);
-  line-height:1.15; letter-spacing:.3px; color:#FFE27A;
-  text-shadow: 0 1px 0 #2A0608, 0 0 6px rgba(255,190,60,.55);
-}
-
+/* 포켓몬 마스터 아래 문구는 삭제(툴팁·축하 팝업의 이름 표기는 그대로 유지) */
 .badge-tip{
   margin-top:11px; padding:7px 10px 8px; border-radius:6px; text-align:center; line-height:1.4;
   background: rgba(22,6,9,.88); border:2px solid #D9A93A;
@@ -1872,7 +1871,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .badge-reward-sub{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; color:#E8C68E; margin-top:3px; }
 
 @media (max-width: 350px){
-  .badge-desc{ font-size:12px; }
+  .badge-desc{ font-size:12.5px; }
   .badge-score{ font-size:16.5px; }
   .badge-title{ font-size:16.5px; }
 }
@@ -2614,6 +2613,29 @@ function typeChips(sp){
 
 /* ───────────────────────── 알 스프라이트 (생성된 도트 PNG) ───────────────────────── */
 const EGG_IMG = { normal:'sprites/egg-1.png', advanced:'sprites/egg-2.png', rare:'sprites/egg-3.png', epic:'sprites/egg-4.png', legend:'sprites/egg-5.png' };
+/* 랜덤 알 썸네일 1초 순환: sprites/egg-1~5.png(일반·고급·희귀·레어·전설) 전부를 1,000ms마다 한 장씩 교체 */
+const EGG_CYCLE_SRCS = [EGG_IMG.normal, EGG_IMG.advanced, EGG_IMG.rare, EGG_IMG.epic, EGG_IMG.legend];
+let eggCycleTimer = null;
+let eggCycleIdx = 0;
+(function preloadEggCycle(){
+  try{ EGG_CYCLE_SRCS.forEach(function(src){ const im = new Image(); im.src = src; }); }catch(e){}
+})();
+function stopEggCycle(){
+  if (eggCycleTimer !== null){ clearInterval(eggCycleTimer); eggCycleTimer = null; }
+}
+function startEggCycle(){
+  stopEggCycle();
+  const img = document.querySelector('.re-thumb .re-egg');
+  if (!img) return;
+  eggCycleIdx = 0;
+  img.src = EGG_CYCLE_SRCS[eggCycleIdx];
+  eggCycleTimer = setInterval(function(){
+    const cur = document.querySelector('.re-thumb .re-egg');
+    if (!cur || !document.body.contains(cur) || currentTab !== 'shop'){ stopEggCycle(); return; }
+    eggCycleIdx = (eggCycleIdx + 1) % EGG_CYCLE_SRCS.length;
+    cur.src = EGG_CYCLE_SRCS[eggCycleIdx];
+  }, 1000);
+}
 function eggSvg(grade, cls){
   return '<img class="egg-img' + (cls ? ' ' + cls : '') + '" src="' + (EGG_IMG[grade] || EGG_IMG.normal) + '" alt="" aria-hidden="true" draggable="false">';
 }
@@ -3593,6 +3615,7 @@ function doCare(kind, uid){
 
 /* ───────────────────────── 상점 화면 ───────────────────────── */
 function renderShop(){
+  stopEggCycle();
   const el = $('#page-shop');
   const storageFull = firstEmptySlot() < 0;
   const probRows = GRADE_ORDER.map(function(g){
@@ -3637,7 +3660,7 @@ function renderShop(){
     + '<div class="paper"><div class="random-egg-card">'
     +   '<div class="re-top">'
     +     '<div class="re-left">'
-    +       '<div class="re-thumb">' + eggSvg('rare', 're-egg') + '</div>'
+    +       '<div class="re-thumb">' + eggSvg('normal', 're-egg') + '</div>'
     +       '<h3 class="re-title">랜덤 알</h3>'
     +     '</div>'
     +     '<div class="re-right">'
@@ -3667,6 +3690,7 @@ function renderShop(){
     + '<div class="panel-head">알 케어 아이템 <span class="sub">CARE ITEMS</span></div>'
     + '<div class="paper" style="padding:8px"><div class="shop-list">' + itemRows + '</div></div>'
     + '</div>';
+  startEggCycle();
 }
 
 function spend(price){
@@ -3836,7 +3860,7 @@ const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/bad
 const BADGE_CASE_BG = 'sprites/badge-case-bg.jpg';
 const BADGE_INTIMACY_PTS = [0, 1, 3, 6, 10, 15];   // 호감도 0~5단계 누적 점수 (+1/+2/+3/+4/+5)
 const BADGE_SPARKS = '<span class="badge-spark s1" aria-hidden="true">✦</span><span class="badge-spark s2" aria-hidden="true">✦</span><span class="badge-spark s3" aria-hidden="true">✦</span>';
-const BADGE_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#3B220D" stroke-width="3.4"/><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#FFE9B0" stroke-width="1.6"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="#FFD54A" stroke="#3B220D" stroke-width="2"/><circle cx="12" cy="15" r="1.7" fill="#3B220D"/><rect x="11.15" y="15" width="1.7" height="3.6" fill="#3B220D"/></svg>';
+const BADGE_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#3B220D" stroke-width="3.6"/><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#FFF8E0" stroke-width="1.8"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="#FFE9A8" stroke="#7A4A12" stroke-width="2"/><rect x="6.4" y="11.8" width="11.2" height="2" rx="1" fill="#FFFBE8" opacity=".85"/><circle cx="12" cy="15" r="1.7" fill="#4A2A12"/><rect x="11.15" y="15" width="1.7" height="3.6" fill="#4A2A12"/></svg>';
 
 let badgeTipId = null;   // 클릭 툴팁을 열어 둔 뱃지 id (없으면 null)
 
@@ -3950,7 +3974,7 @@ function badgeHotHtml(def){
 function badgeCaseHtml(score){
   const scorePct = Math.max(0, Math.min(100, score / BADGE_MAX_SCORE * 100));
   return '<div class="badge-panel" id="badgePanel">'
-    + '<div class="badge-title">내 뱃지</div>'
+    + '<div class="badge-title">내 뱃지 <span class="sub">MY BADGES</span></div>'
     + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +5점 · 호감도 Lv.1~5: +1/+2/+3/+4/+5점)</span></div>'
     + '<div class="badge-top">'
     +   '<div class="badge-gauge-wrap">'
@@ -3962,7 +3986,6 @@ function badgeCaseHtml(score){
     +   '<img class="badge-case-bg" src="' + BADGE_CASE_BG + '" alt="내 뱃지 벨벳 케이스" draggable="false">'
     +   BADGES.map(badgeHotHtml).join('')
     +   badgeHotHtml(MASTER_BADGE)
-    +   '<div class="badge-master-name">포켓몬 마스터</div>'
     + '</div>'
     + '<div class="badge-tip' + (badgeTipId ? '' : ' hidden') + '" id="badgeTip"' + (badgeTipId ? ' data-badge="' + esc(badgeTipId) + '"' : '') + ' role="status" aria-live="polite">' + (badgeTipId ? badgeTipHtml(badgeTipId) : '') + '</div>'
     + '</div>';
@@ -4057,12 +4080,17 @@ function renderDex(){
       + '<span class="nm">???</span></button>';
   }).join('');
 
+  const dexComplete = ownedIds.length >= total;
+  const dexGuide = dexComplete
+    ? '<div class="dex-guide dex-guide-complete">' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!</div>'
+    : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!</div>';
+
   el.innerHTML = badgeCaseHtml(badgeScore())
     + '<div class="panel">'
     + '<div class="panel-head">도감 <span class="sub">POKÉDEX</span></div>'
     + '<div class="paper dex-paper" style="padding:8px">'
-    +   '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요. 벌써 <b>' + fmtNum(ownedIds.length) + '마리</b>를 만났어요!</div>'
-    +   '<div class="dex-top" style="background:#4E2F14;border:2px solid #2A1808;border-radius:5px;padding:7px 9px"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + '</span></div>'
+    +   dexGuide
+    +   '<div class="dex-top"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + '</span></div>'
     +   '<div class="dex-filters" id="dexFilters">' + filters.map(function(f){
           return '<button type="button" class="filter-chip ' + (f[0] === 'all' ? 'all' : 'g-' + f[0]) + (dexFilter === f[0] ? ' active' : '') + '" data-act="dex-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
         }).join('') + '</div>'
