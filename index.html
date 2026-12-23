@@ -2378,8 +2378,7 @@ const SFX_SRC = {
   'affinity-up':  'sfx/affinity-up.mp3'
 };
 const SFX_BASE_VOL = 0.7;          // 버튼 클릭 효과음 기본 볼륨(포켓몬 클리커 탭은 volumeScale 0.5로 절반)
-/* 뱃지 획득 축하음 'item-received' = 기존 'item received' 소리(레어·전설 알 획득 egg-rare.mp3)를 그대로 재생 */
-const SFX_ALIAS = { 'item-received': 'egg-rare' };
+/* 뱃지 획득 축하음은 레어·전설 포켓몬 획득음(hatch-rare = caught a pokemon)을 그대로 재생한다 */
 const SFX = (function(){
   const pool = {};
   let muted = false;
@@ -2397,7 +2396,6 @@ const SFX = (function(){
      예) 포켓몬 직접 탭(클리커)은 SFX.play('btn-confirm', 0.5) → 0.7 × 0.5 = 0.35 */
   function play(key, volumeScale){
     if (muted) return false;
-    if (SFX_ALIAS[key]) key = SFX_ALIAS[key];
     const a = pool[key];
     if (!a) return false;
     const scale = (typeof volumeScale === 'number' && isFinite(volumeScale)) ? Math.max(0, Math.min(1, volumeScale)) : 1;
@@ -4049,7 +4047,7 @@ function badgeCaseHtml(score){
     + '</div>';
 }
 
-/* 뱃지 획득 축하 팝업: 반짝임/황금 폭죽 CSS 연출 + item-received 효과음 */
+/* 뱃지 획득 축하 팝업: 반짝임/황금 폭죽 CSS 연출 + hatch-rare 효과음(레어·전설 포켓몬 획득음) */
 function badgeFxHtml(isMaster){
   const colors = isMaster
     ? ['#FFE27A', '#FFF6C8', '#FFB43D', '#FF8A3D', '#FFFFFF', '#FFD34D']
@@ -4091,7 +4089,7 @@ function openBadgeClaimModal(def, isMaster){
     actions: [{ label:'확인', cls:'primary', fn:function(){ closeModal(); } }],
     onClose: function(){ if (currentTab === 'dex') renderDex(); updateHeader(); }
   });
-  SFX.play('item-received');
+  SFX.play('hatch-rare');
 }
 function claimBadge(id){
   const def = badgeDef(id);
