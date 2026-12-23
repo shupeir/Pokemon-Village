@@ -560,8 +560,9 @@ button{ -webkit-tap-highlight-color:transparent; }
 
             <section class="dev-sec">
               <h3>기타 <small>TOOLS</small></h3>
-              <div class="btn-grid cols3">
+              <div class="btn-grid">
                 <button type="button" class="btn green" data-cmd="finishHunts">사냥 즉시 완료</button>
+                <button type="button" class="btn green" data-cmd="completeAllMissions">숙제 전체 완료</button>
                 <button type="button" class="btn" id="viewSaveBtn">세이브 JSON 보기·복사</button>
                 <button type="button" class="btn red" id="resetSaveBtn">초기화 (2중 확인)</button>
               </div>
@@ -1109,6 +1110,11 @@ devPanel.addEventListener('click', function(ev){
   }
   if (cmd === 'giveEgg') return sendCommand('giveEgg', { rarity: Number(btn.getAttribute('data-rarity')) });
   if (cmd === 'finishHunts') return sendCommand('finishHunts', {});
+  if (cmd === 'completeAllMissions'){
+    var mp = getSelectedPlayer();
+    confirmDialog('숙제 전체 완료', '<b>' + esc(mp ? mp.name : '플레이어') + '</b>의 진행 중·승인 대기 숙제를 모두 완료 처리하고 보상을 지급할까요?', '전체 완료', function(){ sendCommand('completeAllMissions', {}); });
+    return;
+  }
 });
 
 goldApply.addEventListener('click', function(){
