@@ -1939,6 +1939,109 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .badge-reward-msg b{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:17px; color:#FFE27A; }
 .badge-reward-sub{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:14px; color:#E8C68E; margin-top:3px; }
 
+/* ── 획득 완료(claimed) 뱃지 풀스크린 감상 쇼케이스 ──
+   알 획득 오버레이(.egg-get-overlay)와 같은 톤: 모달 박스·테두리 카드 없이 어두운 비네팅 + 블러 위에
+   초대형 뱃지 + 회전 빛줄기 + 황금 후광 + ✦ 반짝이 + 뱃지 이름만 띄운다. 아무 곳이나 탭하거나 ESC로 닫힌다. */
+.badge-showcase-overlay{
+  --bsc-size: clamp(180px, 52vw, 206px);
+  position:fixed; inset:0; z-index:145; cursor:pointer; overflow:hidden;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,210,110,.10) 0%, rgba(14,9,18,0) 46%),
+    radial-gradient(circle at 50% 50%, rgba(20,13,8,.72) 0%, rgba(7,5,14,.90) 58%, rgba(2,2,7,.97) 100%);
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: bscFadeIn .22s ease-out both;
+}
+.badge-showcase-overlay.master{ --bsc-size: clamp(220px, 59vw, 238px); }
+.badge-showcase-overlay.closing{ animation: bscFadeOut .2s ease-in forwards; pointer-events:none; }
+@keyframes bscFadeIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes bscFadeOut{ from{ opacity:1; } to{ opacity:0; } }
+.bsc-center{
+  position:absolute; left:50%; top:50%; width:300px; height:300px; transform:translate(-50%,-50%);
+  display:flex; align-items:center; justify-content:center; pointer-events:none;
+}
+/* 16줄기 단일 골드빛 회전 빛줄기 */
+.bsc-rays{
+  position:absolute; left:50%; top:50%; width:min(94vw, 340px); height:min(94vw, 340px); border-radius:50%; pointer-events:none;
+  background: repeating-conic-gradient(from 0deg, rgba(255,236,150,.58) 0deg 7.5deg, rgba(255,236,150,0) 7.5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 24%, rgba(0,0,0,.36) 46%, rgba(0,0,0,0) 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.82) 24%, rgba(0,0,0,.36) 46%, rgba(0,0,0,0) 68%);
+  animation: bscRaysSpin 18s linear infinite;
+}
+.badge-showcase-overlay.master .bsc-rays{ width:min(100vw, 372px); height:min(100vw, 372px); }
+@keyframes bscRaysSpin{ from{ transform:translate(-50%,-50%) rotate(0deg); } to{ transform:translate(-50%,-50%) rotate(360deg); } }
+/* 은은한 황금 후광 */
+.bsc-halo{
+  position:absolute; left:50%; top:50%; width:280px; height:280px; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none;
+  background: radial-gradient(circle, rgba(255,250,220,.72) 0%, rgba(255,226,120,.42) 32%, rgba(255,200,70,.16) 54%, rgba(255,196,64,0) 72%);
+  animation: bscHaloPulse 3.6s ease-in-out infinite;
+}
+.badge-showcase-overlay.master .bsc-halo{
+  width:316px; height:316px;
+  background: radial-gradient(circle, rgba(255,252,225,.85) 0%, rgba(255,230,130,.50) 30%, rgba(255,204,84,.20) 52%, rgba(255,196,64,0) 72%);
+}
+@keyframes bscHaloPulse{ 0%,100%{ opacity:.8; transform:translate(-50%,-50%) scale(.95); } 50%{ opacity:1; transform:translate(-50%,-50%) scale(1.07); } }
+.bsc-badge-pop{ position:relative; z-index:2; animation: bscBadgePop .55s cubic-bezier(.2,1.5,.4,1) both; }
+@keyframes bscBadgePop{ 0%{ transform:scale(.28) rotate(-10deg); opacity:0; } 62%{ transform:scale(1.1) rotate(2deg); opacity:1; } 100%{ transform:scale(1) rotate(0); opacity:1; } }
+/* 느리게 둥실 떠 있는 초대형 뱃지 (256x256 원본을 그대로 크게) */
+.bsc-badge-wrap{
+  position:relative; width:var(--bsc-size); height:var(--bsc-size); display:block;
+  animation: bscBadgeFloat 3.8s ease-in-out infinite;
+}
+@keyframes bscBadgeFloat{ 0%,100%{ transform:translateY(0); } 50%{ transform:translateY(-8px); } }
+.badge-showcase-img{
+  position:relative; z-index:1; width:100%; height:100%; object-fit:contain; display:block; pointer-events:none;
+  filter: drop-shadow(0 8px 12px rgba(0,0,0,.55)) drop-shadow(0 0 24px rgba(255,224,120,.62));
+}
+.badge-showcase-overlay.master .badge-showcase-img{
+  filter: drop-shadow(0 8px 14px rgba(0,0,0,.58)) drop-shadow(0 0 30px rgba(255,230,140,.85));
+}
+/* 뱃지 실루엣(--badge-mask = 해당 badge PNG) 안에서만 흐르는 대각선 샤인 스윕 */
+.bsc-shine{
+  position:absolute; inset:0; width:100%; height:100%; z-index:2; pointer-events:none; display:block;
+  background: linear-gradient(112deg, rgba(255,255,255,0) 38%, rgba(255,248,206,.42) 45%, rgba(255,255,255,.95) 50%, rgba(255,248,206,.42) 55%, rgba(255,255,255,0) 62%);
+  background-size:300% 100%; background-repeat:no-repeat;
+  -webkit-mask-image: var(--badge-mask); mask-image: var(--badge-mask);
+  -webkit-mask-size:100% 100%; mask-size:100% 100%;
+  -webkit-mask-repeat:no-repeat; mask-repeat:no-repeat;
+  -webkit-mask-position:center; mask-position:center;
+  animation: badgeShineSweep 3s ease-in-out infinite;
+}
+/* 주변 ✦ 반짝이 파티클 */
+.bsc-spark{
+  position:absolute; left:50%; top:50%; z-index:3; pointer-events:none; line-height:1;
+  font-size:var(--s,14px); color:#FFF8CC;
+  text-shadow: 0 0 6px #FFD54A, 0 0 14px rgba(255,214,90,.95), 0 0 2px #fff;
+  opacity:0; will-change:transform,opacity;
+  animation: bscSparkTwinkle var(--t,2.6s) ease-in-out var(--dl,0s) infinite;
+}
+@keyframes bscSparkTwinkle{
+  0%,100%{ opacity:0; transform:translate(calc(-50% + var(--x,0px)), calc(-50% + var(--y,0px))) scale(.3) rotate(0deg); }
+  50%{ opacity:1; transform:translate(calc(-50% + var(--x,0px)), calc(-50% + var(--y,0px))) scale(1.1) rotate(26deg); }
+}
+.bsc-title{
+  position:absolute; left:50%; top:calc(50% + var(--bsc-size) * .5 + 20px); transform:translateX(-50%); white-space:nowrap;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:clamp(30px, 8.6vw, 38px); line-height:1.15; letter-spacing:.5px;
+  color:#FFE27A; text-shadow: 0 2px 0 #2A0608, 0 0 18px rgba(255,220,120,.6);
+  text-align:center; pointer-events:none;
+}
+.bsc-sub{
+  position:absolute; left:50%; top:calc(50% + var(--bsc-size) * .5 + 66px); transform:translateX(-50%); white-space:nowrap;
+  font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:15px; line-height:1.4; color:#FFE9C8;
+  text-shadow:0 1px 0 rgba(20,6,4,.8); letter-spacing:.1px; text-align:center; pointer-events:none;
+}
+.bsc-sub b{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:19px; color:#FFD54A; letter-spacing:.01em; margin:0 1px; }
+.bsc-hint{
+  position:absolute; left:50%; top:calc(50% + var(--bsc-size) * .5 + 98px); transform:translateX(-50%); white-space:nowrap;
+  font-family:'Pretendard',-apple-system,sans-serif; font-size:13px; font-weight:700; line-height:1.4; color:#CFC4FF; opacity:.8;
+  text-align:center; pointer-events:none;
+}
+@media (max-height: 520px){
+  .badge-showcase-overlay{ --bsc-size: clamp(130px, 40vh, 180px); }
+  .badge-showcase-overlay.master{ --bsc-size: clamp(150px, 46vh, 210px); }
+  .bsc-title{ font-size:26px; }
+}
+
 @media (max-width: 350px){
   .badge-desc{ font-size:12.5px; }
   .badge-score{ font-size:16.5px; }
@@ -4029,6 +4132,8 @@ function badgeHotHtml(def){
 }
 function badgeCaseHtml(score){
   const scorePct = Math.max(0, Math.min(100, score / BADGE_MAX_SCORE * 100));
+  // 획득 완료(claimed) 뱃지는 툴팁을 더 이상 띄우지 않는다 (탭하면 풀스크린 감상 쇼케이스)
+  const tipId = (badgeTipId && badgeState(badgeTipId) !== 'claimed') ? badgeTipId : null;
   return '<div class="badge-panel" id="badgePanel">'
     + '<div class="badge-title">내 뱃지 <span class="sub">MY BADGES</span></div>'
     + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +5점 · 호감도 Lv.1~5: +1/+2/+3/+4/+5점)</span></div>'
@@ -4043,7 +4148,7 @@ function badgeCaseHtml(score){
     +   BADGES.map(badgeHotHtml).join('')
     +   badgeHotHtml(MASTER_BADGE)
     + '</div>'
-    + '<div class="badge-tip' + (badgeTipId ? '' : ' hidden') + '" id="badgeTip"' + (badgeTipId ? ' data-badge="' + esc(badgeTipId) + '"' : '') + ' role="status" aria-live="polite">' + (badgeTipId ? badgeTipHtml(badgeTipId) : '') + '</div>'
+    + '<div class="badge-tip' + (tipId ? '' : ' hidden') + '" id="badgeTip"' + (tipId ? ' data-badge="' + esc(tipId) + '"' : '') + ' role="status" aria-live="polite">' + (tipId ? badgeTipHtml(tipId) : '') + '</div>'
     + '</div>';
 }
 
@@ -4102,11 +4207,89 @@ function claimBadge(id){
   updateHeader();
   openBadgeClaimModal(def, id === 'master');
 }
+/* ───────────────────────── 획득 완료 뱃지 풀스크린 감상 쇼케이스 ───────────────────────── */
+/* 알 획득 오버레이(.egg-get-overlay)와 같은 톤 — 모달 박스·테두리 카드 없이 어두운 비네팅 위에
+   초대형 뱃지 + 회전 빛줄기 + 황금 후광 + ✦ 반짝이 + 뱃지 이름만 띄운다. 아무 곳이나 탭하거나 ESC로 부드럽게 닫힌다. */
+const SHOWCASE_SPARKS = [   // [x(px), y(px), 크기(px), 지연(s), 주기(s)]
+  [-128, -92, 20, '0s', '2.5s'],
+  [ 124, -104, 15, '.55s', '2.9s'],
+  [ 150, -22, 12, '1.1s', '2.3s'],
+  [-152, -8, 13, '.8s', '3.1s'],
+  [-118, 84, 16, '1.5s', '2.7s'],
+  [ 132, 78, 20, '.3s', '2.4s'],
+  [ -40, -140, 12, '1.9s', '3s'],
+  [  56, 128, 13, '1.2s', '2.8s']
+];
+let badgeShowcaseEl = null;
+let badgeShowcaseKey = null;
+let badgeShowcaseCloseTimer = null;
+function badgeShowcaseSparksHtml(){
+  return SHOWCASE_SPARKS.map(function(s){
+    return '<span class="bsc-spark" aria-hidden="true" style="--x:' + s[0] + 'px;--y:' + s[1] + 'px;--s:' + s[2] + 'px;--dl:' + s[3] + ';--t:' + s[4] + '">✦</span>';
+  }).join('');
+}
+function closeBadgeShowcase(immediate){
+  if (badgeShowcaseCloseTimer){ clearTimeout(badgeShowcaseCloseTimer); badgeShowcaseCloseTimer = null; }
+  if (badgeShowcaseKey){ document.removeEventListener('keydown', badgeShowcaseKey); badgeShowcaseKey = null; }
+  const el = badgeShowcaseEl;
+  badgeShowcaseEl = null;
+  if (!el) return;
+  if (immediate){ try{ el.remove(); }catch(e){} return; }
+  el.classList.add('closing');
+  badgeShowcaseCloseTimer = setTimeout(function(){
+    badgeShowcaseCloseTimer = null;
+    try{ el.remove(); }catch(e){}
+  }, 200);
+}
+function openBadgeShowcase(badge){
+  const def = (typeof badge === 'string') ? badgeDef(badge) : badge;
+  if (!def) return;
+  const isMaster = def.id === 'master';
+  closeBadgeShowcase(true);
+  if (badgeTipId){ badgeTipId = null; if (currentTab === 'dex') renderDex(); }   // 획득한 뱃지는 툴팁을 표시하지 않는다
+  const sub = isMaster
+    ? '모든 <b>' + fmtNum(BADGES.length) + '개</b> 뱃지 획득'
+    : '<b>' + fmtNum(def.req) + '점</b> 달성';
+  const el = document.createElement('div');
+  el.className = 'badge-showcase-overlay' + (isMaster ? ' master' : '');
+  el.id = 'badgeShowcaseOverlay';
+  el.dataset.badge = def.id;
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', esc(def.name) + ' 뱃지 감상 · 화면을 터치하면 닫혀요');
+  el.innerHTML =
+    '<div class="bsc-center">'
+    +   '<span class="bsc-rays" aria-hidden="true"></span>'
+    +   '<span class="bsc-halo" aria-hidden="true"></span>'
+    +   badgeShowcaseSparksHtml()
+    +   '<div class="bsc-badge-pop">'
+    +     '<div class="bsc-badge-wrap" style="--badge-mask:url(\'' + def.img + '\')">'
+    +       '<img class="badge-showcase-img" src="' + def.img + '" alt="' + esc(def.name) + '" width="256" height="256" draggable="false">'
+    +       '<span class="bsc-shine" aria-hidden="true"></span>'
+    +     '</div>'
+    +   '</div>'
+    + '</div>'
+    + '<div class="bsc-title">' + esc(def.name) + '</div>'
+    + '<div class="bsc-sub">' + sub + '</div>'
+    + '<div class="bsc-hint">화면을 터치하면 닫혀요</div>';
+  document.body.appendChild(el);
+  badgeShowcaseEl = el;
+  SFX.play('btn-confirm', 0.6);   // 은은하게 열리는 가벼운 확인음
+  el.addEventListener('click', function(ev){ ev.preventDefault(); ev.stopPropagation(); closeBadgeShowcase(); });
+  badgeShowcaseKey = function(ev){
+    if (ev.key === 'Escape'){ ev.preventDefault(); closeBadgeShowcase(); }
+  };
+  document.addEventListener('keydown', badgeShowcaseKey);
+}
+
 function onBadgeTap(id){
   const def = badgeDef(id);
   if (!def) return;
-  if (badgeState(id) === 'claimable'){ claimBadge(id); return; }
-  // locked / claimed 뱃지: 같은 뱃지를 다시 누르거나 바깥을 누르면 닫히는 툴팁
+  const st = badgeState(id);
+  if (st === 'claimable'){ claimBadge(id); return; }
+  // 획득 완료(claimed): 툴팁 대신 풀스크린 감상 쇼케이스
+  if (st === 'claimed'){ openBadgeShowcase(def); return; }
+  // locked: 같은 뱃지를 다시 누르거나 바깥을 누르면 닫히는 툴팁
   badgeTipId = (badgeTipId === id) ? null : id;
   renderDex();
 }
