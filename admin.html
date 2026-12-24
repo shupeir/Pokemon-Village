@@ -356,6 +356,27 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
   color:var(--muted); font-size:10.5px; cursor:pointer;
 }
 .cmd-cancel:hover{ border-color:var(--red); color:#FFA391; }
+.dev-sec.danger-zone{
+  background:linear-gradient(180deg, rgba(224,86,63,.11) 0%, rgba(224,86,63,.03) 100%);
+  border-top:1.5px solid rgba(224,86,63,.45);
+}
+.dev-sec.danger-zone h3{ color:#FFC7BA; }
+.dev-sec.danger-zone h3 small{ color:#FF8A73; opacity:.95; }
+.danger-note{ margin:0 0 9px; font-size:12px; line-height:1.6; color:var(--muted); word-break:keep-all; }
+.danger-note b{ color:#FFC7BA; font-weight:700; }
+.btn.danger-full{ width:100%; min-height:44px; font-family:var(--font-title); font-size:15px; font-weight:400; letter-spacing:.01em; }
+.modal-sub.danger{ color:#FF8A73; }
+.delete-summary{
+  display:flex; flex-direction:column; gap:5px; margin:2px 0 10px; padding:10px 12px;
+  background:rgba(0,0,0,.22); border:1px solid rgba(224,86,63,.35); border-radius:12px;
+}
+.delete-summary-row{ display:flex; align-items:baseline; justify-content:space-between; gap:12px; font-size:12.5px; color:var(--muted); }
+.delete-summary-row b{ color:var(--cream); font-weight:700; text-align:right; word-break:break-all; }
+.delete-summary-row b.num{ font-family:var(--font-num); font-size:17px; font-weight:800; color:var(--gold2); letter-spacing:.01em; }
+.delete-warn{
+  padding:9px 11px; border-radius:11px; font-size:12px; line-height:1.6; word-break:keep-all;
+  background:rgba(224,86,63,.13); border:1px solid rgba(224,86,63,.4); color:#FFC7BA;
+}
 
 /* ── 모달 / 토스트 ── */
 .modal-root{
@@ -581,6 +602,12 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
               <h3>명령 기록 <small>COMMANDS</small> <span class="sec-count" id="cmdCount"></span></h3>
               <div class="cmd-history" id="cmdHistory"><div class="cmd-empty">아직 보낸 명령이 없어요.</div></div>
             </section>
+
+            <section class="dev-sec danger-zone" aria-label="위험 구역">
+              <h3>위험 구역 <small>DANGER ZONE</small></h3>
+              <p class="danger-note">이 플레이어의 Firestore 기록과 원격 명령을 <b>완전히 삭제</b>해요. 되돌릴 수 없어요.</p>
+              <button type="button" class="btn red danger-full" id="deletePlayerBtn">플레이어 삭제</button>
+            </section>
           </div>
         </section>
       </aside>
@@ -635,7 +662,7 @@ var selCoins = $('selCoins'), selDex = $('selDex'), selBadge = $('selBadge'), se
 var affPartnerLabel = $('affPartnerLabel'), silentToggle = $('silentToggle');
 var goldInput = $('goldInput'), goldApply = $('goldApply');
 var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $('spawnSprite'), spawnName = $('spawnName');
-var viewSaveBtn = $('viewSaveBtn'), resetSaveBtn = $('resetSaveBtn');
+var viewSaveBtn = $('viewSaveBtn'), resetSaveBtn = $('resetSaveBtn'), deletePlayerBtn = $('deletePlayerBtn');
 var cmdHistory = $('cmdHistory'), cmdCount = $('cmdCount');
 var modalRoot = $('modalRoot'), toastWrap = $('toastWrap');
 
@@ -1207,6 +1234,89 @@ resetSaveBtn.addEventListener('click', function(){
   $('mCancel').onclick = closeModal;
   ok.onclick = function(){ closeModal(); sendCommand('resetSave', { force: true }); };
   setTimeout(function(){ try{ inp.focus(); }catch(e){} }, 30);
+});
+
+/* 플레이어 삭제 (위험 구역) */
+function deleteErrorKo(err){
+  var code = err && err.code;
+  if (code === 'permission-denied') return 'Firebase 보안 규칙에 delete 권한 게시가 필요해요 (Firestore 콘솔 → Rules)';
+  if (code === 'unauthenticated') return '로그인 세션이 만료됐어요. 다시 로그인한 뒤 시도해 주세요';
+  if (code === 'unavailable' || code === 'deadline-exceeded') return '네트워크 연결이 불안정해요. 잠시 후 다시 시도해 주세요';
+  if (code === 'not-found') return '이미 삭제된 플레이어예요';
+  return (err && err.message) ? String(err.message) : '플레이어를 삭제하지 못했어요';
+}
+function deleteCommandsOf(uid){
+  var fsMod = FB.fsMod, db = FB.db;
+  if (!fsMod.getDocs) return Promise.resolve({ total: 0, failed: 0 });
+  var col = fsMod.collection(db, 'players', uid, 'commands');
+  return fsMod.getDocs(col).then(function(snap){
+    var docs = (snap && snap.docs) ? snap.docs.slice() : [];
+    if (!docs.length) return { total: 0, failed: 0 };
+    var i = 0, failed = 0;
+    function refOf(d){ return d.ref || fsMod.doc(db, 'players', uid, 'commands', d.id); }
+    function step(){
+      if (i >= docs.length) return Promise.resolve({ total: docs.length, failed: failed });
+      var chunk = docs.slice(i, i + 450);
+      i += 450;
+      if (fsMod.writeBatch){
+        var batch = fsMod.writeBatch(db);
+        chunk.forEach(function(d){ batch.delete(refOf(d)); });
+        return batch.commit().catch(function(){ failed += chunk.length; }).then(step);
+      }
+      return Promise.all(chunk.map(function(d){
+        return Promise.resolve(fsMod.deleteDoc(refOf(d))).catch(function(){ failed += 1; });
+      })).then(step);
+    }
+    return step();
+  }, function(err){ return { total: 0, failed: 0, listErr: err }; });
+}
+function openDeletePlayerModal(p){
+  var rows = [
+    ['이름', esc(p.name) + (p.gender && GENDER_KO[p.gender] ? ' · ' + GENDER_KO[p.gender] : '')],
+    ['기기', esc(p.userAgent)],
+    ['골드', '<b class="num">' + fmtNum(p.coins) + ' G</b>'],
+    ['도감', fmtNum(p.dexCount) + '/151'],
+    ['뱃지', fmtNum(p.badgeScore) + '점 · ' + fmtNum(p.badgeCount) + '개'],
+    ['완료 숙제', fmtNum(p.missionsDoneCount)],
+    ['UID', esc(p.uid)]
+  ];
+  var summary = rows.map(function(r){
+    return '<div class="delete-summary-row"><span>' + r[0] + '</span>' + (r[1].charAt(0) === '<' ? r[1] : '<b>' + r[1] + '</b>') + '</div>';
+  }).join('');
+  openModal('<h2>플레이어 삭제 <small class="modal-sub danger">되돌릴 수 없어요</small></h2>'
+    + '<p><b>' + esc(p.name) + '</b> 플레이어를 정말 삭제할까요? Firestore의 플레이어 문서와 원격 명령 기록을 모두 지워요.</p>'
+    + '<div class="delete-summary">' + summary + '</div>'
+    + '<div class="delete-warn">아이 기기의 게임 세이브(localStorage)는 지워지지 않아요. 그 기기에서 게임을 계속하면 다시 플레이어로 등록될 수 있어요.</div>'
+    + '<div class="modal-actions"><button type="button" class="btn" id="mCancel">취소</button>'
+    + '<button type="button" class="btn red" id="mDelete">삭제</button></div>');
+  var delBtn = $('mDelete'), cancelBtn = $('mCancel');
+  cancelBtn.onclick = closeModal;
+  delBtn.onclick = function(){
+    if (delBtn.disabled) return;
+    delBtn.disabled = true; cancelBtn.disabled = true; delBtn.textContent = '삭제 중…';
+    var uid = p.docId;
+    deleteCommandsOf(uid).then(function(res){
+      return FB.fsMod.deleteDoc(FB.fsMod.doc(FB.db, 'players', uid)).then(function(){ return res; });
+    }).then(function(res){
+      closeModal();
+      if (res.listErr || res.failed){
+        showToast('플레이어는 삭제했어요 · 명령 기록 일부는 정리하지 못했어요', true);
+      } else if (res.total){
+        showToast('플레이어를 삭제했어요 · 명령 기록 ' + fmtNum(res.total) + '건 정리');
+      } else {
+        showToast('플레이어를 삭제했어요');
+      }
+    }, function(err){
+      delBtn.disabled = false; cancelBtn.disabled = false; delBtn.textContent = '삭제';
+      showToast(deleteErrorKo(err), true);
+    });
+  };
+}
+deletePlayerBtn.addEventListener('click', function(){
+  if (!FB || !FB.auth.currentUser){ showToast('로그인 후 다시 시도해 주세요', true); return; }
+  var p = getSelectedPlayer();
+  if (!p){ showToast('선택한 플레이어를 찾을 수 없어요', true); return; }
+  openDeletePlayerModal(p);
 });
 
 /* ── Firebase 초기화 ──────────────────────────────────────────── */
