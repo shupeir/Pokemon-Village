@@ -2063,6 +2063,83 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   .badge-title{ font-size:16.5px; }
 }
 
+/* ── v5: 매일 반복 숙제 배지 · 체크박스 ── */
+.chip.daily{
+  background:linear-gradient(180deg,#6FB6FF 0%, #3F86E0 100%); color:#fff;
+  font-size:10px; padding:0 5px; line-height:1.45; border-width:1.5px; vertical-align:middle; margin-left:4px;
+}
+.daily-check{
+  position:relative; display:flex; align-items:center; gap:8px; margin-top:10px; padding:8px 10px;
+  background:rgba(255,248,228,.78); border:2px solid #8A6238; border-radius:6px; cursor:pointer; text-align:left;
+}
+.daily-check input{ position:absolute; opacity:0; width:1px; height:1px; pointer-events:none; }
+.daily-check-mark{
+  flex:0 0 auto; order:-1; width:22px; height:22px; border-radius:5px; border:2.5px solid #5A3417;
+  background:#FFF8E4; color:transparent; display:flex; align-items:center; justify-content:center;
+  font-family:'Pretendard',sans-serif; font-weight:800; font-size:14px; line-height:1;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.7);
+}
+.daily-check input:checked ~ .daily-check-mark{ background:linear-gradient(180deg,#7ED96B,#3FA34D); color:#fff; }
+.daily-check-txt{ display:flex; flex-direction:column; line-height:1.25; min-width:0; }
+.daily-check-txt b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14.5px; color:#4A2A12; }
+.daily-check-txt small{ font-size:11px; color:#8A6A44; font-weight:700; }
+
+/* ── v5: 포켓몬 자물쇠(슬롯·카드·상세 토글) ── */
+.slot-lock{
+  position:absolute; top:4px; right:4px; z-index:4; width:20px; height:20px; border-radius:50%;
+  background:linear-gradient(180deg,#FFE38A,#E8A400); border:2px solid #5A3417; color:#5A3417;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 1px 0 rgba(0,0,0,.35); pointer-events:none;
+}
+.slot-lock svg{ width:13px; height:13px; display:block; }
+.mon-sprite{ position:relative; }
+.mon-lock-badge{
+  position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%; z-index:3;
+  background:linear-gradient(180deg,#FFE38A,#E8A400); border:2.5px solid #5A3417; color:#5A3417;
+  display:flex; align-items:center; justify-content:center; box-shadow:0 2px 0 rgba(0,0,0,.3);
+}
+.mon-lock-badge svg{ width:16px; height:16px; display:block; }
+.mon-frame.is-locked .mon-card{ background:linear-gradient(180deg,#FFF1D6 0%, #ECD7AC 100%); }
+.detail-name-row{ display:flex; align-items:flex-start; justify-content:space-between; gap:6px; }
+.detail-name-row .detail-name{ flex:1 1 auto; min-width:0; }
+.detail-lock-btn{
+  flex:0 0 auto; width:34px; height:34px; margin:-3px 22px 0 0; padding:0; border-radius:50%;
+  border:2.5px solid #5A3417; background:linear-gradient(180deg,#FFF6DC,#E7CF9A); color:#7A5230;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  box-shadow:0 2px 0 rgba(60,35,12,.35), inset 0 1px 0 #fff; touch-action:manipulation;
+}
+.detail-lock-btn svg{ width:19px; height:19px; display:block; }
+.detail-lock-btn.on{ background:linear-gradient(180deg,#FFE07A,#EBA82E); color:#5A3417; }
+.detail-lock-btn:active{ transform:translateY(1px); }
+
+/* ── v5: 개발자 모드 전용 버튼 · 메뉴 ── */
+#page-care{ position:relative; }
+.dev-tool-btn{
+  position:absolute; top:-4px; right:0; z-index:9; width:44px; height:44px; padding:0; border:0; border-radius:50%;
+  background:transparent; display:flex; align-items:center; justify-content:center; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.dev-tool-ico{
+  width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; color:#FFE9B8;
+  background: radial-gradient(circle at 38% 30%, rgba(170,120,70,.85) 0%, rgba(96,62,32,.8) 55%, rgba(56,34,16,.85) 100%);
+  border:2px solid rgba(255,240,204,.9);
+  box-shadow:0 2px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.4), 0 0 0 3px rgba(255,214,90,.28);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); transition: transform .08s;
+}
+.dev-tool-btn:active .dev-tool-ico{ transform:scale(.92); }
+.dev-tool-ico svg{ width:22px; height:22px; display:block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
+.modal.dev-modal .modal-body{ text-align:left; }
+.dev-menu{ display:flex; flex-direction:column; gap:9px; }
+.dev-menu-btn{
+  display:flex !important; flex-direction:column; align-items:flex-start !important; gap:3px;
+  text-align:left; padding:10px 12px !important; min-height:0; white-space:normal;
+}
+.dev-menu-btn b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:16px; }
+.dev-menu-btn small{ font-size:11.5px; font-weight:700; opacity:.9; line-height:1.35; }
+.dev-off-btn{
+  margin:4px auto 0; display:block; background:none; border:none; color:#8A6A44;
+  font-family:'Jua','Pretendard',sans-serif; font-size:12px; text-decoration:underline; cursor:pointer; padding:4px 8px;
+}
+
 </style>
 </head>
 <body>
@@ -2393,6 +2470,15 @@ function hasBatchim(word){
   return false;
 }
 function josa(word, withB, withoutB){ return hasBatchim(word) ? withB : withoutB; }
+/* 로컬 날짜 기준 YYYY-MM-DD (자정 초기화 판정용) */
+function localDateKey(d){
+  const dt = d == null ? new Date(Date.now()) : new Date(d);
+  return dt.getFullYear() + '-' + pad2(dt.getMonth() + 1) + '-' + pad2(dt.getDate());
+}
+/* 포켓몬 자물쇠 아이콘 (열림 / 잠김) */
+const LOCK_SVG_LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.4" r="1.4" fill="#FFF3D0"/><rect x="11.2" y="15.9" width="1.6" height="3" rx=".8" fill="#FFF3D0"/></svg>';
+const LOCK_SVG_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4.2 4.2 0 0 1 8.2-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="15.5" r="1.35" fill="currentColor"/><rect x="11.3" y="15.8" width="1.4" height="2.8" rx=".7" fill="currentColor"/></svg>';
+const DEV_TOOL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function fmtTime(ms){
   const total = Math.max(0, Math.ceil(ms / 1000));
@@ -2842,6 +2928,9 @@ let S = null;
 let currentTab = 'home';
 let selEggUid = null;
 let adminUnlocked = false;
+let devMode = false;
+try{ devMode = sessionStorage.getItem('pkmn-dev-mode') === '1'; }catch(e){}
+let lastDailyCheckDay = '';
 let dexFilter = 'all';
 let saveTimer = null;
 let lastSceneBgFile = null;
@@ -2904,6 +2993,15 @@ function loadState(){
       if (!Number.isFinite(x.endsAt)) x.endsAt = x.startedAt + x.hatchTotalMs;
     });
     s.missions = Array.isArray(s.missions) ? s.missions : [];
+    s.missions.forEach(function(m){ if (m && typeof m.repeatDaily !== 'boolean') m.repeatDaily = false; });
+    s.missionLog = Array.isArray(s.missionLog) ? s.missionLog : [];
+    s.slots.forEach(function(x){
+      if (x && x.type === 'pokemon'){
+        if (typeof x.locked !== 'boolean') x.locked = false;
+        if (typeof x.pokeDay !== 'string') x.pokeDay = '';
+        if (!Number.isFinite(x.pokeToday)) x.pokeToday = 0;
+      }
+    });
     s.inventory = Object.assign({ booster:0, vitamin:0, blanket:0, feed:0 }, s.inventory || {});
     s.dex = (s.dex && typeof s.dex === 'object') ? s.dex : {};
     s.dexMax = (s.dexMax && typeof s.dexMax === 'object') ? s.dexMax : {};
@@ -3106,9 +3204,49 @@ function makeEgg(grade){
   const total = (GRADES[grade] && GRADES[grade].hatchMs) || EGG_MS;
   return { type:'egg', uid:uid(), grade:grade, startedAt:now, endsAt:now + total, hatchTotalMs:total, luck:0 };
 }
+function ensureMissionLog(){
+  if (!S) return;
+  if (!Array.isArray(S.missionLog)) S.missionLog = [];
+  const seen = {};
+  S.missionLog.forEach(function(l){ if (l && l.mid) seen[l.mid + '|' + (l.doneAt || 0)] = 1; });
+  S.missions.forEach(function(m){
+    if (m && m.status === 'done' && !seen[m.id + '|' + (m.doneAt || 0)]){
+      if (!m.completedDay) m.completedDay = localDateKey(m.doneAt || Date.now());
+      S.missionLog.push({ lid:'l' + uid(), mid:m.id, title:m.title, reward:m.reward, completedDay:m.completedDay, doneAt:m.doneAt || Date.now(), repeatDaily: m.repeatDaily === true });
+    }
+  });
+}
+function pushMissionLog(m, day){
+  if (!S || !m) return;
+  if (!Array.isArray(S.missionLog)) S.missionLog = [];
+  S.missionLog.push({ lid:'l' + uid(), mid:m.id, title:m.title, reward:m.reward, completedDay:day || m.completedDay || localDateKey(m.doneAt || Date.now()), doneAt:m.doneAt || Date.now(), repeatDaily: m.repeatDaily === true });
+}
 function normalizeMissions(){
   // 오래된 pending/done 은 그대로 두되, 알 수 없는 상태는 정리
-  S.missions.forEach(m => { if (!['active','pending','done'].includes(m.status)) m.status = 'active'; });
+  S.missions.forEach(m => {
+    if (!['active','pending','done'].includes(m.status)) m.status = 'active';
+    if (typeof m.repeatDaily !== 'boolean') m.repeatDaily = false;
+  });
+  if (!Array.isArray(S.missionLog)) S.missionLog = [];
+}
+/* 매일 반복 숙제: 완료 후 날짜가 바뀌면 다시 '할 일'로 자동 복귀 (완료 기록/로그는 보존) */
+function resetDailyState(now){
+  if (!S) return false;
+  const today = localDateKey(now == null ? undefined : now);
+  let changed = false;
+  (S.missions || []).forEach(function(m){
+    if (!m || m.repeatDaily !== true) return;
+    if (m.status !== 'done') return;
+    const lastDay = m.completedDay || (m.doneAt ? localDateKey(m.doneAt) : '') || m.lastResetDay || '';
+    if (!lastDay || lastDay < today){
+      m.status = 'active';
+      m.lastResetDay = today;
+      delete m.doneAt;
+      delete m.pendingAt;
+      changed = true;
+    }
+  });
+  return changed;
 }
 
 /* ───────────────────────── 토스트 / 이펙트 ───────────────────────── */
@@ -3247,6 +3385,10 @@ function renderNav(){
   }).join('');
 }
 function switchTab(tab){
+  // 관리자 탭을 벗어나면 무조건 즉시 잠금 (PIN을 다시 눌러야 들어올 수 있다)
+  if (currentTab === 'admin' && tab !== 'admin'){
+    adminUnlocked = false;
+  }
   if (tab === 'admin' && !adminUnlocked){
     openPinModal(function(){ adminUnlocked = true; switchTab('admin'); });
     return;
@@ -3302,28 +3444,40 @@ function slotHtml(item){
   const si = stageInfo(item.intimacy, sp.grade);
   return '<button type="button" class="slot g-' + sp.grade + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기">'
     + (item.partner ? '<span class="slot-ribbon partner">★ 대표</span>' : '')
+    + (item.locked ? '<span class="slot-lock" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '')
     + spriteHtml(sp.id, 'slot-pokeimg')
     + '<span class="slot-name">' + esc(sp.name) + '</span>'
     + heartsCompactHtml(si.idx + 1)
     + '</button>';
 }
 
+function repeatBadgeHtml(m){
+  return (m && m.repeatDaily === true) ? '<span class="chip daily" data-repeat-badge="1">매일 반복</span>' : '';
+}
 function missionCardHtml(m, adminMode){
   const coin = '<span class="ico">' + ICON.coin + '</span>';
+  const title = '<div class="mission-title">' + esc(m.title) + repeatBadgeHtml(m) + '</div>';
   if (adminMode){
     if (m.status === 'pending'){
-      return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-approve" data-id="' + m.id + '">승인 지급</button><button type="button" class="btn xs" data-act="m-reject" data-id="' + m.id + '">거절</button></div></div>';
+      return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-approve" data-id="' + m.id + '">승인 지급</button><button type="button" class="btn xs" data-act="m-reject" data-id="' + m.id + '">거절</button></div></div>';
     }
     if (m.status === 'done'){
-      return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G · 지급 완료</span></div><div class="mission-admin-actions"><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
+      return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G · 지급 완료</span></div><div class="mission-admin-actions"><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
     }
-    return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-give" data-id="' + m.id + '">완료 지급</button><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
+    return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-give" data-id="' + m.id + '">완료 지급</button><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
   }
   // kid view
   if (m.status === 'pending'){
-    return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><span class="chip plain">확인 중…</span></div>';
+    return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><span class="chip plain">확인 중…</span></div>';
   }
-  return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><button type="button" class="btn green sm" data-act="m-complete" data-id="' + m.id + '">완료했어요!</button></div>';
+  return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><button type="button" class="btn green sm" data-act="m-complete" data-id="' + m.id + '">완료했어요!</button></div>';
+}
+function missionLogCardHtml(l, adminMode){
+  const title = '<div class="mission-title">' + esc(l.title || '') + (l.repeatDaily ? '<span class="chip daily" data-repeat-badge="1">매일 반복</span>' : '') + '</div>';
+  if (adminMode){
+    return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(l.reward) + ' G · 지급 완료</span></div><div class="mission-admin-actions"><button type="button" class="btn xs" data-act="m-log-delete" data-lid="' + esc(l.lid || '') + '">삭제</button></div></div>';
+  }
+  return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(l.reward) + ' G · <span class="mission-date">' + missionDateText(l.doneAt) + '</span></span></div><span class="chip paid">지급 완료</span></div>';
 }
 
 function renderHome(){
@@ -3461,28 +3615,30 @@ function isTodayTs(ts){
   return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
 }
 function missionKidCardHtml(m){
+  const title = '<div class="mission-title">' + esc(m.title) + repeatBadgeHtml(m) + '</div>';
   if (m.status === 'pending'){
-    return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G</span></div><span class="chip plain">확인 중…</span></div>';
+    return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G</span></div><span class="chip plain">확인 중…</span></div>';
   }
   if (m.status === 'done'){
-    return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G · <span class="mission-date">' + missionDateText(m.doneAt) + '</span></span></div><span class="chip paid">지급 완료</span></div>';
+    return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G · <span class="mission-date">' + missionDateText(m.doneAt) + '</span></span></div><span class="chip paid">지급 완료</span></div>';
   }
-  return '<div class="mission-card"><span class="mission-ico">' + ICON.mission + '</span><div class="mission-main"><div class="mission-title">' + esc(m.title) + '</div><span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G</span></div><button type="button" class="btn green sm" data-act="m-complete" data-id="' + m.id + '">완료했어요!</button></div>';
+  return '<div class="mission-card"><span class="mission-ico">' + ICON.mission + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G</span></div><button type="button" class="btn green sm" data-act="m-complete" data-id="' + m.id + '">완료했어요!</button></div>';
 }
 function renderMission(){
   const el = $('#page-mission');
   const active = S.missions.filter(m => m.status === 'active');
   const pending = S.missions.filter(m => m.status === 'pending');
   const open = active.concat(pending);          // 승인 대기 중인 숙제도 할 일 게시판에 '확인 중…'으로 표시
-  const allDone = S.missions.filter(m => m.status === 'done');
-  const recentDone = allDone.slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); }).slice(0, 12);
+  const log = (S.missionLog || []).slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
+  const recentDone = log.slice(0, 12);
+  const doneCount = log.length;
 
   const todoHtml = open.length
     ? '<div class="mission-list" id="missionActive">' + open.map(missionKidCardHtml).join('') + '</div>'
     : '<div class="mission-list" id="missionActive"><div class="mission-empty">아직 할 숙제가 없어요.<br>부모님이 <b>관리자 메뉴</b>에서 숙제를 추가해 주면 여기에 나타나요!</div></div>';
 
   const doneHtml = recentDone.length
-    ? '<div class="mission-list" id="missionDone">' + recentDone.map(missionKidCardHtml).join('') + '</div>'
+    ? '<div class="mission-list" id="missionDone">' + recentDone.map(function(l){ return missionLogCardHtml(l, false); }).join('') + '</div>'
     : '<div class="mission-list" id="missionDone"><div class="mission-empty">아직 완료한 숙제가 없어요.</div></div>';
 
   // 화면을 꽉 채우는 두 게시판(할 일 6 : 완료 기록 4) — 각 게시판 안에서만 스크롤된다
@@ -3496,7 +3652,7 @@ function renderMission(){
 
     + '<div class="mission-slot mb-done">'
     + '<div class="panel mission-board" id="boardDone">'
-    +   '<div class="panel-head">완료 기록 <span class="sub">DONE ' + fmtNum(allDone.length) + '</span></div>'
+    +   '<div class="panel-head">완료 기록 <span class="sub">DONE ' + fmtNum(doneCount) + '</span></div>'
     +   '<div class="paper">' + doneHtml + '</div>'
     + '</div>'
     + '</div>';
@@ -3537,23 +3693,32 @@ function onPoke(ev){
   const btn = $('#partnerBtn');
   const scene = $('#scene');
   if (!btn || !scene) return;
+
+  // 마리당 하루 100회 제한 (로컬 날짜가 바뀌면 자동 0으로 리셋)
+  const today = localDateKey();
+  if (partner.pokeDay !== today){ partner.pokeDay = today; partner.pokeToday = 0; }
+  let todayCount = Number.isFinite(partner.pokeToday) ? Math.round(partner.pokeToday) : 0;
+  todayCount = Math.max(0, Math.min(100, todayCount));
+  if (todayCount >= 100){
+    partner.pokeToday = 100;
+    showToast('오늘은 충분히 교감했어요! (100/100)');
+    return;
+  }
+  todayCount += 1;
+  partner.pokeToday = todayCount;
   SFX.play('btn-confirm', 0.5);   // 포켓몬 직접 탭(클리커): 버튼 클릭음과 같은 소리를 볼륨 50%로
 
   const before = stageInfo(partner.intimacy, sp.grade);
-  const gain = 1;                           // 포켓몬 클리커 터치 보상: 등급·친밀도 무관하게 항상 1G 고정
-  S.coins += gain;
-  S.stats.earned += gain;
   S.stats.clicks += 1;
   partner.intimacy = Math.min(gradeMaxPts(sp.grade), partner.intimacy + 1);
   bumpDexMax(partner);
-  updateHeader(true);
   scheduleSave();
 
   popClass(btn, 'tapped', 280);
   const rect = scene.getBoundingClientRect();
   let x = ev.clientX - rect.left, y = ev.clientY - rect.top;
   if (!isFinite(x) || !isFinite(y) || (ev.clientX === 0 && ev.clientY === 0)){ x = rect.width / 2; y = rect.height * 0.55; }
-  spawnFloat(scene, x + randInt(-8, 8), y - 12, '+' + fmtNum(gain) + ' G');
+  spawnFloat(scene, x + randInt(-8, 8), y - 12, '+1 ♥ (' + todayCount + '/100)', 'heart');
   spawnHearts(scene, x, y, randInt(2, 3));
   if (Math.random() < 0.4) spawnStars(scene, x, y);
 
@@ -3605,9 +3770,9 @@ function careCardHtml(item){
       + (!huntBusy && cdLeft > 0 ? '<span class="cd">' + cdLabel(cdLeft) + '</span>' : '')
       + '</button>';
   }).join('');
-  return '<div class="mon-frame care-item' + (isPartner ? ' is-partner' : '') + ' fx-anchor" data-care-card="' + item.uid + '" data-uid="' + item.uid + '">'
+  return '<div class="mon-frame care-item' + (isPartner ? ' is-partner' : '') + (item.locked ? ' is-locked' : '') + ' fx-anchor" data-care-card="' + item.uid + '" data-uid="' + item.uid + '">'
     + '<div class="mon-card">'
-    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + '</div>'
+    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
     +   '<div class="mon-info">'
     +     '<div class="c-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
@@ -3632,8 +3797,8 @@ function careCardHtml(item){
             : '<button type="button" class="btn xs primary set-partner" data-act="set-partner" data-uid="' + item.uid + '" aria-pressed="false">★ 대표로 지정</button>')
     +   '</div>'
     +   '<div class="cf-btns">'
-    +     '<button type="button" class="btn xs wood2" data-act="release-poke" data-uid="' + item.uid + '"' + ((isPartner || huntBusy) ? ' disabled' : '') + '>방목</button>'
-    +     '<button type="button" class="btn xs green prof-btn" data-act="prof-send" data-uid="' + item.uid + '"' + ((isPartner || huntBusy) ? ' disabled' : '') + '>박사님께 보내기</button>'
+    +     '<button type="button" class="btn xs wood2" data-act="release-poke" data-uid="' + item.uid + '"' + ((isPartner || huntBusy || item.locked) ? ' disabled' : '') + '>방목</button>'
+    +     '<button type="button" class="btn xs green prof-btn" data-act="prof-send" data-uid="' + item.uid + '"' + ((isPartner || huntBusy || item.locked) ? ' disabled' : '') + '>박사님께 보내기</button>'
     +   '</div>'
     + '</div>'
     + '</div>';
@@ -3701,7 +3866,8 @@ function renderCare(){
     : '<div class="mission-empty">보관소에 부화한 포켓몬이 없어요.<br>알을 부화시키면 여기에 모든 포켓몬의 상세 카드가 순서대로 나타나요!</div>';
 
   el.innerHTML =
-    '<div class="panel care-inc-panel">'
+    (devMode ? '<button type="button" class="dev-tool-btn" id="devToolBtn" data-act="dev-menu" aria-label="개발자 도구" title="개발자 도구"><span class="dev-tool-ico">' + DEV_TOOL_ICON + '</span></button>' : '')
+    + '<div class="panel care-inc-panel">'
     + plaqueHtml('알 부화기')
     + '<div class="panel-inner">'
     + chipsHtml
@@ -4401,11 +4567,13 @@ function openDetail(uid){
   const huntDone = isHuntDone(item, now);
   const huntBusy = hunting || huntDone;
   const actions = [];
+  const locked = !!item.locked;
+  const blocked = isPartner || huntBusy || locked;
   if (!isPartner){
     actions.push({ label:'★ 대표로 지정', cls:'primary', fn:function(){ setPartner(uid); } });
   }
-  actions.push({ label:'<span>방목 (<span class="gold">' + fmtNum(rel) + 'G</span>)</span>', cls:'', fn:function(){ confirmRelease(idx, 'release'); }, disabled:isPartner || huntBusy });
-  actions.push({ label:'<span>박사님께 보내기</span>', cls:'green prof-act', fn:function(){ confirmRelease(idx, 'prof'); }, disabled:isPartner || huntBusy });
+  actions.push({ label:'<span>방목 (<span class="gold">' + fmtNum(rel) + 'G</span>)</span>', cls:'', fn:function(){ confirmRelease(idx, 'release'); }, disabled:blocked });
+  actions.push({ label:'<span>박사님께 보내기</span>', cls:'green prof-act', fn:function(){ confirmRelease(idx, 'prof'); }, disabled:blocked });
 
   showModal({
     title: '포켓몬 상세',
@@ -4414,7 +4582,10 @@ function openDetail(uid){
       '<div class="detail-top">'
       + '<div class="detail-sprite">' + spriteHtml(sp.id, 'detail-poke') + '</div>'
       + '<div class="detail-info">'
-      +   '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
+      +   '<div class="detail-name-row">'
+      +     '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
+      +     '<button type="button" class="detail-lock-btn' + (locked ? ' on' : '') + '" id="detailLockBtn" data-act="detail-lock" data-uid="' + uid + '" aria-label="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '" aria-pressed="' + (locked ? 'true' : 'false') + '" title="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '">' + (locked ? LOCK_SVG_LOCKED : LOCK_SVG_OPEN) + '</button>'
+      +   '</div>'
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
       +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
@@ -4429,20 +4600,32 @@ function openDetail(uid){
       +   '<div class="reward-cell"><span class="lb">방목하면</span><span class="val">' + ICON.coin + ' ' + fmtNum(rel) + ' G</span><span class="multi">기본 ' + fmtNum(GRADES[sp.grade].base) + 'G × ' + si.mult.toFixed(1) + '배</span></div>'
       +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 1~6개</span></div>'
       + '</div>'
-      + '<div class="detail-note">' + (hunting
-          ? '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)'
-          : (huntDone
-              ? '사냥에서 돌아왔어요! 사냥 보상 받기를 눌러 보상을 받으면 다시 교감할 수 있어요.'
-              : (isPartner
-                  ? '대표 포켓몬은 방목·박사님께 보내기 할 수 없어요.<br>다른 포켓몬을 먼저 대표로 지정해 주세요.'
-                  : '친밀도가 높을수록 방목 금화가 최대 3배까지 오르고,<br>박사님 보답도 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)'))) + '</div>',
+      + '<div class="detail-note">' + (locked
+          ? '자물쇠로 잠긴 포켓몬이에요.<br>잠금을 풀어야 방목·박사님께 보내기를 할 수 있어요.'
+          : (hunting
+              ? '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)'
+              : (huntDone
+                  ? '사냥에서 돌아왔어요! 사냥 보상 받기를 눌러 보상을 받으면 다시 교감할 수 있어요.'
+                  : (isPartner
+                      ? '대표 포켓몬은 방목·박사님께 보내기 할 수 없어요.<br>다른 포켓몬을 먼저 대표로 지정해 주세요.'
+                      : '친밀도가 높을수록 방목 금화가 최대 3배까지 오르고,<br>박사님 보답도 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)')))) + '</div>',
     actions: actions
   });
+}
+function toggleDetailLock(uid){
+  const item = S.slots.find(function(x){ return x && x.type === 'pokemon' && x.uid === uid; });
+  if (!item) return;
+  item.locked = !item.locked;
+  scheduleSave(true);
+  if (currentTab === 'care') renderCare(); else if (currentTab === 'home') renderHome();
+  if (isModalOpen() && modalOpts && modalOpts.detailUid === uid) openDetail(uid);
+  showToast(item.locked ? '자물쇠로 잠갔어요! 방목·박사님께 보내기가 막혀요' : '자물쇠를 풀었어요', item.locked ? 'good' : undefined);
 }
 function confirmRelease(idx, mode){
   const item = S.slots[idx];
   if (!item || item.type !== 'pokemon') return;
   const isProf = mode === 'prof' || mode === 'sell';
+  if (item.locked){ showToast('자물쇠로 잠긴 포켓몬은 방목·박사님께 보내기를 할 수 없어요', 'bad'); return; }
   if (isHuntBusy(item)){ showToast('사냥 중에는 방목·박사님께 보내기 할 수 없어요. 사냥에서 돌아오면 가능해요'); return; }
   if (item.partner){ showToast('대표 포켓몬은 먼저 대표를 바꿔야 해요'); return; }
   const sp = SP[item.id];
@@ -4462,6 +4645,7 @@ function confirmRelease(idx, mode){
 function removePokemon(idx, mode){
   const item = S.slots[idx];
   if (!item || item.type !== 'pokemon' || item.partner) return;
+  if (item.locked){ showToast('자물쇠로 잠긴 포켓몬은 방목·박사님께 보내기를 할 수 없어요', 'bad'); return; }
   if (isHuntBusy(item)){ showToast('사냥 중에는 방목·박사님께 보내기 할 수 없어요. 사냥에서 돌아오면 가능해요'); return; }
   const sp = SP[item.id];
   const isProf = mode === 'prof' || mode === 'sell';
@@ -4646,6 +4830,8 @@ function completeMission(id){
   if (S.missionMode === 'instant'){
     m.status = 'done';
     m.doneAt = Date.now();
+    m.completedDay = localDateKey(m.doneAt);
+    pushMissionLog(m, m.completedDay);
     S.coins += m.reward;
     S.stats.earned += m.reward;
     scheduleSave(true);
@@ -4655,6 +4841,7 @@ function completeMission(id){
   } else {
     m.status = 'pending';
     m.pendingAt = Date.now();
+    m.completedDay = localDateKey(m.pendingAt);
     scheduleSave(true);
     updateHeader();
     renderPage();
@@ -4673,6 +4860,8 @@ function adminApprove(id){
   if (!m || m.status === 'done') return;
   m.status = 'done';
   m.doneAt = Date.now();
+  m.completedDay = localDateKey(m.doneAt);
+  pushMissionLog(m, m.completedDay);
   S.coins += m.reward;
   S.stats.earned += m.reward;
   scheduleSave(true);
@@ -4684,10 +4873,24 @@ function adminReject(id){
   const m = S.missions.find(x => x.id === id);
   if (!m || m.status !== 'pending') return;
   m.status = 'active';
+  delete m.pendingAt;
+  delete m.completedDay;
   scheduleSave(true);
   updateHeader();
   renderAdmin();
   showToast('\'' + m.title + '\' 숙제를 다시 할 수 있게 돌려보냈어요');
+}
+function adminDeleteLog(lid){
+  if (!Array.isArray(S.missionLog)) return;
+  const item = S.missionLog.find(function(l){ return l && l.lid === lid; });
+  if (!item) return;
+  confirmModal('완료 기록을 삭제할까요?', '<div class="modal-msg"><b>\'' + esc(item.title || '') + '\'</b> 완료 기록을 지울까요?<br>할 일 목록의 숙제는 그대로 남아 있어요.</div>', '삭제', function(){
+    S.missionLog = S.missionLog.filter(function(l){ return !l || l.lid !== lid; });
+    scheduleSave(true);
+    closeModal();
+    renderAdmin();
+    showToast('완료 기록을 삭제했어요');
+  }, { okClass:'red' });
 }
 function adminDeleteMission(id){
   const m = S.missions.find(x => x.id === id);
@@ -4708,6 +4911,7 @@ function openMissionAddModal(){
     body: '<div class="field"><label for="mTitle">숙제 제목</label><input id="mTitle" class="px-input" type="text" maxlength="30" placeholder="예) 이 닦기, 책 읽기" autocomplete="off"></div>'
       + '<div class="field"><label for="mReward">보상 금화 (G)</label><input id="mReward" class="px-input" type="number" inputmode="numeric" min="1" max="9999" value="30"></div>'
       + '<div class="reward-presets" id="mPresets">' + presets.map(function(p){ return '<button type="button" class="reward-preset" data-preset="' + p + '">' + fmtNum(p) + 'G</button>'; }).join('') + '</div>'
+      + '<label class="daily-check" for="mRepeat"><input type="checkbox" id="mRepeat"><span class="daily-check-txt"><b>매일 반복</b><small>매일 0시에 다시 할 일로 돌아와요</small></span><span class="daily-check-mark" aria-hidden="true">✓</span></label>'
       + '<div class="form-err" id="mErr"></div>',
     actions: [
       { label:'등록하기', cls:'green', fn:function(){ submitMission(); } },
@@ -4734,14 +4938,16 @@ function submitMission(){
   if (!titleEl || !rewardEl) return;
   const title = titleEl.value.trim().replace(/\s+/g, ' ');
   const reward = Math.round(Number(rewardEl.value));
+  const repeatEl = $('#mRepeat', root);
+  const repeatDaily = !!(repeatEl && repeatEl.checked);
   if (!title){ if (errEl) errEl.textContent = '숙제 제목을 적어 주세요!'; titleEl.focus(); return; }
   if (!Number.isFinite(reward) || reward < 1 || reward > 9999){ if (errEl) errEl.textContent = '보상 금화는 1~' + fmtNum(9999) + ' G 사이로 정해 주세요!'; rewardEl.focus(); return; }
-  S.missions.push({ id:'m' + uid(), title:title, reward:reward, status:'active', createdAt:Date.now() });
+  S.missions.push({ id:'m' + uid(), title:title, reward:reward, status:'active', repeatDaily:repeatDaily, createdAt:Date.now() });
   scheduleSave(true);
   closeModal();
   updateHeader();
   renderAdmin();
-  showToast('\'' + title + '\' 숙제를 추가했어요! (보상 ' + fmtNum(reward) + ' G)', 'good');
+  showToast('\'' + title + '\' 숙제를 추가했어요! (보상 ' + fmtNum(reward) + ' G' + (repeatDaily ? ' · 매일 반복' : '') + ')', 'good');
 }
 
 /* ───────────────────────── 관리자 (엄마아빠 키 / PIN) ───────────────────────── */
@@ -4835,7 +5041,8 @@ function renderAdmin(){
   }
   const pending = S.missions.filter(m => m.status === 'pending');
   const active = S.missions.filter(m => m.status === 'active');
-  const done = S.missions.filter(m => m.status === 'done').slice().reverse().slice(0, 10);
+  const log = (S.missionLog || []).slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
+  const done = log.slice(0, 10);
   const mode = S.missionMode;
 
   const missionsHtml =
@@ -4843,14 +5050,14 @@ function renderAdmin(){
       ? '<div class="mission-section-label">승인 대기 (' + fmtNum(pending.length) + ')</div><div class="mission-list">' + pending.map(m => missionCardHtml(m, true)).join('') + '</div>'
       : '<div class="mission-section-label">승인 대기 (0)</div><div class="mission-empty" style="padding:4px 0 2px">아직 승인을 기다리는 숙제가 없어요.</div>')
     + (active.length ? '<div class="mission-section-label">진행 중인 숙제 (' + fmtNum(active.length) + ')</div><div class="mission-list">' + active.map(m => missionCardHtml(m, true)).join('') + '</div>' : '')
-    + (done.length ? '<div class="mission-section-label">지급 완료 (' + fmtNum(S.missions.filter(m => m.status === 'done').length) + ')</div><div class="mission-list">' + done.map(m => missionCardHtml(m, true)).join('') + '</div>' : '');
+    + (done.length ? '<div class="mission-section-label">지급 완료 (' + fmtNum(log.length) + ')</div><div class="mission-list">' + done.map(function(l){ return missionLogCardHtml(l, true); }).join('') + '</div>' : '');
 
   el.innerHTML =
     '<div class="panel">'
     + '<div class="panel-head">엄마아빠 관리자 <span class="sub">PARENT KEY</span></div>'
     + '<div class="paper">'
-    +   '<div class="admin-head"><div class="section-title" style="margin:0">' + ICON.lock + ' 관리자 모드</div><button type="button" class="btn xs" data-act="admin-lock">잠금</button></div>'
-    +   '<div class="detail-note" style="margin-top:6px">숙제를 등록하고, 아기가 누른 \'완료했어요!\'를 확인해 보상을 지급해 주세요.</div>'
+    +   '<div class="admin-head"><div class="section-title" style="margin:0">' + ICON.lock + ' 관리자 모드</div></div>'
+    +   '<div class="detail-note" style="margin-top:6px">숙제를 등록하고, 아기가 누른 \'완료했어요!\'를 확인해 보상을 지급해 주세요.<br>다른 메뉴로 이동하면 자동으로 잠겨요.</div>'
     + '</div>'
     + '</div>'
 
@@ -4877,15 +5084,6 @@ function renderAdmin(){
     +     '<button type="button" class="btn primary sm gold" data-act="admin-gift" data-amt="300">+' + fmtNum(300) + ' G</button>'
     +     '<button type="button" class="btn sm" data-act="admin-gift-custom">직접 입력</button>'
     +   '</div>'
-    + '</div>'
-    + '</div>'
-
-    + '<div class="panel">'
-    + '<div class="panel-head">오박사 인트로 <span class="sub">INTRO</span></div>'
-    + '<div class="paper">'
-    +   '<div class="section-title">' + ICON.frame + ' 신규 트레이너 온보딩 미리보기</div>'
-    +   '<div class="detail-note" style="margin-top:6px">저장된 포켓몬·금화·숙제는 그대로 두고, 오박사 인트로 연출만 처음부터 끝까지 재생해 볼 수 있어요.</div>'
-    +   '<button type="button" class="btn primary wide sm" style="margin-top:10px" data-act="admin-intro-preview">오박사 인트로 미리보기</button>'
     + '</div>'
     + '</div>'
 
@@ -4973,6 +5171,136 @@ function adminReset(){
     }, { okClass:'red' });
 }
 
+/* ───────────────────────── 개발자 모드 (숨김 진입 · 전용 도구) ───────────────────────── */
+function setDevMode(on){
+  devMode = !!on;
+  try{
+    if (devMode) sessionStorage.setItem('pkmn-dev-mode', '1');
+    else sessionStorage.removeItem('pkmn-dev-mode');
+  }catch(e){}
+  if (currentTab === 'care') renderCare();
+}
+function openDevPinModal(){
+  let buf = '';
+  let busy = false;
+  function dotsHtml(){
+    let h = '';
+    for (let i = 0; i < 4; i++) h += '<span class="pin-dot' + (i < buf.length ? ' on' : '') + '"></span>';
+    return h;
+  }
+  const keys = ['1','2','3','4','5','6','7','8','9'];
+  showModal({
+    title: '개발자 PIN',
+    modalClass: 'pin-modal',
+    body: '<div class="modal-msg pin-intro" style="font-size:13px">PIN 4자리를 눌러 주세요.</div>'
+      + '<div class="pin-msg" id="pinMsg"></div>'
+      + '<div class="pin-dots" id="pinDots">' + dotsHtml() + '</div>'
+      + '<div class="pin-pad" id="pinPad">'
+      + keys.map(function(k){ return '<button type="button" class="pin-key" data-pk="' + k + '">' + k + '</button>'; }).join('')
+      + '<button type="button" class="pin-key fn" data-pk="cancel">취소</button>'
+      + '<button type="button" class="pin-key" data-pk="0">0</button>'
+      + '<button type="button" class="pin-key fn" data-pk="del">지우기</button>'
+      + '</div>',
+    onMount: function(root){
+      const refresh = function(){ const d = $('#pinDots', root); if (d) d.innerHTML = dotsHtml(); };
+      const msg = function(text, ok){ const m = $('#pinMsg', root); if (!m) return; m.textContent = text || ''; m.classList.toggle('ok', !!ok); };
+      const fail = function(){
+        busy = true;
+        msg('PIN이 틀려요! 다시 눌러 주세요');
+        const md = $('.modal', root); if (md) popClass(md, 'shake', 400);
+        setTimeout(function(){ buf = ''; busy = false; refresh(); msg(''); }, 450);
+      };
+      const press = function(k){
+        if (!modalOpts) return;
+        if (k === 'cancel'){ closeModal(); return; }
+        if (busy) return;
+        if (k === 'del'){ buf = buf.slice(0, -1); refresh(); msg(''); return; }
+        if (buf.length >= 4) return;
+        buf += k;
+        refresh();
+        msg('');
+        if (buf.length === 4){
+          busy = true;
+          setTimeout(function(){
+            if (!modalOpts) return;
+            if (buf === '9999'){
+              msg('확인!', true);
+              setTimeout(function(){ closeModal(); setDevMode(true); showToast('개발자 모드 ON', 'good'); }, 200);
+            } else { fail(); }
+          }, 90);
+        }
+      };
+      const pad = $('#pinPad', root);
+      if (pad) pad.addEventListener('click', function(ev){
+        const b = ev.target.closest('[data-pk]');
+        if (b) press(b.dataset.pk);
+      });
+      root._pinPress = press;
+    },
+    onClose: function(){ $('#modalRoot')._pinPress = null; }
+  });
+  const oldKey = modalKeyHandler;
+  modalKeyHandler = function(ev){
+    if (ev.key === 'Escape'){ closeModal(true); return; }
+    const press = $('#modalRoot')._pinPress;
+    if (!press) return;
+    if (/^[0-9]$/.test(ev.key)) press(ev.key);
+    else if (ev.key === 'Backspace'){ ev.preventDefault(); press('del'); }
+  };
+  document.removeEventListener('keydown', oldKey);
+  document.addEventListener('keydown', modalKeyHandler);
+}
+/* 홈 타이틀 간판 ↔ 보유 골드 버튼 교차 8회 → 숨은 개발자 PIN 팝업 */
+let devTapCount = 0, devTapLast = '', devTapAt = 0;
+function devTriggerTap(kind){
+  const now = Date.now();
+  if (now - devTapAt >= 4000) devTapCount = 0;
+  if (devTapLast === kind) devTapCount = 1;
+  else devTapCount += 1;
+  devTapLast = kind;
+  devTapAt = now;
+  if (devTapCount >= 8){
+    devTapCount = 0; devTapLast = ''; devTapAt = 0;
+    openDevPinModal();
+  }
+}
+function openDevMenu(){
+  if (!devMode) return;
+  showModal({
+    title: '개발자 도구',
+    modalClass: 'dev-modal',
+    body: '<div class="dev-menu">'
+      + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-oak"><b>1. 오박사 시나리오 보기</b><small>저장된 데이터는 그대로 두고 오박사 인트로를 처음부터 재생해요</small></button>'
+      + '<button type="button" class="btn red wide dev-menu-btn" data-act="dev-purge"><b>2. 일괄 삭제</b><small>대표 포켓몬을 제외한 모든 포켓몬을 삭제해요</small></button>'
+      + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
+      + '</div>',
+    actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
+  });
+}
+function openDevPurgeConfirm(){
+  const pokes = S.slots.filter(function(x){ return x && x.type === 'pokemon'; });
+  const partner = getPartner();
+  const targets = pokes.filter(function(x){ return !x.partner; });
+  if (!partner){ showToast('대표 포켓몬이 없어요', 'bad'); return; }
+  if (!targets.length){ showToast('삭제할 포켓몬이 없어요'); return; }
+  const psp = SP[partner.id];
+  const lockedCount = targets.filter(function(x){ return !!x.locked; }).length;
+  const msg = '대표 포켓몬 <b>' + esc(psp.name) + '</b>' + josa(psp.name, '을', '를') + ' 제외한<br><b>' + fmtNum(targets.length) + '마리</b>를 모두 삭제할까요?<br>'
+    + '잠긴 포켓몬도 대표가 아니면 함께 삭제돼요' + (lockedCount ? ' (잠김 ' + fmtNum(lockedCount) + '마리 포함)' : '') + '.<br>되돌릴 수 없어요!';
+  confirmModal('일괄 삭제', '<div class="modal-msg release-msg" data-purge-count="' + targets.length + '">' + msg + '</div>', '삭제', function(){
+    let removed = 0;
+    S.slots = S.slots.map(function(x){
+      if (x && x.type === 'pokemon' && !x.partner){ removed += 1; return null; }
+      return x;
+    });
+    scheduleSave(true);
+    closeModal();
+    updateHeader(true);
+    renderAll();
+    showToast('대표 포켓몬을 제외한 ' + fmtNum(removed) + '마리를 삭제했어요', 'good');
+  }, { okClass:'red' });
+}
+
 /* ───────────────────────── 외부 실시간 동기화 브리지 ─────────────────────────
    firebase-sync.js 와 조용히 통신하는 용도. 버튼·안내문 같은 UI 는 만들지 않는다.
    · 저장할 때마다 document 로 'pkmn:save' 이벤트(detail: {snapshot, summary})를 보낸다.
@@ -4997,7 +5325,7 @@ function syncSummary(){
     dexCount: dexCount,
     badgeCount: badgeCount,
     badgeScore: badgeScore(),
-    missionsDoneCount: missions.filter(function(m){ return m && m.status === 'done'; }).length,
+    missionsDoneCount: (S && Array.isArray(S.missionLog)) ? S.missionLog.length : missions.filter(function(m){ return m && m.status === 'done'; }).length,
     missionsTodoCount: missions.filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); }).length,
     totalClicks: Math.max(0, Math.round(Number(S && S.stats && S.stats.clicks) || 0))
   };
@@ -5225,7 +5553,7 @@ function applyExternalCommand(command){
     const todo = (S.missions || []).filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); });
     if (!todo.length) return { ok:true, message:'완료할 숙제가 없어요' };
     const now = Date.now(); let total = 0;
-    todo.forEach(function(m){ m.status = 'done'; m.doneAt = now; total += Math.max(0, Number(m.reward) || 0); });
+    todo.forEach(function(m){ m.status = 'done'; m.doneAt = now; m.completedDay = localDateKey(now); pushMissionLog(m, m.completedDay); total += Math.max(0, Number(m.reward) || 0); });
     S.coins = Math.round((Number(S.coins) || 0) + total);
     S.stats.earned = (Number(S.stats.earned) || 0) + total;
     scheduleSave(true); updateHeader(true); renderPage();
@@ -5265,6 +5593,16 @@ function tick(){
   const now = Date.now();
   let needsRender = false;
 
+  // 매일 0시(로컬 날짜 변경) 감지: 매일 반복 숙제를 다시 할 일로 복귀
+  const todayKey = localDateKey(now);
+  if (todayKey !== lastDailyCheckDay){
+    lastDailyCheckDay = todayKey;
+    if (!introSaveLocked && resetDailyState(now)){
+      scheduleSave(true);
+      updateHeader();
+      needsRender = true;
+    }
+  }
   // 사냥 시간 종료 감지: 자동 완료·보상 지급은 하지 않고 '사냥 보상 받기' 버튼 표시로만 전환한다
   let huntEnded = false;
   $$('[data-hunt-banner]').forEach(function(el){
@@ -5362,6 +5700,10 @@ function onDocClick(ev){
         if (claimItem) claimHunt(claimItem);
         return;
       }
+      if (mactAct === 'detail-lock'){ toggleDetailLock(mact.dataset.uid || ''); return; }
+      if (mactAct === 'dev-oak'){ if (devMode){ closeModal(); startIntro('preview'); } return; }
+      if (mactAct === 'dev-purge'){ if (devMode) openDevPurgeConfirm(); return; }
+      if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
     }
     return;
   }
@@ -5419,16 +5761,17 @@ function onDocClick(ev){
     case 'm-give': adminApprove(t.dataset.id); break;
     case 'm-reject': adminReject(t.dataset.id); break;
     case 'm-delete': adminDeleteMission(t.dataset.id); break;
+    case 'm-log-delete': adminDeleteLog(t.dataset.lid || ''); break;
     case 'mission-add': openMissionAddModal(); break;
     case 'go-admin': switchTab('admin'); break;
     case 'admin-unlock': openPinModal(function(){ adminUnlocked = true; renderAdmin(); }); break;
-    case 'admin-lock': adminUnlocked = false; renderAdmin(); showToast('관리자 모드를 잠갔어요'); break;
     case 'admin-mode': S.missionMode = t.dataset.mode === 'instant' ? 'instant' : 'approve'; scheduleSave(true); renderAdmin(); showToast(S.missionMode === 'instant' ? '완료하면 바로 금화를 지급해요!' : '관리자 승인 후 금화를 지급해요!'); break;
     case 'admin-gift': adminGift(Number(t.dataset.amt) || 0); break;
     case 'admin-gift-custom': openGiftCustomModal(); break;
     case 'admin-pin': openPinChangeModal(); break;
     case 'admin-reset': adminReset(); break;
-    case 'admin-intro-preview': startIntro('preview'); break;
+    case 'dev-menu': openDevMenu(); break;
+    case 'dev-off': setDevMode(false); showToast('개발자 모드 OFF'); break;
   }
 }
 /* 일반 버튼·하단 탭 클릭 확인음 — poke(클리커, 볼륨 50% 직접 재생)·care(각 핸들러에서 직접 재생)와 전용 효과음이 따로 나는 hatch·buy-gacha, 음소거 버튼, 알 획득 오버레이 닫기 터치는 제외 */
@@ -5774,10 +6117,17 @@ function init(){
   if (saved){
     S = saved;
     normalizeMissions();
+    ensureMissionLog();
+    lastDailyCheckDay = localDateKey();
+    if (resetDailyState()){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+    }
   } else {
     // 저장된 세이브가 아예 없는 최초 접속: 인트로를 마치기 전까지 저장하지 않고 빈 상태로 시작한다
     S = baseState();
     normalizeMissions();
+    ensureMissionLog();
+    lastDailyCheckDay = localDateKey();
     introSaveLocked = true;
   }
   // 사냥 시간이 끝난 포켓몬도 자동으로 보상을 주지 않는다 — 사용자가 '사냥 보상 받기'를 눌러야 받는다.
@@ -5798,6 +6148,10 @@ function init(){
     introOv.addEventListener('input', function(ev){ if (ev.target && ev.target.id === 'introName') validateIntroName(); });
   }
   $('#btnAdminKey').addEventListener('click', function(){ switchTab('admin'); });
+  const coinTrigger = $('#coinBox');
+  if (coinTrigger) coinTrigger.addEventListener('click', function(){ devTriggerTap('coin'); });
+  const titleTrigger = document.querySelector('.banner');
+  if (titleTrigger) titleTrigger.addEventListener('click', function(){ devTriggerTap('title'); });
   $('#btnSfx').addEventListener('click', function(){
     const muted = SFX.toggle();
     if (!muted) SFX.play('btn-confirm');
