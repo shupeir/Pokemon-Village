@@ -3688,9 +3688,14 @@ function renderMission(){
   const recentDone = log.slice(0, 12);
   const doneCount = log.length;
 
+  // 할 일이 비었을 때: 등록된 숙제(완료 포함)·완료 기록이 전혀 없으면 추가 안내를, 이미 숙제를 끝내 이력이 있으면 완료 칭찬 문구를 보여 준다
+  const hasDoneHistory = S.missions.some(function(m){ return m && m.status === 'done'; }) || log.length > 0;
+  const todoEmptyHtml = hasDoneHistory
+    ? '오늘 주어진 숙제를 모두 끝냈어요, 대단해요!'
+    : '아직 할 숙제가 없어요.<br>부모님이 <b>관리자 메뉴</b>에서 숙제를 추가해 주면 여기에 나타나요!';
   const todoHtml = open.length
     ? '<div class="mission-list" id="missionActive">' + open.map(missionKidCardHtml).join('') + '</div>'
-    : '<div class="mission-list" id="missionActive"><div class="mission-empty">아직 할 숙제가 없어요.<br>부모님이 <b>관리자 메뉴</b>에서 숙제를 추가해 주면 여기에 나타나요!</div></div>';
+    : '<div class="mission-list" id="missionActive"><div class="mission-empty">' + todoEmptyHtml + '</div></div>';
 
   const doneHtml = recentDone.length
     ? '<div class="mission-list" id="missionDone">' + recentDone.map(function(l){ return missionLogCardHtml(l, false); }).join('') + '</div>'
@@ -4605,6 +4610,22 @@ function openDexInfo(id){
 }
 
 /* ───────────────────────── 상세 / 박사님께 보내기 / 방목 / 대표 ───────────────────────── */
+function detailBlockedOf(item){
+  const now = Date.now();
+  return !!item.partner || isHunting(item, now) || isHuntDone(item, now) || !!item.locked;
+}
+function detailNoteOf(item){
+  const sp = SP[item.id];
+  const si = stageInfo(item.intimacy, sp.grade);
+  const now = Date.now();
+  const hunting = isHunting(item, now);
+  const huntDone = isHuntDone(item, now);
+  if (item.locked) return '자물쇠로 잠긴 포켓몬이에요.<br>잠금을 풀어야 방목·박사님께 보내기를 할 수 있어요.';
+  if (hunting) return '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)';
+  if (huntDone) return '사냥에서 돌아왔어요! 사냥 보상 받기를 눌러 보상을 받으면 다시 교감할 수 있어요.';
+  if (item.partner) return '대표 포켓몬은 방목·박사님께 보내기 할 수 없어요.<br>다른 포켓몬을 먼저 대표로 지정해 주세요.';
+  return '친밀도가 높을수록 방목 금화가 최대 3배까지 오르고,<br>박사님 보답도 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)';
+}
 function openDetail(uid){
   const idx = findSlotIndex(uid);
   if (idx < 0) return;
@@ -4617,12 +4638,9 @@ function openDetail(uid){
   const rel = releaseValue(sp, item.intimacy);
   const isPartner = !!item.partner;
   const now = Date.now();
-  const hunting = isHunting(item, now);
-  const huntDone = isHuntDone(item, now);
-  const huntBusy = hunting || huntDone;
   const actions = [];
   const locked = !!item.locked;
-  const blocked = isPartner || huntBusy || locked;
+  const blocked = detailBlockedOf(item);
   if (!isPartner){
     actions.push({ label:'★ 대표로 지정', cls:'primary', fn:function(){ setPartner(uid); } });
   }
@@ -4654,15 +4672,7 @@ function openDetail(uid){
       +   '<div class="reward-cell"><span class="lb">방목하면</span><span class="val">' + ICON.coin + ' ' + fmtNum(rel) + ' G</span><span class="multi">기본 ' + fmtNum(GRADES[sp.grade].base) + 'G × ' + si.mult.toFixed(1) + '배</span></div>'
       +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 1~6개</span></div>'
       + '</div>'
-      + '<div class="detail-note">' + (locked
-          ? '자물쇠로 잠긴 포켓몬이에요.<br>잠금을 풀어야 방목·박사님께 보내기를 할 수 있어요.'
-          : (hunting
-              ? '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)'
-              : (huntDone
-                  ? '사냥에서 돌아왔어요! 사냥 보상 받기를 눌러 보상을 받으면 다시 교감할 수 있어요.'
-                  : (isPartner
-                      ? '대표 포켓몬은 방목·박사님께 보내기 할 수 없어요.<br>다른 포켓몬을 먼저 대표로 지정해 주세요.'
-                      : '친밀도가 높을수록 방목 금화가 최대 3배까지 오르고,<br>박사님 보답도 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)')))) + '</div>',
+      + '<div class="detail-note">' + detailNoteOf(item) + '</div>',
     actions: actions
   });
 }
@@ -4671,8 +4681,34 @@ function toggleDetailLock(uid){
   if (!item) return;
   item.locked = !item.locked;
   scheduleSave(true);
-  if (currentTab === 'care') renderCare(); else if (currentTab === 'home') renderHome();
-  if (isModalOpen() && modalOpts && modalOpts.detailUid === uid) openDetail(uid);
+  // 열려 있는 상세 모달은 닫거나 다시 만들지 않고, 제자리 DOM만 갱신해 자물쇠 슬라이드 전환이 끊기지 않게 한다
+  if (isModalOpen() && modalOpts && modalOpts.detailUid === uid){
+    const locked = !!item.locked;
+    const lab = locked ? '자물쇠 풀기' : '자물쇠 잠그기';
+    const btn = $('#detailLockBtn');
+    if (btn){
+      btn.classList.toggle('on', locked);
+      btn.setAttribute('aria-pressed', locked ? 'true' : 'false');
+      btn.setAttribute('aria-label', lab);
+      btn.setAttribute('title', lab);
+      const knob = btn.querySelector('.detail-lock-knob');
+      if (knob) knob.innerHTML = locked ? LOCK_SVG_LOCKED : LOCK_SVG_OPEN;
+    }
+    const note = $('#modalRoot .detail-note');
+    if (note) note.innerHTML = detailNoteOf(item);
+    const blocked = detailBlockedOf(item);
+    $$('#modalRoot .modal-actions .btn').forEach(function(b){
+      const txt = b.textContent || '';
+      if (txt.indexOf('방목') >= 0 || txt.indexOf('박사님께 보내기') >= 0) b.disabled = blocked;
+    });
+    if (modalOpts.actions){
+      modalOpts.actions.forEach(function(a){
+        const lb = (a && a.label) ? String(a.label) : '';
+        if (lb.indexOf('방목') >= 0 || lb.indexOf('박사님께 보내기') >= 0) a.disabled = blocked;
+      });
+    }
+  }
+  renderPage();
   showToast(item.locked ? '자물쇠로 잠갔어요! 방목·박사님께 보내기가 막혀요' : '자물쇠를 풀었어요', item.locked ? 'good' : undefined);
 }
 function confirmRelease(idx, mode){
@@ -4758,7 +4794,13 @@ function rollSpeciesForEgg(egg){
   const pool = BY_GRADE[picked];
   const dex = (S && S.dex) ? S.dex : {};
   const unseen = pool.filter(function(id){ return !dex[id]; });
-  const source = unseen.length ? unseen : pool;
+  let source = unseen;
+  if (!unseen.length){
+    // 해당 등급 도감을 모두 채웠으면, 호감도 MAX(등급별 최대치)에 아직 못 닿은 종을 우선한다.
+    // 미완성 풀 안에서는 균등 랜덤(도감 미등록 우선 규칙과 같은 방식), 전부 MAX면 기존처럼 랜덤.
+    const notMax = pool.filter(function(id){ return dexBestIntimacy(id) < gradeMaxPts(SP[id].grade); });
+    source = notMax.length ? notMax : pool;
+  }
   const id = source[Math.floor(Math.random() * source.length)];
   return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade };
 }
