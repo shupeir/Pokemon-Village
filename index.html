@@ -515,7 +515,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .progress-fill{ display:block; height:100%; width:0%; border-radius:5px; background: linear-gradient(180deg,#FFB84A 0%, #FF8A2E 100%); box-shadow: inset 0 2px 0 rgba(255,255,255,.45); transition: width .3s ease-out; }
 .progress-pct{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:11px; color:#FFE9A8; text-shadow:0 1px 0 #000; min-width:38px; text-align:right; }
 .inc-meta{ display:flex; flex-wrap:nowrap; justify-content:center; gap:4px; overflow:hidden; }
-.inc-note{ font-size:12.5px; color:#D8ECDE; text-align:center; margin:-1px 0 0; }
+.inc-note{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; color:#D8ECDE; text-align:center; margin:-1px 0 0; }
 .chip{
   display:inline-flex; align-items:center; gap:3px;
   font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; font-weight:400; padding:1px 7px; border-radius:8px;
@@ -530,7 +530,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .ready-wrap{ position:relative; z-index:2; display:flex; flex-direction:column; align-items:center; gap:5px; padding:2px 0; }
 .btn-hatch{ animation: hatchPulse 1s ease-in-out infinite; font-size:19px; padding:10px 24px; min-height:48px; }
 @keyframes hatchPulse{ 0%,100%{ transform:scale(1); box-shadow:0 3px 0 #3B220D, 0 0 0 0 rgba(126,217,107,.6); } 50%{ transform:scale(1.05); box-shadow:0 3px 0 #3B220D, 0 0 0 8px rgba(126,217,107,0); } }
-.ready-note{ font-size:13px; color:#FFE9A8; text-shadow:0 1px 0 #000; }
+.ready-note{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#FFE9A8; text-shadow:0 1px 0 #000; }
 
 .items-grid{ display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); gap:6px; margin-top:6px; padding-top:7px; border-top:3px solid rgba(30,15,5,.38); }
 .item-btn{
@@ -614,7 +614,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   text-shadow:none;
 }
 .care-btn .tt b .c-gain svg{ width:10px; height:10px; display:block; flex:0 0 auto; }
-.care-btn .tt span{ font-size:10.5px; color:#7A4A1E; font-weight:700; line-height:1.2; white-space:normal; overflow:visible; text-overflow:clip; word-break:keep-all; }
+.care-btn .tt span{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:11px; color:#7A4A1E; line-height:1.2; white-space:normal; overflow:visible; text-overflow:clip; word-break:keep-all; }
 .care-btn:disabled{ filter: grayscale(.55) brightness(.96); opacity:.75; transform:none; cursor:not-allowed; }
 .care-btn:disabled .tt{ opacity:.22; }
 .care-btn .cd{
@@ -1113,9 +1113,9 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .stageup-poke{ width:84px; height:auto; margin:0 auto; filter: drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
 @keyframes revealPop{ 0%{ transform:scale(.2); opacity:0 } 60%{ transform:scale(1.15); opacity:1 } 100%{ transform:scale(1); opacity:1 } }
 .hatch-name{ font-family:'Jua','Pretendard',sans-serif; font-size:24px; font-weight:400; color:#FFF6D6; text-shadow: 0 2px 0 #1A1038, 0 0 12px rgba(255,230,140,.5); line-height:1.2; }
-.hatch-sub{ font-size:13px; color:#CFC4FF; line-height:1.4; text-align:center; }
-.hatch-note{ font-size:13px; color:#FFE27A; font-weight:700; }
-.hatch-hint{ position:relative; z-index:2; font-size:13px; color:#E8E0FF; text-align:center; line-height:1.5; }
+.hatch-sub{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#CFC4FF; line-height:1.4; text-align:center; }
+.hatch-note{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#FFE27A; }
+.hatch-hint{ position:relative; z-index:2; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#E8E0FF; text-align:center; line-height:1.5; }
 
 /* 알 구매 획득 연출 오버레이: 부화 연출과 같은 회전 빛살(.rays) + 알 이미지를 화면 정중앙에, 중심 정확히 일치 */
 .egg-get-overlay{
@@ -1403,7 +1403,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .mission-reward, .stat-box b.gold,
 .reward-cell .val, .reward-cell .multi,
 .care-rw .val, .prof-stack .ps-num,
-.care-foot .cf-txt span, .care-btn .tt span,
+.care-foot .cf-txt span,
 .fx-float, .toast, .modal-msg, .modal-fine,
 .preview-row .pt span, .form-err,
 .reward-preset, .btn.gold, .modal-actions .gold{
@@ -1419,7 +1419,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .mission-reward, .stat-box b.gold,
 .reward-cell .val, .reward-cell .multi,
 .care-rw .val, .prof-stack .ps-num,
-.care-foot .cf-txt span, .care-btn .tt span,
+.care-foot .cf-txt span,
 .fx-float, .reward-preset, .btn.gold, .modal-actions .gold{
   font-weight:700;
 }
@@ -1434,7 +1434,6 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .reward-cell .multi{ font-size:12.5px; font-weight:700; }
 .care-rw .val{ font-weight:700; }
 .care-foot .cf-txt span{ font-size:13px; font-weight:700; }
-.care-btn .tt span{ font-size:11px; font-weight:700; }
 .fx-float{ font-size:17px; font-weight:700; }
 .reward-preset{ font-size:15px; font-weight:700; }
 .btn.gold{ font-size:15.5px; font-weight:700; }
