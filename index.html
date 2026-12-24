@@ -419,8 +419,8 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   border:3px solid #5A3417; border-radius:7px;
   box-shadow: inset 0 0 0 2px #FFF9E9, 0 2px 0 rgba(40,20,5,.5);
   --bc: #8A94A0;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
-  padding:4px 4px 4px; cursor:pointer; overflow:hidden; min-height:44px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0;
+  padding:1px 2px; cursor:pointer; overflow:hidden; min-height:44px;
   transition: transform .06s; text-align:center;
 }
 .slot:active{ transform: scale(.97); }
@@ -438,7 +438,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 }
 .slot.empty:active{ transform:none; }
 .slot-eggimg{ width:56%; max-width:64px; height:auto; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); margin-top:1px; flex:0 0 auto; }
-.slot-pokeimg{ width:72%; max-width:84px; height:auto; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); margin-top:1px; flex:0 0 auto; }
+.slot-pokeimg{ width:auto; height:calc(100% - 24.5px); max-width:100%; max-height:84px; aspect-ratio:1/1; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); margin-top:0; flex:0 0 auto; }
 .slot-name, .slot-sub, .slot-timer, .slot-ready{ flex:0 0 auto; }
 .slot-name{ font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; font-weight:400; color:#4A2A12; line-height:1.1; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .slot-sub{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:9px; color:#7A5230; line-height:1; }
@@ -773,15 +773,16 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   box-shadow: 0 0 0 2px var(--gc), 0 2px 0 rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.35);
   text-shadow: 0 1px 0 rgba(0,0,0,.16);
 }
-.dex-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.dex-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin:0 -3px; }
 .dex-cell{
-  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:1px;
-  aspect-ratio:0.86; padding:4px 2px 5px; border-radius:5px; cursor:pointer;
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:0;
+  aspect-ratio:0.69; padding:1px 0; border-radius:5px; cursor:pointer;
   background: linear-gradient(180deg,#FCF3DC,#EFDDB6);
   border:2.5px solid #6B4423; box-shadow:0 2px 0 rgba(60,35,12,.35); color:#4A2A12;
   overflow:hidden; min-width:0;
 }
-.dex-cell .px-sprite{ width:72%; max-width:62px; height:auto; margin:auto 0 0; filter: drop-shadow(0 2px 0 rgba(60,35,12,.2)); }
+.dex-cell .px-sprite{ width:100%; max-width:none; height:auto; margin:auto 0 0; filter: drop-shadow(0 2px 0 rgba(60,35,12,.2)); }
+@media (max-width: 345px){ .dex-cell .px-sprite{ width:92%; } }
 .dex-cell .no{ position:absolute; top:3px; left:4px; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:8.5px; color:#9A7450; }
 .dex-cell .nm{ font-family:'Jua','Pretendard',sans-serif; font-size:11.5px; font-weight:400; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.2; }
 .dex-cell .dex-heart{ position:absolute; top:3px; right:4px; width:13px; height:13px; display:flex; align-items:center; justify-content:center; line-height:0; filter: drop-shadow(0 1px 0 rgba(60,35,12,.25)); }
@@ -1066,6 +1067,17 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   box-shadow: inset 0 2px 0 #fff, 0 2px 0 rgba(60,35,12,.3);
 }
 .detail-sprite .px-sprite{ width:138px; height:auto; filter: drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
+/* 도감 정보 팝업: 스프라이트 1.5배(138→207px) · 감싸던 사각 테두리/배경/그림자 제거 · 좁은 화면에 맞춰 세로 중앙 배치 */
+.modal.dex-info-modal .detail-top{ flex-direction:column; align-items:center; gap:8px; }
+.modal.dex-info-modal .detail-sprite{
+  width:auto; height:auto; border:0; border-radius:0; padding:0;
+  background:none; box-shadow:none; overflow:visible;
+}
+.modal.dex-info-modal .detail-sprite .px-sprite{ width:207px; height:auto; filter: drop-shadow(0 3px 0 rgba(60,35,12,.2)); }
+.modal.dex-info-modal .detail-info{ align-items:center; width:100%; gap:5px; text-align:center; }
+.modal.dex-info-modal .detail-name{ justify-content:center; }
+.modal.dex-info-modal .detail-chips{ justify-content:center; }
+.modal.dex-info-modal .dex-best{ justify-content:center; }
 .detail-info{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .detail-name{ font-family:'Jua','Pretendard',sans-serif; font-size:21px; font-weight:400; color:#4A2A12; line-height:1.15; display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .detail-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:11px; color:#9A7450; }
@@ -1277,8 +1289,8 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   .item-btn .nm{ font-size:12px; }
 }
 @media (max-height: 780px){
-  .slot{ padding:3px 2px; gap:1px; }
-  .slot-pokeimg{ width:64%; max-width:66px; margin-top:0; }
+  .slot{ padding:1px 2px; gap:0; }
+  .slot-pokeimg{ height:calc(100% - 22.4px); max-height:60px; margin-top:0; }
   .slot-eggimg{ width:54%; max-width:58px; margin-top:0; }
   .slot-name{ font-size:11.5px; }
   .slot-sub{ font-size:8px; }
@@ -4881,6 +4893,7 @@ function openDexInfo(id){
   try{ dateStr = new Date(S.dex[id]).toLocaleDateString('ko-KR'); }catch(e){}
   showModal({
     title: '도감 정보',
+    modalClass: 'dex-info-modal',
     body: '<div class="detail-top">'
       + '<div class="detail-sprite">' + spriteHtml(id, 'detail-poke') + '</div>'
       + '<div class="detail-info"><div class="detail-name">' + esc(sp.name) + '</div><div class="detail-no">No.' + pad3(id) + ' · ' + GRADES[sp.grade].name + '</div>'
@@ -6236,7 +6249,7 @@ const INTRO_STARTER_INTRO = {                  // confirm-starter 단계 한 줄
 };
 const INTRO_HIDDEN_ID = 25;                    // 30초 무입력 히든 루트: 피카츄
 const INTRO_WAIT_MS = 30000;                   // 선택 화면에서 30초 무입력 시 히든 이벤트 발생 (안내 카운트다운은 숨김)
-const INTRO_REVEAL_MS = 1000;                  // v19: 피카츄 공개 전 검은 실루엣 서스펜스 1초
+const INTRO_REVEAL_MS = 2500;                  // v20: 피카츄 공개 전 검은 실루엣 서스펜스 2.5초
 
 function introHonorific(name, gender){
   return String(name || '') + (gender === 'female' ? '양' : '군');
