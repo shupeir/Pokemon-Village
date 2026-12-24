@@ -2087,12 +2087,14 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .daily-check-txt small{ font-size:11px; color:#8A6A44; font-weight:700; }
 
 /* ── v5: 포켓몬 자물쇠(슬롯·카드·상세 토글) ── */
+/* 홈 진열장 잠금 표시: 배지 배경 없이 짙은 앰버·브라운 골드 자물쇠 아이콘만 */
 .slot-lock{
-  position:absolute; top:4px; right:4px; z-index:4; width:20px; height:20px; border-radius:50%;
-  background:linear-gradient(180deg,#FFE38A,#E8A400); border:2px solid #5A3417; color:#5A3417;
-  display:flex; align-items:center; justify-content:center; box-shadow:0 1px 0 rgba(0,0,0,.35); pointer-events:none;
+  position:absolute; top:4px; right:4px; z-index:4; width:20px; height:20px;
+  background:none; border:0; box-shadow:none; color:#B8730C;
+  display:flex; align-items:center; justify-content:center; pointer-events:none;
+  filter: drop-shadow(0 1px 0 rgba(60,35,12,.28));
 }
-.slot-lock svg{ width:13px; height:13px; display:block; }
+.slot-lock svg{ width:16px; height:16px; display:block; }
 .mon-sprite{ position:relative; }
 .mon-lock-badge{
   position:absolute; top:2px; left:2px; width:26px; height:26px; border-radius:50%; z-index:3;
@@ -2101,30 +2103,33 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 .mon-lock-badge svg{ width:16px; height:16px; display:block; }
 .mon-frame.is-locked .mon-card{ background:linear-gradient(180deg,#FFF1D6 0%, #ECD7AC 100%); }
-/* 상세 팝업 자물쇠 → 슬라이드 토글 스위치
-   잠금 해제(기본): 놉이 오른쪽(차분한 색) · 잠금 ON(.on): 놉이 왼쪽(골드/앰버) */
+/* 상세 팝업 자물쇠 → 머티리얼 슬라이드 토글(트랙보다 놉이 위아래로 4px씩 튀어나온 형태)
+   잠금 해제(기본): 놉 오른쪽(크림 놉·회갈색 링) · 잠금 ON(.on): 놉 왼쪽(골드 놉·진한 앰버-브라운 링) */
 .detail-name-row{ display:flex; align-items:center; justify-content:space-between; gap:6px; }
 .detail-name-row .detail-name{ flex:1 1 auto; min-width:0; }
 .detail-lock-btn{
-  flex:0 0 auto; margin:-3px 0 0 auto; padding:0; position:relative;
-  width:42px; height:24px; border-radius:999px; border:2px solid #5A3417;
-  background:linear-gradient(180deg,#E3D5B8,#C7B28A);
-  box-shadow: inset 0 2px 3px rgba(60,35,12,.32), 0 1px 0 rgba(255,255,255,.4);
-  cursor:pointer; touch-action:manipulation;
-  transition: background .2s ease, box-shadow .2s ease;
+  flex:0 0 auto; margin:0 0 0 auto; padding:0; position:relative;
+  width:38px; height:16px; border-radius:999px; border:0; overflow:visible;
+  background:rgba(122,104,82,.26); box-shadow:none;
+  cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  transition: background .2s ease;
 }
 .detail-lock-knob{
-  position:absolute; top:50%; left:calc(100% - 19px); transform:translateY(-50%);
-  width:17px; height:17px; border-radius:50%;
+  position:absolute; top:50%; left:calc(100% - 22px); transform:translateY(-50%);
+  width:24px; height:24px; border-radius:50%;
   display:flex; align-items:center; justify-content:center;
-  background:linear-gradient(180deg,#FFF9E8,#E9D5A8); color:#8B6845;
-  border:1.5px solid #6B4A2A;
-  box-shadow:0 1px 0 rgba(60,35,12,.35), inset 0 1px 0 #fff;
-  transition: left .2s cubic-bezier(.4,1.3,.5,1), background .2s ease, color .2s ease, border-color .2s ease;
+  background:linear-gradient(180deg,#FFF9EA 0%,#EFDDB6 100%); color:#7A6551;
+  border:2.5px solid #7B6550;
+  box-shadow:0 1.5px 0 rgba(60,35,12,.26), inset 0 1px 0 #fff;
+  transition: left .2s cubic-bezier(.4,1.3,.5,1), background .2s ease, color .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
-.detail-lock-knob svg{ width:10.5px; height:10.5px; display:block; }
-.detail-lock-btn.on{ background:linear-gradient(180deg,#FFD75E,#E39A12); box-shadow: inset 0 2px 3px rgba(90,52,23,.28), 0 1px 0 rgba(255,255,255,.35); }
-.detail-lock-btn.on .detail-lock-knob{ left:2px; background:linear-gradient(180deg,#FFF6D2,#FFCF4D); color:#5A3417; border-color:#5A3417; }
+.detail-lock-knob svg{ width:13px; height:13px; display:block; }
+.detail-lock-btn.on{ background:rgba(255,183,30,.58); }
+.detail-lock-btn.on .detail-lock-knob{
+  left:-2px; background:linear-gradient(180deg,#FFF0A6 0%,#FFC32E 100%);
+  color:#5A3417; border-color:#7A4A0E;
+  box-shadow:0 1.5px 0 rgba(90,52,23,.35), inset 0 1px 0 #FFFBE0;
+}
 .detail-lock-btn:active .detail-lock-knob{ box-shadow:0 0 0 rgba(0,0,0,0), inset 0 1px 0 #fff; }
 
 /* ── v5: 개발자 모드 전용 버튼 · 메뉴 ── */
@@ -2496,6 +2501,8 @@ function localDateKey(d){
 /* 포켓몬 자물쇠 아이콘 (열림 / 잠김) */
 const LOCK_SVG_LOCKED = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="currentColor"/><circle cx="12" cy="15.4" r="1.4" fill="#FFF3D0"/><rect x="11.2" y="15.9" width="1.6" height="3" rx=".8" fill="#FFF3D0"/></svg>';
 const LOCK_SVG_OPEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 11V8a4.2 4.2 0 0 1 8.2-1" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="15.5" r="1.35" fill="currentColor"/><rect x="11.3" y="15.8" width="1.4" height="2.8" rx=".7" fill="currentColor"/></svg>';
+/* 홈 진열장용: 배경 배지 없이 아이콘만 — 짙은 앰버·브라운 골드 톤 */
+const SLOT_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8a4.5 4.5 0 0 1 9 0v3" fill="none" stroke="#8A5410" stroke-width="2.7" stroke-linecap="round"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.5" fill="#C07C12"/><circle cx="12" cy="15.4" r="1.4" fill="#FFF3D0"/><rect x="11.2" y="15.9" width="1.6" height="3" rx=".8" fill="#FFF3D0"/></svg>';
 const DEV_TOOL_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 2.8v2.6M12 18.6v2.6M2.8 12h2.6M18.6 12h2.6M5.5 5.5l1.9 1.9M16.6 16.6l1.9 1.9M18.5 5.5l-1.9 1.9M7.4 16.6l-1.9 1.9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
 
 function fmtTime(ms){
@@ -3474,7 +3481,7 @@ function slotHtml(item){
   const si = stageInfo(item.intimacy, sp.grade);
   return '<button type="button" class="slot g-' + sp.grade + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기">'
     + (item.partner ? '<span class="slot-ribbon partner">★ 대표</span>' : '')
-    + (item.locked ? '<span class="slot-lock" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '')
+    + (item.locked ? '<span class="slot-lock" aria-label="잠김" title="잠김">' + SLOT_LOCK_SVG + '</span>' : '')
     + spriteHtml(sp.id, 'slot-pokeimg')
     + '<span class="slot-name">' + esc(sp.name) + '</span>'
     + heartsCompactHtml(si.idx + 1)
