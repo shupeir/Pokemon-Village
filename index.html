@@ -1525,7 +1525,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .intro-guide-snap img{
   display:block; width:auto; height:auto;
   /* 세로 여유 = 대화창 위(0.71H) − 오박사 턱(90.35vw−40) − 여백 → 390×844·360×740 모두 얼굴 아래 ~ 대화창 위에 꼭 맞는다 */
-  max-width:100%; max-height:min(29vh, max(96px, calc(71vh - 90.35vw - 6px)));
+  max-width:92%; max-height:min(29vh, max(96px, calc(71vh - 90.35vw - 6px)));
   object-fit:contain;
   border:3px solid #1E1812; border-radius:12px;
   box-shadow: 0 8px 20px rgba(0,0,0,.45);
@@ -6006,7 +6006,7 @@ function startIntro(mode){
   if (intro.mode === 'onboarding') introSaveLocked = true;   // 완료 전까지는 세이브를 쓰지 않는다
   const ov = $('#introOverlay');
   if (!ov) return;
-  try{ for (let n = 1; n <= 6; n++){ new Image().src = 'sprites/oak-guide-' + n + '.jpg'; } }catch(e){}   // 가이드 스냅샷 미리 로드
+  try{ for (let n = 1; n <= 6; n++){ new Image().src = 'sprites/oak-guide-' + n + '.jpg?v=2'; } }catch(e){}   // 가이드 스냅샷 미리 로드
   ov.classList.remove('hidden', 'is-surprised', 'is-reveal', 'revealed');
   ov.dataset.mode = intro.mode;
   ov.dataset.step = intro.step;
@@ -6128,7 +6128,7 @@ function renderIntro(){
       guide6: ['이렇게 <b>151종 도감</b>을 채우고 친밀도를 올려 점수를 모으면 <b>8개 보석 뱃지</b>가 차례로 열린다네!', '모든 뱃지를 모으는 날, ' + honB + '도 진정한 <b>포켓몬 마스터</b>가 되는 게지!']
     };
     const guideN = Number(intro.step.slice(5));   // guide1~6 → 1~6
-    extra.innerHTML = '<div class="intro-guide-snap"><img src="sprites/oak-guide-' + guideN + '.jpg" alt="" decoding="async" draggable="false"></div>';
+    extra.innerHTML = '<div class="intro-guide-snap"><img src="sprites/oak-guide-' + guideN + '.jpg?v=2" alt="" decoding="async" draggable="false"></div>';
     textEl.innerHTML = guideLines[intro.step].map(function(line){ return '<p class="intro-p">' + line + '</p>'; }).join('');
     const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map(function(n){
       const cur = intro.step === 'guide' + n;
