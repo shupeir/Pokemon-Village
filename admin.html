@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="theme-color" content="#0E211E" />
 <meta name="robots" content="noindex,nofollow" />
 <title>포켓몬 빌리지 · 관리자</title>
@@ -26,7 +26,7 @@
   --font-mono:'JetBrains Mono','Pretendard',monospace;
 }
 *{ box-sizing:border-box; }
-html,body{ margin:0; padding:0; }
+html,body{ margin:0; padding:0; touch-action:manipulation; }
 body{
   min-height:100vh; min-height:100dvh;
   font-family:var(--font-body); color:var(--ink);
@@ -40,6 +40,7 @@ body{
 .hidden{ display:none !important; }
 button,input{ font-family:inherit; }
 button{ -webkit-tap-highlight-color:transparent; }
+button, a, [role="button"], input, textarea, select, label{ touch-action:manipulation; }
 ::selection{ background:rgba(255,200,61,.35); }
 
 /* ── 공통 버튼/칩 ── */
@@ -124,7 +125,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 .login-card input{
   width:100%; height:46px; margin-bottom:13px; padding:0 14px;
   background:#0F2420; border:1.5px solid var(--line); border-radius:12px;
-  color:var(--cream); font-size:15px; outline:none; transition:border-color .15s, box-shadow .15s;
+  color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
 }
 .login-card input::placeholder{ color:#5E7A6F; }
 .login-card input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.14); }
@@ -196,7 +197,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 .search-box input{
   width:100%; height:42px; padding:0 14px 0 36px;
   background:#122925; border:1.5px solid var(--line); border-radius:12px;
-  color:var(--cream); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s;
+  color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
 }
 .search-box input::placeholder{ color:#5E7A6F; }
 .search-box input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
@@ -304,7 +305,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 .inline-form input{
   flex:1; min-width:120px; height:38px; padding:0 11px;
   background:#102420; border:1.5px solid var(--line); border-radius:10px;
-  color:var(--cream); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s;
+  color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
 }
 .inline-form input::placeholder{ color:#5B776C; font-family:var(--font-body); font-size:12.5px; }
 .inline-form input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
@@ -383,7 +384,7 @@ button{ -webkit-tap-highlight-color:transparent; }
 .reset-step label b{ color:var(--gold2); }
 .reset-step input{
   width:100%; height:44px; padding:0 12px; background:#0F2420; border:1.5px solid var(--line); border-radius:11px;
-  color:var(--cream); font-size:15px; outline:none;
+  color:var(--cream); font-size:16px; outline:none;
 }
 .reset-step input:focus{ border-color:var(--red); box-shadow:0 0 0 3px rgba(224,86,63,.15); }
 .toast-wrap{ position:fixed; left:50%; bottom:22px; transform:translateX(-50%); z-index:120; display:flex; flex-direction:column; align-items:center; gap:6px; pointer-events:none; }

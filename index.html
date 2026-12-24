@@ -2,7 +2,7 @@
 <html lang="ko" data-wide>
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <title>포켓몬 빌리지</title>
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
@@ -45,7 +45,7 @@
 }
 
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body{ margin:0; padding:0; }
+html,body{ margin:0; padding:0; touch-action:manipulation; }
 html{ background:var(--bg-2); }
 body{
   min-height:100vh; min-height:100dvh;
@@ -62,6 +62,9 @@ body{
   overflow-x:hidden;
 }
 button{ font-family:inherit; color:inherit; }
+/* iOS 사파리 더블탭 확대 방지: 탭 가능한 요소의 더블탭 줌만 끄고 스크롤·두 손가락 핀치 줌은 유지 */
+button, a, [role="button"], input, textarea, select, label,
+.btn, .shop-row .r-buy, .item-btn, .nav-btn, .tab, .slot, .dex-cell{ touch-action:manipulation; }
 img{ -webkit-user-drag:none; user-select:none; }
 .px{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; letter-spacing:0; }
 .px-sprite{ display:block; aspect-ratio:1/1; background-image:var(--bg); background-repeat:no-repeat; background-size:500% 400%; background-position:var(--px) var(--py); image-rendering:pixelated; user-select:none; -webkit-user-drag:none; }
