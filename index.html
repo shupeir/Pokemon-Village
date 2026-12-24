@@ -1512,6 +1512,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .intro-extra{ width:100%; display:flex; justify-content:center; flex:0 0 auto; }
 /* 선택 단계: 대화창 바로 위에 3마리가 시원하게 떠서 오박사 스피커 태그·대화창과 여유 있게 분리 */
 .intro-overlay[data-step="choose"] .intro-extra,
+.intro-overlay[data-step="confirm-starter"] .intro-extra,
 .intro-overlay[data-step="reveal"] .intro-extra{ margin-bottom:14px; }
 /* guide1~6 가이드 스냅샷 — 오박사 얼굴(≈화면 37%) 아래 ~ 하단 대화창 위 공간에 가운데 정렬로 큼직하게.
    .intro-stage가 flex-end라 대화창 바로 위에 붙고, max-height로 얼굴 아래 여유 공간 안에 제한한다.
@@ -1732,6 +1733,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   .intro-gender-btn{ min-height:42px; font-size:15px; }
   .intro-area .form-err{ min-height:14px; font-size:11.5px; }
   .intro-overlay[data-step="choose"] .intro-extra,
+  .intro-overlay[data-step="confirm-starter"] .intro-extra,
   .intro-overlay[data-step="reveal"] .intro-extra{ margin-bottom:12px; }
   .starter-card{ padding:3px 2px 3px; }
   .intro-reveal{ padding:3px 2px 3px; }
@@ -5970,6 +5972,11 @@ function onDocPointer(ev){
 
 /* ───────────────────────── 오박사 인트로 (신규 유저 온보딩 · 관리자 미리보기) ───────────────────────── */
 const INTRO_STARTERS = [1, 4, 7];              // 이상해씨 · 파이리 · 꼬부기
+const INTRO_STARTER_INTRO = {                  // confirm-starter 단계 한 줄 소개
+  1: '오, <b>이상해씨</b>를 골랐구나! 등에 커다란 씨앗을 품고 햇살을 아주 좋아하는 상냥한 친구지!',
+  4: '오, <b>파이리</b>를 골랐구나! 꼬리 끝 불꽃처럼 뜨겁고 용감한 마음을 지닌 친구지!',
+  7: '오, <b>꼬부기</b>를 골랐구나! 단단한 등껍질 속에 시원한 물줄기를 숨긴 든든한 친구지!'
+};
 const INTRO_HIDDEN_ID = 25;                    // 30초 무입력 히든 루트: 피카츄
 const INTRO_WAIT_MS = 30000;                   // 선택 화면에서 30초 무입력 시 히든 이벤트 발생 (안내 카운트다운은 숨김)
 
@@ -6048,6 +6055,20 @@ function introStarterCardHtml(id){
     + '<span class="starter-name">' + esc(sp.name) + '</span>'
     + '<span class="starter-types">' + typeChips(sp) + '</span>'
     + '</button>';
+}
+
+/* reveal(피카츄)·confirm-starter(고른 스타팅) 공용 — 공중 부유 대형 스프라이트 + 단일 회전 빛줄기 */
+function introRevealHtml(sp, id){
+  return '<div class="intro-reveal" id="' + (id || 'introReveal') + '">'
+    + '<div class="reveal-portrait">'
+    +   '<div class="reveal-flash" aria-hidden="true"></div>'
+    +   '<span class="starter-halo" aria-hidden="true"></span>'
+    +   '<span class="starter-rays" aria-hidden="true"></span>'
+    +   spriteHtml(sp.id, 'starter-sprite')
+    + '</div>'
+    + '<span class="starter-name">' + esc(sp.name) + '</span>'
+    + '<span class="starter-types">' + typeChips(sp) + '</span>'
+    + '</div>';
 }
 
 function renderIntro(){
@@ -6135,16 +6156,7 @@ function renderIntro(){
   else if (intro.step === 'reveal'){
     const sp = SP[INTRO_HIDDEN_ID];
     /* 스타팅 선택 카드와 완전히 같은 구조·클래스(.starter-halo/.starter-rays/.starter-sprite/.starter-name/.starter-types)를 그대로 재사용 */
-    extra.innerHTML = '<div class="intro-reveal" id="introReveal">'
-      + '<div class="reveal-portrait">'
-      +   '<div class="reveal-flash" aria-hidden="true"></div>'
-      +   '<span class="starter-halo" aria-hidden="true"></span>'
-      +   '<span class="starter-rays" aria-hidden="true"></span>'
-      +   spriteHtml(INTRO_HIDDEN_ID, 'starter-sprite')
-      + '</div>'
-      + '<span class="starter-name">' + esc(sp.name) + '</span>'
-      + '<span class="starter-types">' + typeChips(sp) + '</span>'
-      + '</div>';
+    extra.innerHTML = introRevealHtml(sp, 'introReveal');
     textEl.innerHTML = '어라…? 이 녀석, 가만히 있을 리가 없는데…?';
     area.innerHTML = '<div class="intro-hint">…두구두구…</div>';
     intro.revealTimers.push(setTimeout(function(){
@@ -6157,6 +6169,18 @@ function renderIntro(){
         + '<p class="intro-p">볼 주머니 가득 짜릿한 전기를 품은 특별한 친구지!</p>';
       area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
     }, 650));
+  }
+  else if (intro.step === 'confirm-starter'){
+    const sp = SP[intro.pickedId];
+    if (!sp){ setIntroStep('choose'); return; }
+    /* reveal(피카츄)과 동일한 대형 부유 스프라이트 + 한 줄 소개 + 확인 질문 */
+    extra.innerHTML = introRevealHtml(sp, 'introConfirm');
+    textEl.innerHTML = '<p class="intro-p">' + (INTRO_STARTER_INTRO[sp.id] || ('오, <b>' + esc(sp.name) + '</b>를 골랐구나!')) + '</p>'
+      + '<p class="intro-p">정말 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '과', '와') + ' 함께 하겠느냐?</p>';
+    area.innerHTML = '<div class="intro-choice-row">'
+      + '<button type="button" class="btn wood2" id="introRepickBtn" data-intro="repick-starter">다시 고를래요</button>'
+      + '<button type="button" class="btn primary" id="introConfirmBtn" data-intro="confirm-starter">좋아요!</button>'
+      + '</div>';
   }
   else if (intro.step === 'final'){
     const sp = SP[intro.pickedId];
@@ -6241,7 +6265,7 @@ function pickIntroStarter(id){
   if (!intro || !SP[id]) return;
   if (intro.waitTimer){ clearTimeout(intro.waitTimer); intro.waitTimer = null; }
   intro.pickedId = id;
-  setIntroStep('final');
+  setIntroStep('confirm-starter');
 }
 
 function acceptIntroHidden(){
@@ -6299,6 +6323,8 @@ function onIntroClick(ev){
   }
   else if (act === 'name-next') submitIntroName();
   else if (act === 'pick') pickIntroStarter(Number(b.dataset.id));
+  else if (act === 'repick-starter'){ intro.pickedId = null; enterIntroChoose(); }
+  else if (act === 'confirm-starter'){ if (intro.pickedId && SP[intro.pickedId]) setIntroStep('final'); }
   else if (act === 'decline-hidden'){ intro.pickedId = null; enterIntroChoose(); }
   else if (act === 'accept-hidden') acceptIntroHidden();
   else if (act === 'finish') finishIntro();
