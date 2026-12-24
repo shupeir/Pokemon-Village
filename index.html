@@ -844,6 +844,24 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 }
 .mission-admin-actions + .stamp-done, .stamp-done + .mission-admin-actions{ margin-left:2px; }
 
+/* ── v19 홈 탭: 상단바 아래 ~ 하단 내비 위를 꽉 채우고 페이지 전체는 스크롤되지 않는다 ──
+   (짧은 뷰포트에서 그리드 최소폭 240px 때문에 생기던 세로 오버플로·하단 빈 여백 제거) */
+body.home-fit{ overflow:hidden; }
+body.home-fit #app{ height:100vh; height:100dvh; overflow:hidden; }
+body.home-fit main{ min-height:0; overflow:hidden; padding-bottom:calc(68px + env(safe-area-inset-bottom)); }
+body.home-fit #page-home.tab-page.active{
+  display:flex; flex-direction:column; flex:1 1 0; min-height:0; overflow:hidden;
+  margin:-3px calc(-1 * var(--main-px)) 0; padding-bottom:0;
+}
+body.home-fit #page-home .scene{ flex:0 1 auto; min-height:0; }
+body.home-fit #page-home .home-below{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; }
+body.home-fit #page-home .home-storage.panel{ flex:1 1 0; min-height:0; display:flex; flex-direction:column; margin:0 0 6px; }
+body.home-fit #page-home .home-storage .panel-inner{
+  flex:1 1 0; min-height:0; display:flex; align-items:center; justify-content:center;
+  container-type:size;
+}
+body.home-fit #page-home .slots{ width:min(100%, 100cqh); margin:0 auto; }
+
 /* ── 숙제 탭: 헤더 아래~하단 내비 위를 꽉 채우는 6:4 두 게시판 + 게시판 내부 스크롤 ── */
 body.mission-fit{ overflow:hidden; }
 body.mission-fit #app{ height:100vh; height:100dvh; }
@@ -856,6 +874,8 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 #page-mission .mission-slot{ display:flex; min-height:0; }
 #page-mission .mission-slot.mb-todo{ flex:6 1 0; }
 #page-mission .mission-slot.mb-done{ flex:4 1 0; }
+/* v19: 어른 모드 퀘스트 탭은 게시판 하나뿐 — 남은 높이를 전부 채운다 */
+#page-mission .mission-slot.mb-todo:only-child{ flex:1 1 0; }
 #page-mission .mission-board{
   display:flex; flex-direction:column;
   flex:1 1 0; min-height:0; min-width:0;
@@ -1648,6 +1668,16 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   display:flex; align-items:center; justify-content:center;
   animation: starterFloat 2.8s ease-in-out infinite;
 }
+/* v19: 피카츄 공개(1초) 전 완전 검은 실루엣 서스펜스 — 이름·타입 숨김, 공개(.revealed)와 동시에 해제 */
+.intro-overlay.is-reveal:not(.revealed) .starter-sprite{
+  filter: brightness(0) drop-shadow(0 5px 0 rgba(40,22,8,.38));
+}
+.intro-overlay.is-reveal:not(.revealed) .starter-name,
+.intro-overlay.is-reveal:not(.revealed) .starter-types{
+  visibility:hidden;
+}
+/* 공개 전에는 플래시도 띄우지 않고 .revealed가 붙는 순간 터뜨린다 */
+.intro-overlay.is-reveal:not(.revealed) .reveal-flash{ animation:none; opacity:0; }
 .reveal-flash{
   position:absolute; left:50%; top:50%; width:10px; height:10px; border-radius:50%; transform:translate(-50%,-50%);
   background: radial-gradient(circle, #fff 0%, #FFF3A0 35%, rgba(255,220,80,0) 70%);
@@ -1697,6 +1727,13 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .intro-text b{ color:#B4530A; font-weight: 800; }
 .intro-p{ margin:0; }
 .intro-p + .intro-p{ margin-top:8px; }
+/* v19: mode 선택 단계 보조 자막 (Jua · 0.82em · 78% 톤 · 단어 중간 줄바꿈 금지) */
+.intro-sub-note{
+  margin:6px 0 0;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400;
+  font-size:0.82em; line-height:1.4; opacity:0.78;
+  word-break:keep-all;
+}
 .intro-area{ margin-top:auto; display:flex; flex-direction:column; gap:8px; }
 .intro-area:empty{ display:none; }
 .intro-next-row{ display:flex; align-items:center; gap:8px; }
@@ -2216,6 +2253,7 @@ body.mode-adult #btnAdminKey{ display:none; }
   flex:0 0 auto;
   font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px;
   color:#6B4423; padding:0 2px 6px; line-height:1.4;
+  word-break:keep-all;
 }
 .quest-note b{ font-family:inherit; font-weight:400; color:#5A3417; }
 .mission-card.quest-card{ align-items:center; }
@@ -3617,11 +3655,25 @@ function switchTab(tab){
   try{ window.scrollTo(0, 0); }catch(e){}
 }
 function syncMissionFit(){
-  // 숙제 탭에서는 화면 높이에 딱 맞춰 두 게시판(6:4)이 채워지고 페이지 전체는 스크롤되지 않는다
+  // 숙제/퀘스트 탭에서는 화면 높이에 딱 맞춰 게시판이 채워지고 페이지 전체는 스크롤되지 않는다
   const on = currentTab === 'mission';
   document.body.classList.toggle('mission-fit', on);
+  // 홈 탭도 뷰포트 높이에 딱 맞춘다(하단 빈 여백·세로 스크롤 없음)
+  const onHome = currentTab === 'home';
+  document.body.classList.toggle('home-fit', onHome);
   const app = $('#app');
-  if (app) app.classList.toggle('mission-fit', on);
+  if (app){
+    app.classList.toggle('mission-fit', on);
+    app.classList.toggle('home-fit', onHome);
+  }
+}
+/* v19: 호감도 100/100 한도 안내 토스트는 아이·어른 공통으로 30초에 한 번만 (연타 도배 방지) */
+const CAP_TOAST_COOLDOWN_MS = 30000;
+function showCapToast(msg){
+  const now = Date.now();
+  if (onPoke._capToastAt && now - onPoke._capToastAt < CAP_TOAST_COOLDOWN_MS) return;
+  onPoke._capToastAt = now;
+  showToast(msg);
 }
 function renderPage(){
   syncMissionFit();
@@ -3865,28 +3917,16 @@ function questCardHtml(q){
     + '<button type="button" class="btn green sm quest-claim" data-act="quest-claim" data-id="' + q.id + '"' + (claimable ? '' : ' disabled') + '>보상 받기</button></div>';
 }
 function renderAdultQuests(){
+  // v19: 어른 모드 퀘스트 탭은 퀘스트 게시판 하나만 전체 높이로 채운다(완료 기록 게시판 제거 — 완료 여부는 카드의 빨간 '완료' 도장으로 표시)
   const el = $('#page-mission');
   ensureAdultQuests();
   const quests = S.adultQuests;
-  const log = (S.missionLog || []).slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
-  const recentDone = log.slice(0, 12);
-  const doneCount = log.length;
   const todoHtml = '<div class="mission-list" id="missionActive">' + quests.map(questCardHtml).join('') + '</div>';
-  const doneHtml = recentDone.length
-    ? '<div class="mission-list" id="missionDone">' + recentDone.map(function(l){ return missionLogCardHtml(l, false); }).join('') + '</div>'
-    : '<div class="mission-list" id="missionDone"><div class="mission-empty">아직 완료한 퀘스트가 없어요.</div></div>';
   el.innerHTML =
     '<div class="mission-slot mb-todo">'
     + '<div class="panel mission-board" id="boardTodo">'
     +   '<div class="panel-head">퀘스트 <span class="sub">QUEST ' + fmtNum(quests.length) + '</span></div>'
     +   '<div class="paper"><div class="quest-note">매일 자정에 새로 시작해요 · 목표를 채우고 <b>보상 받기</b>를 누르면 금화를 받아요!</div>' + todoHtml + '</div>'
-    + '</div>'
-    + '</div>'
-
-    + '<div class="mission-slot mb-done">'
-    + '<div class="panel mission-board" id="boardDone">'
-    +   '<div class="panel-head">완료 기록 <span class="sub">DONE ' + fmtNum(doneCount) + '</span></div>'
-    +   '<div class="paper">' + doneHtml + '</div>'
     + '</div>'
     + '</div>';
 }
@@ -3988,13 +4028,10 @@ function onPoke(ev){
       if (!isFinite(xc) || !isFinite(yc) || (ev.clientX === 0 && ev.clientY === 0)){ xc = rCap.width / 2; yc = rCap.height * 0.55; }
       spawnFloat(scene, xc + randInt(-8, 8), yc - 12, '+1 G');
       updateHeader(true);
-      if (!onPoke._capToastAt || Date.now() - onPoke._capToastAt > 4000){
-        onPoke._capToastAt = Date.now();
-        showToast('오늘 호감도는 100/100 가득 찼어요! 골드는 계속 받아요');
-      }
+      showCapToast('오늘 호감도는 100/100 가득 찼어요! 골드는 계속 받아요');
       return;
     }
-    showToast('오늘은 충분히 교감했어요! (100/100)');
+    showCapToast('오늘은 충분히 교감했어요! (100/100)');
     return;
   }
   todayCount += 1;
@@ -6199,6 +6236,7 @@ const INTRO_STARTER_INTRO = {                  // confirm-starter 단계 한 줄
 };
 const INTRO_HIDDEN_ID = 25;                    // 30초 무입력 히든 루트: 피카츄
 const INTRO_WAIT_MS = 30000;                   // 선택 화면에서 30초 무입력 시 히든 이벤트 발생 (안내 카운트다운은 숨김)
+const INTRO_REVEAL_MS = 1000;                  // v19: 피카츄 공개 전 검은 실루엣 서스펜스 1초
 
 function introHonorific(name, gender){
   return String(name || '') + (gender === 'female' ? '양' : '군');
@@ -6229,7 +6267,7 @@ function startIntro(mode){
   if (intro.mode === 'onboarding') introSaveLocked = true;   // 완료 전까지는 세이브를 쓰지 않는다
   const ov = $('#introOverlay');
   if (!ov) return;
-  try{ for (let n = 1; n <= 6; n++){ new Image().src = 'sprites/oak-guide-' + n + '.jpg?v=2'; } }catch(e){}   // 가이드 스냅샷 미리 로드
+  try{ for (let n = 1; n <= 6; n++){ new Image().src = 'sprites/oak-guide-' + n + '.jpg?v=2'; } new Image().src = 'sprites/oak-guide-2-adult.jpg?v=1'; }catch(e){}   // 가이드 스냅샷 미리 로드 (v19: 어른 모드 guide2 전용 이미지 포함)
   ov.classList.remove('hidden', 'is-surprised', 'is-reveal', 'revealed');
   ov.dataset.mode = intro.mode;
   ov.dataset.step = intro.step;
@@ -6342,7 +6380,8 @@ function renderIntro(){
   else if (intro.step === 'mode'){
     extra.innerHTML = '';
     const hon = introHonorific(intro.name, intro.gender);
-    textEl.innerHTML = '<p class="intro-p">잠깐, <b>' + esc(hon) + '</b>! 혹시 <b>혼자</b> 왔느냐, 아니면 <b>부모님과 함께</b> 왔느냐?</p>';
+    textEl.innerHTML = '<p class="intro-p">잠깐, <b>' + esc(hon) + '</b>! 혹시 <b>혼자</b> 왔느냐, 아니면 <b>부모님과 함께</b> 왔느냐?</p>'
+      + '<p class="intro-sub-note">(혼자 즐기시는 분들은 \'혼자 왔어요\'를 눌러주세요!)</p>';
     area.innerHTML = '<div class="intro-choice-row intro-mode-row">'
       + '<button type="button" class="btn wood2" id="introModeKid" data-intro="pick-mode" data-mode="kid">부모님과 함께 왔어요</button>'
       + '<button type="button" class="btn primary" id="introModeAdult" data-intro="pick-mode" data-mode="adult">혼자 왔어요</button>'
@@ -6367,7 +6406,9 @@ function renderIntro(){
     const guideN = Number(intro.step.slice(5));   // guide1~6 → 1~6
     /* 세로(1·3)는 대화상자 오른쪽 끝 라인에 우측 정렬, 가로(2·4·6)와 정사각에 가까운 5는 v15 대비 70% 크기 */
     const guideOrient = { 1: 'is-portrait', 2: 'is-landscape', 3: 'is-portrait', 4: 'is-landscape', 5: 'is-square', 6: 'is-landscape' };
-    extra.innerHTML = '<div class="intro-guide-snap ' + guideOrient[guideN] + '"><img src="sprites/oak-guide-' + guideN + '.jpg?v=2" alt="" decoding="async" draggable="false"></div>';
+    /* v19: 어른 모드 guide2는 퀘스트 전용 스냅샷으로 교체(같은 가로 스냅샷 = 30% 축소·우측 끝 정렬·검은 테두리), 아이 모드는 기존 그대로 */
+    const guideSrc = (guideN === 2 && adult) ? 'sprites/oak-guide-2-adult.jpg?v=1' : ('sprites/oak-guide-' + guideN + '.jpg?v=2');
+    extra.innerHTML = '<div class="intro-guide-snap ' + guideOrient[guideN] + '"><img src="' + guideSrc + '" alt="" decoding="async" draggable="false"></div>';
     textEl.innerHTML = guideLines[intro.step].map(function(line){ return '<p class="intro-p">' + line + '</p>'; }).join('');
     const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map(function(n){
       const cur = intro.step === 'guide' + n;
@@ -6407,7 +6448,7 @@ function renderIntro(){
       textEl.innerHTML = '<p class="intro-p">짜잔—! 말썽꾸러기의 정체는 바로 <b>피카츄</b>였다네!</p>'
         + '<p class="intro-p">볼 주머니 가득 짜릿한 전기를 품은 특별한 친구지!</p>';
       area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
-    }, 650));
+    }, INTRO_REVEAL_MS));
   }
   else if (intro.step === 'confirm-starter'){
     const sp = SP[intro.pickedId];
