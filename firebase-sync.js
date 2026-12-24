@@ -83,6 +83,7 @@ function buildDoc(detail){
     missionsDoneCount: Math.max(0, Math.round(Number(s.missionsDoneCount) || 0)),
     missionsTodoCount: Math.max(0, Math.round(Number(s.missionsTodoCount) || 0)),
     totalClicks: Math.max(0, Math.round(Number(s.totalClicks) || 0)),
+    mode: (s.mode === 'adult') ? 'adult' : 'kid',
     updatedAt: FS.serverTimestamp(),
     userAgent: deviceKind()
   };

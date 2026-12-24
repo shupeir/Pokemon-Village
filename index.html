@@ -2210,6 +2210,39 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   font-family:'Jua','Pretendard',sans-serif; font-size:12px; text-decoration:underline; cursor:pointer; padding:4px 8px;
 }
 
+/* ── v18: 어른 모드(adult) — 상단 관리자 버튼 숨김 · 일일 퀘스트 6종 카드 ── */
+body.mode-adult #btnAdminKey{ display:none; }
+.quest-note{
+  flex:0 0 auto;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px;
+  color:#6B4423; padding:0 2px 6px; line-height:1.4;
+}
+.quest-note b{ font-family:inherit; font-weight:400; color:#5A3417; }
+.mission-card.quest-card{ align-items:center; }
+.mission-card.quest-card .mission-main{ display:block; }
+.mission-card.quest-card.claimable{
+  background:linear-gradient(180deg,#FFF7DA,#F3E3A8); border-color:#B0852A;
+  box-shadow: inset 0 0 0 2px #FFFDF4, 0 0 0 2px rgba(255,200,61,.5), 0 1px 0 rgba(60,35,12,.35);
+}
+.quest-progress{ display:flex; align-items:center; gap:6px; margin-top:4px; }
+.quest-bar{
+  flex:1 1 auto; min-width:0; height:9px; background:#E7D3A6;
+  border:1.5px solid #6B4423; border-radius:5px; overflow:hidden;
+  box-shadow: inset 0 1px 2px rgba(60,35,12,.25);
+}
+.quest-bar i{
+  display:block; height:100%; border-radius:3px;
+  background:linear-gradient(180deg,#8FE07A,#3FA34D);
+  transition:width .25s ease-out;
+}
+.quest-count{
+  flex:0 0 auto; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums;
+  font-weight:700; font-size:11.5px; color:#5A3417;
+}
+.quest-claim{ flex:0 0 auto; white-space:nowrap; }
+.quest-claim:disabled{ opacity:.48; filter:grayscale(.75); box-shadow:none; }
+.quest-card .stamp-done{ width:40px; height:40px; margin-left:2px; }
+
 </style>
 </head>
 <body>
@@ -2485,6 +2518,16 @@ const HUNT_GOLD = {                            // 등급별 사냥 골드 기본
   legend:   [200, 300]
 };
 const HUNT_ITEM_ORDER = ['feed','blanket','vitamin','booster'];
+
+/* ── 어른 모드(adult) 전용: 매일 반복 퀘스트 6종 (매일 0시 초기화 · 완료 기록은 보존) ── */
+const ADULT_QUESTS = [
+  { id:'touch', title:'포켓몬 터치하기',     goal:100, reward:300 },
+  { id:'feed',  title:'포켓몬 먹이주기',     goal:10,  reward:300 },
+  { id:'play',  title:'포켓몬에게 장난치기', goal:10,  reward:300 },
+  { id:'hunt',  title:'사냥보내기',          goal:5,   reward:200 },
+  { id:'bond',  title:'포켓몬과 교감하기',   goal:10,  reward:200 },
+  { id:'buy',   title:'아이템 구매하기',     goal:5,   reward:500 }
+];
 
 const TYPE_COLORS = {
   '노말':'#C9B99A','불꽃':'#F08A3C','물':'#5B9BF0','전기':'#F5D04A','풀':'#72C25B','얼음':'#8FD8E0',
@@ -3044,7 +3087,9 @@ function baseState(){
     createdAt: now,
     playerName: '',
     playerGender: '',
-    introDone: false
+    introDone: false,
+    mode: 'kid',                // 'kid'(기본 · 부모님과 함께) | 'adult'(혼자 · 어른 모드)
+    adultQuests: []             // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
   };
 }
 
@@ -3113,6 +3158,9 @@ function loadState(){
     if (typeof s.playerName !== 'string') s.playerName = '';
     if (s.playerGender !== 'male' && s.playerGender !== 'female') s.playerGender = '';
     if (typeof s.introDone !== 'boolean') s.introDone = true;
+    // 아이/어른 모드: 기존 세이브(mode 없음)는 자동으로 아이(kid) 모드로 유지
+    s.mode = (s.mode === 'adult') ? 'adult' : 'kid';
+    s.adultQuests = (s.mode === 'adult') ? normalizeAdultQuests(s.adultQuests) : (Array.isArray(s.adultQuests) ? s.adultQuests : []);
     return s;
   }catch(e){
     return null;
@@ -3313,6 +3361,65 @@ function normalizeMissions(){
   });
   if (!Array.isArray(S.missionLog)) S.missionLog = [];
 }
+/* ── 어른 모드(adult) 전용 일일 퀘스트 6종 ───────────────────────── */
+function isAdultMode(){ return !!(S && S.mode === 'adult'); }
+function normalizeAdultQuests(list, todayKey){
+  const today = todayKey || localDateKey();
+  const src = Array.isArray(list) ? list : [];
+  const byId = {};
+  src.forEach(function(q){ if (q && typeof q.id === 'string') byId[q.id] = q; });
+  return ADULT_QUESTS.map(function(d){
+    const q = byId[d.id] || {};
+    const prog = Number.isFinite(q.progress) ? Math.max(0, Math.min(d.goal, Math.round(q.progress))) : 0;
+    const completedDay = (typeof q.completedDay === 'string') ? q.completedDay : '';
+    const day = (typeof q.day === 'string' && q.day) ? q.day : (completedDay || today);
+    return {
+      id: d.id, title: d.title, goal: d.goal, progress: prog, reward: d.reward,
+      completedDay: completedDay, claimed: q.claimed === true, repeatDaily: true, day: day
+    };
+  });
+}
+function ensureAdultQuests(todayKey){
+  if (!S) return;
+  if (!Array.isArray(S.adultQuests)) S.adultQuests = [];
+  S.adultQuests = normalizeAdultQuests(S.adultQuests, todayKey);
+}
+/* 퀘스트 진행도 +n (어른 모드 전용 · 날짜가 바뀌었으면 먼저 오늘 것으로 초기화) */
+function bumpAdultQuest(id, n){
+  if (!isAdultMode() || introSaveLocked) return false;
+  ensureAdultQuests();
+  const today = localDateKey();
+  const q = S.adultQuests.find(function(x){ return x && x.id === id; });
+  if (!q) return false;
+  if (q.day !== today){ q.day = today; q.progress = 0; q.claimed = false; q.completedDay = ''; }
+  if (q.claimed || q.progress >= q.goal) return false;
+  q.progress = Math.min(q.goal, q.progress + (n == null ? 1 : n));
+  scheduleSave();
+  if (q.progress >= q.goal) showToast('퀘스트 목표 달성! \'' + q.title + '\' 보상을 받아 보세요', 'good');
+  return true;
+}
+/* 보상 받기: 금화 지급 + 완료 도장(완료 기록에 로그 추가, 매일 반복) */
+function claimAdultQuest(id){
+  if (!isAdultMode()) return;
+  ensureAdultQuests();
+  const today = localDateKey();
+  const q = S.adultQuests.find(function(x){ return x && x.id === id; });
+  if (!q) return;
+  if (q.day !== today){ q.day = today; q.progress = 0; q.claimed = false; q.completedDay = ''; }
+  if (q.claimed || q.progress < q.goal) return;
+  const now = Date.now();
+  q.claimed = true;
+  q.completedDay = today;
+  S.coins = Math.round((Number(S.coins) || 0) + q.reward);
+  S.stats.earned = (Number(S.stats.earned) || 0) + q.reward;
+  pushMissionLog({ id: 'adult-' + q.id, title: q.title, reward: q.reward, completedDay: today, doneAt: now, repeatDaily: true }, today);
+  scheduleSave(true);
+  SFX.play('affinity-up');
+  updateHeader(true);
+  if (currentTab === 'mission') renderMission();
+  showToast('\'' + q.title + '\' 완료! +' + fmtNum(q.reward) + ' G', 'good');
+}
+
 /* 매일 반복 숙제: 완료 후 날짜가 바뀌면 다시 '할 일'로 자동 복귀 (완료 기록/로그는 보존) */
 function resetDailyState(now){
   if (!S) return false;
@@ -3330,6 +3437,18 @@ function resetDailyState(now){
       changed = true;
     }
   });
+  // 어른 모드 일일 퀘스트 6종: 날짜가 바뀌면 진행도 0 · 미수령으로 초기화 (완료 기록 로그는 그대로 보존)
+  if (S.mode === 'adult'){
+    ensureAdultQuests(today);
+    S.adultQuests.forEach(function(q){
+      if (q.day === today) return;
+      q.day = today;
+      q.progress = 0;
+      q.claimed = false;
+      q.completedDay = '';
+      changed = true;
+    });
+  }
   return changed;
 }
 
@@ -3437,7 +3556,15 @@ function confirmModal(title, bodyHtml, okLabel, onOk, opts){
 }
 
 /* ───────────────────────── 헤더 / 내비 ───────────────────────── */
+/* 아이/어른 모드에 따른 화면 클래스·라벨: 어른 모드는 상단 관리자 버튼을 숨기고 숙제→퀘스트로 부른다 */
+function applyModeClass(){
+  const adult = isAdultMode();
+  document.body.classList.toggle('mode-adult', adult);
+  const pm = $('#page-mission');
+  if (pm) pm.setAttribute('aria-label', adult ? '퀘스트' : '숙제');
+}
 function updateHeader(bump){
+  applyModeClass();
   $('#coinVal').textContent = fmtNum(S.coins);
   if (bump) popClass($('#coinBox'), 'bump', 260);
   const pend = getPendingCount();
@@ -3459,13 +3586,18 @@ const NAV_ITEMS = [
 ];
 function renderNav(){
   const nav = $('#nav');
+  const adult = isAdultMode();
   const open = S.missions.filter(m => m.status === 'active' || m.status === 'pending').length;
+  const questReady = adult && Array.isArray(S.adultQuests)
+    ? S.adultQuests.filter(function(q){ return q && !q.claimed && q.progress >= q.goal; }).length : 0;
+  const missionCount = adult ? questReady : open;
   const claimable = badgeClaimableCount();
   nav.innerHTML = NAV_ITEMS.map(function(it){
     let badge = '';
-    if (it.tab === 'mission' && open > 0) badge = '<span class="badge">' + fmtNum(open) + '</span>';
+    const label = (it.tab === 'mission' && adult) ? '퀘스트' : it.label;
+    if (it.tab === 'mission' && missionCount > 0) badge = '<span class="badge">' + fmtNum(missionCount) + '</span>';
     else if (it.tab === 'dex' && claimable > 0) badge = '<span class="badge ach-badge" aria-label="받을 수 있는 뱃지 ' + claimable + '개">' + fmtNum(claimable) + '</span>';
-    return '<button type="button" class="nav-btn' + (currentTab === it.tab ? ' active' : '') + '" data-act="nav" data-tab="' + it.tab + '" aria-label="' + it.label + '"' + (currentTab === it.tab ? ' aria-current="page"' : '') + '>' + ICON[it.icon] + '<span>' + it.label + '</span>' + badge + '</button>';
+    return '<button type="button" class="nav-btn' + (currentTab === it.tab ? ' active' : '') + '" data-act="nav" data-tab="' + it.tab + '" aria-label="' + label + '"' + (currentTab === it.tab ? ' aria-current="page"' : '') + '>' + ICON[it.icon] + '<span>' + label + '</span>' + badge + '</button>';
   }).join('');
 }
 function switchTab(tab){
@@ -3718,7 +3850,48 @@ function missionKidCardHtml(m){
   }
   return '<div class="mission-card"><span class="mission-ico">' + ICON.mission + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(m.reward) + ' G</span></div><button type="button" class="btn green sm" data-act="m-complete" data-id="' + m.id + '">완료했어요!</button></div>';
 }
+function questCardHtml(q){
+  const done = q.claimed === true;
+  const claimable = !done && q.progress >= q.goal;
+  const pct = Math.max(0, Math.min(100, Math.round((q.progress / q.goal) * 100)));
+  const title = missionTitleHtml(q.title, true);
+  const prog = '<div class="quest-progress"><span class="quest-bar"><i style="width:' + pct + '%"></i></span><span class="quest-count" data-quest-count>'
+    + fmtNum(q.progress) + ' / ' + fmtNum(q.goal) + '</span></div>';
+  const reward = '<span class="mission-reward">' + ICON.coin + ' +' + fmtNum(q.reward) + ' G</span>';
+  if (done){
+    return '<div class="mission-card quest-card done" data-quest="' + q.id + '" data-claimed="1"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + prog + reward + '</div>' + stampDoneHtml() + '</div>';
+  }
+  return '<div class="mission-card quest-card' + (claimable ? ' claimable' : '') + '" data-quest="' + q.id + '" data-claimed="0"><span class="mission-ico">' + ICON.mission + '</span><div class="mission-main">' + title + prog + reward + '</div>'
+    + '<button type="button" class="btn green sm quest-claim" data-act="quest-claim" data-id="' + q.id + '"' + (claimable ? '' : ' disabled') + '>보상 받기</button></div>';
+}
+function renderAdultQuests(){
+  const el = $('#page-mission');
+  ensureAdultQuests();
+  const quests = S.adultQuests;
+  const log = (S.missionLog || []).slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
+  const recentDone = log.slice(0, 12);
+  const doneCount = log.length;
+  const todoHtml = '<div class="mission-list" id="missionActive">' + quests.map(questCardHtml).join('') + '</div>';
+  const doneHtml = recentDone.length
+    ? '<div class="mission-list" id="missionDone">' + recentDone.map(function(l){ return missionLogCardHtml(l, false); }).join('') + '</div>'
+    : '<div class="mission-list" id="missionDone"><div class="mission-empty">아직 완료한 퀘스트가 없어요.</div></div>';
+  el.innerHTML =
+    '<div class="mission-slot mb-todo">'
+    + '<div class="panel mission-board" id="boardTodo">'
+    +   '<div class="panel-head">퀘스트 <span class="sub">QUEST ' + fmtNum(quests.length) + '</span></div>'
+    +   '<div class="paper"><div class="quest-note">매일 자정에 새로 시작해요 · 목표를 채우고 <b>보상 받기</b>를 누르면 금화를 받아요!</div>' + todoHtml + '</div>'
+    + '</div>'
+    + '</div>'
+
+    + '<div class="mission-slot mb-done">'
+    + '<div class="panel mission-board" id="boardDone">'
+    +   '<div class="panel-head">완료 기록 <span class="sub">DONE ' + fmtNum(doneCount) + '</span></div>'
+    +   '<div class="paper">' + doneHtml + '</div>'
+    + '</div>'
+    + '</div>';
+}
 function renderMission(){
+  if (isAdultMode()){ renderAdultQuests(); return; }
   const el = $('#page-mission');
   const active = S.missions.filter(m => m.status === 'active');
   const pending = S.missions.filter(m => m.status === 'pending');
@@ -3792,6 +3965,7 @@ function onPoke(ev){
   const btn = $('#partnerBtn');
   const scene = $('#scene');
   if (!btn || !scene) return;
+  const adult = isAdultMode();
 
   // 마리당 하루 100회 제한 (로컬 날짜가 바뀌면 자동 0으로 리셋)
   const today = localDateKey();
@@ -3800,6 +3974,26 @@ function onPoke(ev){
   todayCount = Math.max(0, Math.min(100, todayCount));
   if (todayCount >= 100){
     partner.pokeToday = 100;
+    if (adult){
+      // 어른 모드: 호감도는 100/100 완료여도 클릭마다 1G는 계속 지급!
+      SFX.play('btn-confirm', 0.5);
+      S.coins = Math.round((Number(S.coins) || 0) + 1);
+      S.stats.earned = (Number(S.stats.earned) || 0) + 1;
+      S.stats.clicks += 1;
+      bumpAdultQuest('touch', 1);
+      scheduleSave();
+      popClass(btn, 'tapped', 280);
+      const rCap = scene.getBoundingClientRect();
+      let xc = ev.clientX - rCap.left, yc = ev.clientY - rCap.top;
+      if (!isFinite(xc) || !isFinite(yc) || (ev.clientX === 0 && ev.clientY === 0)){ xc = rCap.width / 2; yc = rCap.height * 0.55; }
+      spawnFloat(scene, xc + randInt(-8, 8), yc - 12, '+1 G');
+      updateHeader(true);
+      if (!onPoke._capToastAt || Date.now() - onPoke._capToastAt > 4000){
+        onPoke._capToastAt = Date.now();
+        showToast('오늘 호감도는 100/100 가득 찼어요! 골드는 계속 받아요');
+      }
+      return;
+    }
     showToast('오늘은 충분히 교감했어요! (100/100)');
     return;
   }
@@ -3811,13 +4005,20 @@ function onPoke(ev){
   S.stats.clicks += 1;
   partner.intimacy = Math.min(gradeMaxPts(sp.grade), partner.intimacy + 1);
   bumpDexMax(partner);
+  if (adult){
+    // 어른 모드: 클릭할 때마다 무조건 +1G (stats.earned에도 누적) + 터치 퀘스트 진행도 +1
+    S.coins = Math.round((Number(S.coins) || 0) + 1);
+    S.stats.earned = (Number(S.stats.earned) || 0) + 1;
+    bumpAdultQuest('touch', 1);
+    updateHeader(true);
+  }
   scheduleSave();
 
   popClass(btn, 'tapped', 280);
   const rect = scene.getBoundingClientRect();
   let x = ev.clientX - rect.left, y = ev.clientY - rect.top;
   if (!isFinite(x) || !isFinite(y) || (ev.clientX === 0 && ev.clientY === 0)){ x = rect.width / 2; y = rect.height * 0.55; }
-  spawnFloat(scene, x + randInt(-8, 8), y - 12, '+1 ♥ (' + todayCount + '/100)', 'heart');
+  spawnFloat(scene, x + randInt(-8, 8), y - 12, adult ? ('+1 G · +1 ♥ (' + todayCount + '/100)') : ('+1 ♥ (' + todayCount + '/100)'), adult ? '' : 'heart');
   spawnHearts(scene, x, y, randInt(2, 3));
   if (Math.random() < 0.4) spawnStars(scene, x, y);
 
@@ -3992,6 +4193,7 @@ function useItemFlow(key){
       '구매하고 사용', function(){
         if (!spend(it.price)) return;
         S.inventory[key] = (S.inventory[key] || 0) + 1;
+        if (isAdultMode()) bumpAdultQuest('buy', 1);
         closeModal();
         applyItemToEgg(key, egg);
       }, { okClass:'primary' });
@@ -4045,6 +4247,8 @@ function doCare(kind, uid){
     extra = ' · 10분 뒤 보상과 함께 돌아와요';
   }
   if (kind === 'feed') extra = ' · 남은 먹이 ' + fmtNum(S.inventory.feed || 0) + '개';
+  // 어른 모드 일일 퀘스트: 먹이주기·장난치기·교감하기·사냥보내기 카운트 +1
+  if (isAdultMode() && (kind === 'feed' || kind === 'play' || kind === 'bond' || kind === 'hunt')) bumpAdultQuest(kind, 1);
   updateHeader();
   scheduleSave(true);
   renderCare();
@@ -4270,6 +4474,7 @@ function doGacha(){
   const egg = makeEgg(grade);
   placeInSlot(egg);
   if (res.professor) S.professorStack = 0;      // 5/5 스택 사용 후 초기화
+  if (isAdultMode()) bumpAdultQuest('buy', 1);   // 아이템 구매하기: 알 구매도 +1
   scheduleSave(true);
   if (currentTab === 'shop') renderPage();
   openEggGetOverlay(grade);
@@ -4278,6 +4483,7 @@ function buyItem(key, btn){
   const it = ITEMS[key];
   if (!spend(it.price)) return;
   S.inventory[key] = (S.inventory[key] || 0) + 1;
+  if (isAdultMode()) bumpAdultQuest('buy', 1);   // 아이템 구매하기: 케어 아이템 구매 +1
   scheduleSave(true);
   if (currentTab === 'shop') renderPage();
   const row = document.querySelector('#page-shop .shop-row[data-shop-item="' + key + '"]');
@@ -5516,7 +5722,8 @@ function syncSummary(){
     badgeScore: badgeScore(),
     missionsDoneCount: (S && Array.isArray(S.missionLog)) ? S.missionLog.length : missions.filter(function(m){ return m && m.status === 'done'; }).length,
     missionsTodoCount: missions.filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); }).length,
-    totalClicks: Math.max(0, Math.round(Number(S && S.stats && S.stats.clicks) || 0))
+    totalClicks: Math.max(0, Math.round(Number(S && S.stats && S.stats.clicks) || 0)),
+    mode: (S && S.mode === 'adult') ? 'adult' : 'kid'
   };
 }
 function emitExternalSave(force){
@@ -5948,6 +6155,7 @@ function onDocClick(ev){
     case 'dex-info': openDexInfo(Number(t.dataset.id)); break;
     case 'dex-unknown': showToast('아직 만나지 못한 포켓몬이에요! 알을 부화시켜 만나 보세요'); break;
     case 'm-complete': completeMission(t.dataset.id); break;
+    case 'quest-claim': claimAdultQuest(t.dataset.id || ''); break;
     case 'm-approve': adminApprove(t.dataset.id); break;
     case 'm-give': adminApprove(t.dataset.id); break;
     case 'm-reject': adminReject(t.dataset.id); break;
@@ -5997,7 +6205,7 @@ function introHonorific(name, gender){
 }
 
 /* 인트로 완료 후의 신규 트레이너 세이브: 300G · 고른 스타팅 1마리(대표) · 추가 알 없음 · 도감 1종 */
-function buildOnboardingState(name, gender, starterId){
+function buildOnboardingState(name, gender, starterId, mode){
   const now = Date.now();
   const s = baseState();
   s.coins = ONBOARD_COINS;
@@ -6008,13 +6216,16 @@ function buildOnboardingState(name, gender, starterId){
   s.playerGender = gender;
   s.introDone = true;
   s.createdAt = now;
+  // 아이/어른 모드: 어른 모드(혼자 왔어요)면 매일 반복 퀘스트 6종을 오늘 날짜로 세팅
+  s.mode = (mode === 'adult') ? 'adult' : 'kid';
+  s.adultQuests = (s.mode === 'adult') ? normalizeAdultQuests([], localDateKey(now)) : [];
   return s;
 }
 
 function startIntro(mode){
   closeIntro(true);
   intro = { mode: mode === 'preview' ? 'preview' : 'onboarding', step:'greet', name:'', gender:'', pickedId:null,
-            timerUsed:false, waitTimer:null, revealTimers:[], revealed:false };
+            playMode:null, timerUsed:false, waitTimer:null, revealTimers:[], revealed:false };
   if (intro.mode === 'onboarding') introSaveLocked = true;   // 완료 전까지는 세이브를 쓰지 않는다
   const ov = $('#introOverlay');
   if (!ov) return;
@@ -6128,14 +6339,28 @@ function renderIntro(){
     }
     validateIntroName();
   }
+  else if (intro.step === 'mode'){
+    extra.innerHTML = '';
+    const hon = introHonorific(intro.name, intro.gender);
+    textEl.innerHTML = '<p class="intro-p">잠깐, <b>' + esc(hon) + '</b>! 혹시 <b>혼자</b> 왔느냐, 아니면 <b>부모님과 함께</b> 왔느냐?</p>';
+    area.innerHTML = '<div class="intro-choice-row intro-mode-row">'
+      + '<button type="button" class="btn wood2" id="introModeKid" data-intro="pick-mode" data-mode="kid">부모님과 함께 왔어요</button>'
+      + '<button type="button" class="btn primary" id="introModeAdult" data-intro="pick-mode" data-mode="adult">혼자 왔어요</button>'
+      + '</div>';
+  }
   else if (intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3' || intro.step === 'guide4' || intro.step === 'guide5' || intro.step === 'guide6'){
     const hon = introHonorific(intro.name, intro.gender);
     const honB = '<b>' + esc(hon) + '</b>';
+    const adult = intro.playMode === 'adult';
     const guideLines = {
       guide1: ['좋아, ' + honB + '!', '여기는 포켓몬 알을 부화시키고, 최대 <b>9마리</b>의 친구들과 함께 지내는 <b>포켓몬 빌리지</b>라네!'],
-      guide2: ['먼저 부모님이 내주신 <b>숙제</b>를 해 보게.', '숙제를 끝내고 버튼을 누르면 멋진 <b>완료 도장</b>과 함께 <b>금화(G)</b>를 받을 수 있다네!'],
+      guide2: (adult
+        ? ['매일 주어지는 <b>퀘스트</b>를 깨 보게.', '목표를 채우고 버튼을 누르면 멋진 <b>완료 도장</b>과 함께 <b>금화(G)</b>를 받을 수 있다네!']
+        : ['먼저 부모님이 내주신 <b>숙제</b>를 해 보게.', '숙제를 끝내고 버튼을 누르면 멋진 <b>완료 도장</b>과 함께 <b>금화(G)</b>를 받을 수 있다네!']),
       guide3: ['모은 금화로 <b>상점</b>에서 <b>알</b>과 <b>케어 아이템</b>을 사 보게.', '먹이, 포근한 이불, 영양제, 촉진제를 챙겨 주면 알이 훨씬 빨리 깨어난다네!'],
-      guide4: ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라간다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!'],
+      guide4: (adult
+        ? ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라가고, 누를 때마다 <b>1G</b>도 받는다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']
+        : ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라간다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']),
       guide5: ['소중한 친구는 상세 화면의 <b>자물쇠</b>로 꼭 잠가 두게나.', '잠그지 않은 친구는 <b>방목</b>하거나 <b>박사님께 보내기</b>로 연구를 도울 수 있고, <b>5번</b> 도와주면 좋은 일이 생길거라네!'],
       guide6: ['이렇게 <b>151종 도감</b>을 채우고 친밀도를 올려 점수를 모으면 <b>8개 보석 뱃지</b>가 차례로 열린다네!', '모든 뱃지를 모으는 날, ' + honB + '도 진정한 <b>포켓몬 마스터</b>가 되는 게지!']
     };
@@ -6243,7 +6468,7 @@ function submitIntroName(){
   }
   if (intro.gender !== 'male' && intro.gender !== 'female') return;
   intro.name = name;
-  setIntroStep('guide1');
+  setIntroStep('mode');
 }
 
 function nextIntroDialogue(){
@@ -6299,7 +6524,7 @@ function finishIntro(){
   const picked = intro.pickedId;
   if (mode === 'onboarding'){
     if (!SP[picked]) return;
-    S = buildOnboardingState(name, gender, picked);
+    S = buildOnboardingState(name, gender, picked, intro.playMode || 'kid');
     introSaveLocked = false;
     closeIntro();
     selEggUid = null;
@@ -6336,6 +6561,10 @@ function onIntroClick(ev){
     validateIntroName();
   }
   else if (act === 'name-next') submitIntroName();
+  else if (act === 'pick-mode'){
+    intro.playMode = (b.dataset.mode === 'adult') ? 'adult' : 'kid';
+    setIntroStep('guide1');
+  }
   else if (act === 'pick') pickIntroStarter(Number(b.dataset.id));
   else if (act === 'repick-starter'){ intro.pickedId = null; enterIntroChoose(); }
   else if (act === 'confirm-starter'){ if (intro.pickedId && SP[intro.pickedId]) setIntroStep('final'); }
