@@ -1514,11 +1514,11 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .intro-overlay[data-step="choose"] .intro-extra,
 .intro-overlay[data-step="confirm-starter"] .intro-extra,
 .intro-overlay[data-step="reveal"] .intro-extra{ margin-bottom:14px; }
-/* guide1~6 가이드 스냅샷 — 오박사 얼굴(≈화면 37%) 아래 ~ 하단 대화창 위 공간에 가운데 정렬로 큼직하게.
+/* guide1~6 가이드 스냅샷 — 오박사 얼굴(≈화면 37%) 아래 ~ 하단 대화창 위 공간에 대화상자 오른쪽 끝 라인 기준 우측 정렬.
    .intro-stage가 flex-end라 대화창 바로 위에 붙고, max-height로 얼굴 아래 여유 공간 안에 제한한다.
    테두리·그림자는 전부 CSS로만 그린다(이미지 안에 흰 테두리·제목 없음) */
 .intro-guide-snap{
-  width:100%; margin:0 auto 4px; display:flex; justify-content:center; align-items:flex-end;
+  width:100%; margin:0 auto 4px; display:flex; justify-content:flex-end; padding-right:0; align-items:flex-end;
   pointer-events:none;
   animation: introGuidePop .32s cubic-bezier(.2,1.35,.5,1) both;
 }
@@ -1532,7 +1532,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   background:#1E1812;
   -webkit-user-drag:none; user-select:none;
 }
-/* 세로 스냅샷(guide1·guide3): 오박사 몸을 가리지 않도록 대화상자 오른쪽 끝 라인에 우측 정렬.
+/* 6장 전체 공통 우측 정렬(guide1~guide6): 오박사 몸을 가리지 않도록 대화상자 오른쪽 끝 라인에 맞춘다.
    .intro-extra는 이미 .intro-col 좌우 패딩(10px, 대화상자 좌우 패딩과 같은 폭) 안쪽에 있어
    padding-right:0이면 이미지 외곽선이 .intro-dialog 오른쪽 외곽선과 정확히 같아진다 */
 .intro-guide-snap.is-portrait{ justify-content:flex-end; padding-right:0; }
