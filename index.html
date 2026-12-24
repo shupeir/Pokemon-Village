@@ -1442,6 +1442,13 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 /* 방목·박사님께 보내기 확인 팝업: 한글 본문은 게임 타이틀 폰트(Jua), 금액(G) 숫자만 Barlow Condensed 유지 */
 .modal-msg.release-msg{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
 .modal-msg.release-msg .gold{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
+/* 아이템 상세·효과 문구(부화 시간 -45분 · 상위 등급 확률 +15% 등): 타이틀 폰트(Jua), 가격 G 숫자만 Barlow Condensed 유지 */
+.shop-row .r-desc,
+.item-btn .ef,
+.preview-row .pt span{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
+.shop-row .r-desc,
+.preview-row .pt span{ word-break:keep-all; }
+.preview-row .pt span .gold{ display:inline; font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
 
 /* ───────────────────────── 오박사 인트로 (신규 유저 온보딩 · 관리자 미리보기) ───────────────────────── */
 .intro-overlay{
@@ -3949,7 +3956,7 @@ function useItemFlow(key){
   const it = ITEMS[key];
   if ((S.inventory[key] || 0) <= 0){
     confirmModal('상점에서 구매할까요?',
-      '<div class="preview-row"><div class="pi">' + ITEM_ICON[key] + '</div><div class="pt"><b>' + it.name + '</b><span>' + it.desc + '</span><span>' + it.name + josa(it.name, '이', '가') + ' 없어요. ' + fmtNum(it.price) + ' G에 사서 바로 사용할까요?</span></div></div>',
+      '<div class="preview-row"><div class="pi">' + ITEM_ICON[key] + '</div><div class="pt"><b>' + it.name + '</b><span>' + it.desc + '</span><span>' + it.name + josa(it.name, '이', '가') + ' 없어요. <span class="gold">' + fmtNum(it.price) + ' G</span>에 사서 바로 사용할까요?</span></div></div>',
       '구매하고 사용', function(){
         if (!spend(it.price)) return;
         S.inventory[key] = (S.inventory[key] || 0) + 1;
