@@ -1532,6 +1532,18 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   background:#1E1812;
   -webkit-user-drag:none; user-select:none;
 }
+/* 세로 스냅샷(guide1·guide3): 오박사 몸을 가리지 않도록 대화상자 오른쪽 끝 라인에 우측 정렬.
+   .intro-extra는 이미 .intro-col 좌우 패딩(10px, 대화상자 좌우 패딩과 같은 폭) 안쪽에 있어
+   padding-right:0이면 이미지 외곽선이 .intro-dialog 오른쪽 외곽선과 정확히 같아진다 */
+.intro-guide-snap.is-portrait{ justify-content:flex-end; padding-right:0; }
+/* 가로 스냅샷(guide2·guide4·guide6)과 정사각에 가까운 guide5: v15 렌더 크기의 정확히 0.7배(약 30% 축소).
+   v15 캡(가로 92%, 세로 min(29vh, max(96px, 71vh − 90.35vw − 6px)))을 그대로 ×0.7:
+   92→64.4%, 29→20.3vh, 96→67.2px, 71→49.7vh, 90.35→63.245vw, 6→4.2px */
+.intro-guide-snap.is-landscape img,
+.intro-guide-snap.is-square img{
+  max-width:64.4%;
+  max-height:min(20.3vh, max(67.2px, calc(49.7vh - 63.245vw - 4.2px)));
+}
 @keyframes introGuidePop{ from{ transform:translateY(12px) scale(.92); opacity:0 } to{ transform:none; opacity:1 } }
 
 /* 스타팅 선택 — 카드 박스 없이 홈 화면처럼 포켓몬만 공중에 부유 */
@@ -6128,7 +6140,9 @@ function renderIntro(){
       guide6: ['이렇게 <b>151종 도감</b>을 채우고 친밀도를 올려 점수를 모으면 <b>8개 보석 뱃지</b>가 차례로 열린다네!', '모든 뱃지를 모으는 날, ' + honB + '도 진정한 <b>포켓몬 마스터</b>가 되는 게지!']
     };
     const guideN = Number(intro.step.slice(5));   // guide1~6 → 1~6
-    extra.innerHTML = '<div class="intro-guide-snap"><img src="sprites/oak-guide-' + guideN + '.jpg?v=2" alt="" decoding="async" draggable="false"></div>';
+    /* 세로(1·3)는 대화상자 오른쪽 끝 라인에 우측 정렬, 가로(2·4·6)와 정사각에 가까운 5는 v15 대비 70% 크기 */
+    const guideOrient = { 1: 'is-portrait', 2: 'is-landscape', 3: 'is-portrait', 4: 'is-landscape', 5: 'is-square', 6: 'is-landscape' };
+    extra.innerHTML = '<div class="intro-guide-snap ' + guideOrient[guideN] + '"><img src="sprites/oak-guide-' + guideN + '.jpg?v=2" alt="" decoding="async" draggable="false"></div>';
     textEl.innerHTML = guideLines[intro.step].map(function(line){ return '<p class="intro-p">' + line + '</p>'; }).join('');
     const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map(function(n){
       const cur = intro.step === 'guide' + n;
