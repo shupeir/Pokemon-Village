@@ -3338,13 +3338,20 @@ function claimHunt(item){
   return reward;
 }
 /* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤 1~6개.
-   등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아진다. */
+   등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아지고, 최소 개수도 단계별로 보장된다.
+   단계(0~4): 처음 본 사이 1개 · 어색한 사이 2개 · 그럭저럭 아는 사이 2개 · 친한 사이 3개 · 최고의 친구(MAX) 4개. */
 const PROF_ITEM_ORDER = ['feed','blanket','vitamin','booster'];
+const PROF_REWARD_MIN = [1, 2, 2, 3, 4];
+function profRewardMinCount(stageIdx){
+  const lv = Math.min(PROF_REWARD_MIN.length - 1, Math.max(0, Math.floor(Number(stageIdx)) || 0));
+  return PROF_REWARD_MIN[lv];
+}
 function rollProfessorReward(sp, stageIdx){
   const gIdx = Math.max(0, GRADE_ORDER.indexOf(sp.grade));
   const lv = Math.max(0, stageIdx);
   const power = gIdx + lv;
-  const count = randInt(1, 6);              // 1~6개
+  const minCount = profRewardMinCount(stageIdx);
+  const count = randInt(minCount, 6);        // 단계별 최소~6개
   const weights = [
     Math.max(6, 44 - power * 4),
     24 + power,
@@ -4974,7 +4981,7 @@ function openDetail(uid){
       + (item.huntUntil ? huntBannerHtml(item, now) : '')
       + '<div class="reward-box">'
       +   '<div class="reward-cell"><span class="lb">방목하면</span><span class="val">' + ICON.coin + ' ' + fmtNum(rel) + ' G</span><span class="multi">기본 ' + fmtNum(GRADES[sp.grade].base) + 'G × ' + si.mult.toFixed(1) + '배</span></div>'
-      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 1~6개</span></div>'
+      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 ' + profRewardMinCount(si.idx) + '~6개</span></div>'
       + '</div>'
       + '<div class="detail-note">' + detailNoteOf(item) + '</div>',
     actions: actions
@@ -5024,7 +5031,8 @@ function confirmRelease(idx, mode){
   if (item.partner){ showToast('대표 포켓몬은 먼저 대표를 바꿔야 해요'); return; }
   const sp = SP[item.id];
   if (isProf){
-    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 1~6개</b>를 받아요!';
+    const minReward = profRewardMinCount(stageInfo(item.intimacy, sp.grade).idx);
+    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 ' + minReward + '~6개</b>를 받아요!';
     confirmModal('오박사님께 보내볼까요?', '<div class="modal-msg release-msg">' + msg + '</div>', '보내기', function(){
       removePokemon(idx, 'prof');
     }, { okClass:'green' });
