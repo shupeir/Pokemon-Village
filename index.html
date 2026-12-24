@@ -2213,7 +2213,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   <div class="intro-qmark" aria-hidden="true">?</div>
   <div class="intro-col">
     <div class="intro-top">
-      <div class="intro-logo">포켓몬 빌리지</div>
+      <div class="intro-logo">오박사 연구소</div>
       <button type="button" class="intro-close hidden" id="introClose" data-intro="close" aria-label="미리보기 닫기" title="미리보기 닫기">✕</button>
     </div>
     <div class="intro-stage" id="introStage">
@@ -5996,12 +5996,15 @@ function renderIntro(){
 
   if (intro.step === 'greet'){
     extra.innerHTML = '';
-    textEl.innerHTML = '반갑네! 포켓몬 빌리지의 세계에 온 걸 환영한다! 나는 포켓몬을 연구하는 <b>오박사</b>라네.';
+    textEl.innerHTML = '<p class="intro-p">오, 반갑네!</p>'
+      + '<p class="intro-p">포켓몬 빌리지의 세계에 온 걸 진심으로 환영한다네!</p>'
+      + '<p class="intro-p">나는 이 마을에서 포켓몬들을 연구하는 <b>오박사</b>라네.</p>';
     area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
   }
   else if (intro.step === 'name'){
     extra.innerHTML = '';
-    textEl.innerHTML = '새로운 <b>트레이너</b>구나! 이름과 성별을 알려 주겠나?';
+    textEl.innerHTML = '<p class="intro-p">오늘부터 새로운 <b>트레이너</b>가 되겠구나!</p>'
+      + '<p class="intro-p">먼저 자네의 이름과 성별을 알려 주겠나?</p>';
     area.innerHTML =
       '<div class="intro-form">'
       +   '<div class="intro-form-row"><label class="intro-label" for="introName">이름</label>'
@@ -6024,13 +6027,20 @@ function renderIntro(){
     }
     validateIntroName();
   }
-  else if (intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3'){
+  else if (intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3' || intro.step === 'guide4' || intro.step === 'guide5' || intro.step === 'guide6'){
     const hon = introHonorific(intro.name, intro.gender);
+    const honB = '<b>' + esc(hon) + '</b>';
+    const guideLines = {
+      guide1: ['좋아, ' + honB + '!', '여기는 포켓몬 알을 부화시키고, 최대 <b>9마리</b>의 친구들과 함께 지내는 <b>포켓몬 빌리지</b>라네!'],
+      guide2: ['먼저 부모님이 내주신 <b>숙제</b>를 해 보게.', '숙제를 끝내고 버튼을 누르면 멋진 <b>완료 도장</b>과 함께 <b>금화(G)</b>를 받을 수 있다네!'],
+      guide3: ['모은 금화로 <b>상점</b>에서 <b>알</b>과 <b>케어 아이템</b>을 사 보게.', '먹이, 포근한 이불, 영양제, 촉진제를 챙겨 주면 알이 훨씬 빨리 깨어난다네!'],
+      guide4: ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라간다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!'],
+      guide5: ['소중한 친구는 상세 화면의 <b>자물쇠</b>로 꼭 잠가 두게나.', '잠그지 않은 친구는 <b>방목</b>하거나 <b>박사님께 보내기</b>로 연구를 도울 수 있고, <b>5번</b> 도와주면 좋은 일이 생길거라네!'],
+      guide6: ['이렇게 <b>151종 도감</b>을 채우고 친밀도를 올려 점수를 모으면 <b>8개 보석 뱃지</b>가 차례로 열린다네!', '모든 뱃지를 모으는 날, ' + honB + '도 진정한 <b>포켓몬 마스터</b>가 되는 게지!']
+    };
     extra.innerHTML = '';
-    if (intro.step === 'guide1') textEl.innerHTML = esc(hon) + ', 여기는 나만의 포켓몬을 부화시키고 키우는 <b>포켓몬 빌리지</b>라네!';
-    else if (intro.step === 'guide2') textEl.innerHTML = '<b>숙제</b>를 완료해서 금화를 모으고, <b>상점</b>에서 알과 케어 아이템을 사서 부화시켜 보게.';
-    else textEl.innerHTML = '부화한 포켓몬과 <b>친밀도</b>를 쌓고, <b>방목(판매)</b>이나 <b>박사님께 보내기(연구소)</b>로 연구를 도우며 <b>151종 도감</b>을 채워 가는 거라네!';
-    const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3].map(function(n){
+    textEl.innerHTML = guideLines[intro.step].map(function(line){ return '<p class="intro-p">' + line + '</p>'; }).join('');
+    const dots = '<span class="intro-dots" aria-hidden="true">' + [1, 2, 3, 4, 5, 6].map(function(n){
       const cur = intro.step === 'guide' + n;
       return '<i class="intro-dot' + (cur ? ' on' : '') + '"></i>';
     }).join('') + '</span>';
@@ -6038,15 +6048,16 @@ function renderIntro(){
   }
   else if (intro.step === 'choose'){
     const hon = introHonorific(intro.name, intro.gender);
-    textEl.innerHTML = '<p class="intro-p">자, 이제 ' + esc(hon) + '의 첫 번째 파트너를 고를 시간일세!</p>'
-      + '<p class="intro-p">마음에 드는 친구를 눌러 골라 보게.</p>';
+    textEl.innerHTML = '<p class="intro-p">자, 긴 설명은 여기까지일세!</p>'
+      + '<p class="intro-p">이제 <b>' + esc(hon) + '</b>의 첫 번째 파트너를 고를 시간이라네.</p>'
+      + '<p class="intro-p">마음에 쏙 드는 친구를 눌러 골라 보게.</p>';
     extra.innerHTML = '<div class="intro-cards" role="group" aria-label="스타팅 포켓몬 선택">' + INTRO_STARTERS.map(introStarterCardHtml).join('') + '</div>';
     area.innerHTML = '';
   }
   else if (intro.step === 'riddle'){
     extra.innerHTML = '';
     textEl.innerHTML = '<p class="intro-p">어라…? 설마 셋 다 마음에 들지 않는 겐가?</p>'
-      + '<p class="intro-p">사실… 말썽꾸러기 포켓몬이 한 마리 남아 있는데, 정말 괜찮겠느냐?</p>';
+      + '<p class="intro-p">사실… 가만히 있질 못하는 말썽꾸러기가 한 마리 남아 있는데, 혹시 그 친구를 데려가는건 어떤가?</p>';
     area.innerHTML = '<div class="intro-choice-row">'
       + '<button type="button" class="btn wood2" id="introDeclineBtn" data-intro="decline-hidden">아니요, 고를게요</button>'
       + '<button type="button" class="btn primary" id="introAcceptBtn" data-intro="accept-hidden">좋아요!</button>'
@@ -6073,7 +6084,8 @@ function renderIntro(){
       const ov2 = $('#introOverlay');
       if (ov2) ov2.classList.add('revealed');
       SFX.play('hatch-rare');
-      textEl.innerHTML = '짜잔—! 말썽꾸러기의 정체는 바로 <b>피카츄</b>였다네!<br>전기 주머니 가득 짜릿한 에너지를 품은 친구지!';
+      textEl.innerHTML = '<p class="intro-p">짜잔—! 말썽꾸러기의 정체는 바로 <b>피카츄</b>였다네!</p>'
+        + '<p class="intro-p">볼 주머니 가득 짜릿한 전기를 품은 특별한 친구지!</p>';
       area.innerHTML = '<button type="button" class="btn primary wide" id="introNextBtn" data-intro="next">다음</button>';
     }, 650));
   }
@@ -6088,7 +6100,8 @@ function renderIntro(){
       +   '<span class="chosen-types">' + typeChips(sp) + '</span>'
       + '</div>'
       + '</div>';
-    textEl.innerHTML = esc(hon) + '! <b>' + esc(sp.name) + '</b>' + josa(sp.name, '과', '와') + ' 함께 멋진 모험을 시작해 보게!';
+    textEl.innerHTML = '<p class="intro-p">멋진 선택일세, <b>' + esc(hon) + '</b>!</p>'
+      + '<p class="intro-p">이제 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '과', '와') + ' 함께 포켓몬 빌리지의 첫날을 시작해 보게!</p>';
     area.innerHTML = '<button type="button" class="btn primary wide intro-start-btn" id="introStartBtn" data-intro="finish">시작하기</button>';
   }
 }
@@ -6131,7 +6144,10 @@ function nextIntroDialogue(){
   if (intro.step === 'greet') setIntroStep('name');
   else if (intro.step === 'guide1') setIntroStep('guide2');
   else if (intro.step === 'guide2') setIntroStep('guide3');
-  else if (intro.step === 'guide3') enterIntroChoose();
+  else if (intro.step === 'guide3') setIntroStep('guide4');
+  else if (intro.step === 'guide4') setIntroStep('guide5');
+  else if (intro.step === 'guide5') setIntroStep('guide6');
+  else if (intro.step === 'guide6') enterIntroChoose();
   else if (intro.step === 'reveal'){ if (intro.revealed) setIntroStep('final'); }
   else if (intro.step === 'final') finishIntro();
 }
@@ -6200,7 +6216,7 @@ function onIntroClick(ev){
   if (!b){
     // 탭해서 넘기기: 대화 단계에서는 대화창을 눌러도 다음으로 넘어간다
     const dialog = ev.target.closest('#introDialog');
-    if (dialog && !ev.target.closest('input,button') && (intro.step === 'greet' || intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3')){
+    if (dialog && !ev.target.closest('input,button') && (intro.step === 'greet' || intro.step === 'guide1' || intro.step === 'guide2' || intro.step === 'guide3' || intro.step === 'guide4' || intro.step === 'guide5' || intro.step === 'guide6')){
       nextIntroDialogue();
     }
     return;
