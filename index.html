@@ -776,17 +776,23 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .dex-grid{ display:grid; grid-template-columns:repeat(4, 1fr); gap:4px; margin:0 -3px; }
 .dex-cell{
   position:relative; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:0;
-  aspect-ratio:0.69; padding:1px 0; border-radius:5px; cursor:pointer;
+  padding:4px 0 1px; border-radius:5px; cursor:pointer;
   background: linear-gradient(180deg,#FCF3DC,#EFDDB6);
   border:2.5px solid #6B4423; box-shadow:0 2px 0 rgba(60,35,12,.35); color:#4A2A12;
   overflow:hidden; min-width:0;
 }
 .dex-cell .px-sprite{ width:100%; max-width:none; height:auto; margin:auto 0 0; filter: drop-shadow(0 2px 0 rgba(60,35,12,.2)); }
+/* 도감 카드: aspect-ratio 제거 후 내용(스프라이트+이름)에 맞춰 높이 결정 · 위쪽 padding-top만 화면 폭별로 키워 큰 날개 포켓몬(#017·#144 등)이 번호·하트와 겹치지 않게 함 */
+@media (max-width: 470px){ .dex-cell{ padding-top:5px; } }
+@media (max-width: 424px){ .dex-cell{ padding-top:6px; } }
+@media (max-width: 374px){ .dex-cell{ padding-top:7px; } }
+@media (max-width: 329px){ .dex-cell{ padding-top:8px; } }
+@media (min-width: 720px){ .dex-cell{ padding-top:6px; } }
 @media (max-width: 345px){ .dex-cell .px-sprite{ width:92%; } }
-.dex-cell .no{ position:absolute; top:3px; left:4px; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:8.5px; color:#9A7450; }
+.dex-cell .no{ position:absolute; top:1px; left:3px; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:8.5px; line-height:1; color:#9A7450; }
 .dex-cell .nm{ font-family:'Jua','Pretendard',sans-serif; font-size:11.5px; font-weight:400; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; line-height:1.2; }
-.dex-cell .dex-heart{ position:absolute; top:3px; right:4px; width:13px; height:13px; display:flex; align-items:center; justify-content:center; line-height:0; filter: drop-shadow(0 1px 0 rgba(60,35,12,.25)); }
-.dex-cell .dex-heart svg{ width:13px; height:13px; display:block; }
+.dex-cell .dex-heart{ position:absolute; top:1px; right:3px; width:11px; height:11px; display:flex; align-items:center; justify-content:center; line-height:0; filter: drop-shadow(0 1px 0 rgba(60,35,12,.25)); }
+.dex-cell .dex-heart svg{ width:11px; height:11px; display:block; }
 .dex-cell.unknown{ background: linear-gradient(180deg,#4E3A24,#3A2A19); border-color:#2A1B0C; color:#B9A27C; }
 .dex-cell.unknown .px-sprite{ filter: brightness(0) opacity(.55); }
 .dex-cell.unknown .no{ color:#B9A27C; }
