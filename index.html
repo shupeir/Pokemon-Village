@@ -38,8 +38,8 @@
   --gold:#FFC83D; --gold-2:#FFE27A; --gold-d:#C98A12;
   --red:#E04B3A; --green:#3FA34D;
   --steel:#DCE2E8; --steel-2:#A7B0BA; --steel-d:#68727E;
-  --g-normal:#4FAE55; --g-advanced:#3F86E0; --g-rare:#8E5CD9; --g-epic:#E9791F; --g-legend:#E8A400;
-  --g-normal-bg:#E4F4DC; --g-advanced-bg:#DCEBFC; --g-rare-bg:#EBE0FA; --g-epic-bg:#FCE6D2; --g-legend-bg:#FFF3C4;
+  --g-normal:#4FAE55; --g-advanced:#3F86E0; --g-rare:#8E5CD9; --g-epic:#E9791F; --g-legend:#E8A400; --g-prism:#C9A8FF;
+  --g-normal-bg:#E4F4DC; --g-advanced-bg:#DCEBFC; --g-rare-bg:#EBE0FA; --g-epic-bg:#FCE6D2; --g-legend-bg:#FFF3C4; --g-prism-bg:#F3EAFF;
   --scene-h: clamp(292px, calc(clamp(190px, 57vw, 248px) + 93px), 341px);
   --main-px: 8px;
 }
@@ -432,6 +432,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .slot.g-rare{ --bc: var(--g-rare); }
 .slot.g-epic{ --bc: var(--g-epic); }
 .slot.g-legend{ --bc: var(--g-legend); }
+.slot.g-prism{ --bc: var(--g-prism); }
 /* 내 포켓몬 9칸: 모든 등급 카드(전설 포함)에 등급 고유 컬러의 단일 외곽 테두리 */
 .slot:not(.empty){ box-shadow: inset 0 0 0 2px #FFF9E9, 0 0 0 2px var(--bc), 0 2px 0 rgba(40,20,5,.5); }
 .slot .br{ width:12px; height:12px; }
@@ -527,6 +528,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 }
 .chip.g-normal{ background:var(--g-normal); } .chip.g-advanced{ background:var(--g-advanced); }
 .chip.g-rare{ background:var(--g-rare); } .chip.g-epic{ background:var(--g-epic); } .chip.g-legend{ background:linear-gradient(90deg,#FFC83D,#F29A00); color:#4A2A12; text-shadow:none; }
+.chip.g-prism{ background:linear-gradient(90deg,#FF8AD1 0%,#FFD37A 22%,#9CFFB2 44%,#7DE3FF 64%,#B58CFF 86%,#FF8AD1 100%); color:#3B1D5C; text-shadow:none; border-color:rgba(90,45,140,.55); }
 .chip.type{ color:#40230c; text-shadow:none; border-color:rgba(60,35,12,.4); }
 .chip.luck{ background:#6C4BC4; }
 .chip.plain{ background:#6B4A26; }
@@ -1190,11 +1192,56 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .egg-get-overlay.g-rare .egg-get-grade{ color:#C9A8FF; }
 .egg-get-overlay.g-epic .egg-get-grade{ color:#FFB574; }
 .egg-get-overlay.g-legend .egg-get-grade{ color:#FFE27A; }
+/* 프리즘 알(히든 알): 진주·무지개빛 이름 강조 + 무지개 후광 + 서브 안내 */
+.egg-get-overlay.g-prism{
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,160,230,.22) 0%, rgba(120,200,255,.16) 28%, rgba(20,14,44,0) 62%),
+    rgba(10, 8, 26, .88);
+}
+.egg-get-overlay.g-prism .rays{ background: repeating-conic-gradient(from 0deg, rgba(255,190,240,.30) 0deg 10deg, rgba(160,240,255,.24) 10deg 20deg, transparent 20deg 28deg); }
+.egg-get-overlay.g-prism .egg-get-img{ filter: drop-shadow(0 0 22px rgba(255,170,240,.9)) drop-shadow(0 0 12px rgba(140,230,255,.85)); }
+.egg-get-overlay.g-prism .egg-get-title{ text-shadow: 0 2px 0 #1A1038, 0 0 14px rgba(190,220,255,.65); }
+.egg-get-overlay.g-prism .egg-get-grade{
+  color:#FFE8F6;
+  background:linear-gradient(90deg,#FFB8E6 0%,#FFE8A3 24%,#BFF7D0 46%,#9FE8FF 66%,#CDB8FF 86%,#FFB8E6 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:none; filter: drop-shadow(0 2px 0 #1A1038) drop-shadow(0 0 12px rgba(255,200,250,.95));
+}
+.egg-get-overlay.g-prism .egg-get-sub{ top:calc(50% + 188px); font-size:clamp(13px, 4.3vw, 17px); white-space:normal; width:max-content; max-width:88vw; line-height:1.35; color:#FFE9B8; text-shadow: 0 1px 0 #1A1038; }
+.egg-get-overlay.g-prism .egg-get-hint{ top:calc(50% + 234px); opacity:0; transition:opacity .45s ease; }
+.egg-get-overlay.g-prism .egg-get-hint.show{ opacity:1; }
 .egg-get-hint{
   position:absolute; left:50%; top:calc(50% + 190px); transform:translateX(-50%); white-space:nowrap;
   font-family:'Pretendard',-apple-system,sans-serif; font-size:13px; font-weight:700; line-height:1.4; color:#CFC4FF;
   text-align:center; pointer-events:none;
 }
+/* 사냥 진화의 돌 획득 연출(.stone-get-overlay): 알 획득 오버레이와 같은 빛살·문구 구조를 재사용하고,
+   돌 이미지는 알 스프라이트(.egg-get-img 140px)의 정확히 절반인 70px. */
+.egg-get-wrap .stone-get-img{
+  position:relative; z-index:1; width:70px; height:70px; display:block;
+  filter: drop-shadow(0 0 16px rgba(255,230,140,.9));
+  animation: eggGetPop .5s cubic-bezier(.2,1.5,.4,1);
+}
+.stone-get-name{ text-shadow: 0 2px 0 #1A1038, 0 0 14px currentColor; }
+.stone-get-overlay.s-fire .stone-get-name{ color:#FFB574; }
+.stone-get-overlay.s-water .stone-get-name{ color:#8FC2FF; }
+.stone-get-overlay.s-thunder .stone-get-name{ color:#FFE27A; }
+.stone-get-overlay.s-moon .stone-get-name{ color:#C9A8FF; }
+.stone-get-overlay.s-leaf .stone-get-name{ color:#8BE89A; }
+/* 만능의돌: 진주·무지개빛 강조 */
+.stone-get-overlay.s-omni .stone-get-name{
+  color:#FFE8A3;
+  background:linear-gradient(90deg,#FFC8F0 0%,#FFE8A3 28%,#BDF3FF 52%,#D6C2FF 78%,#FFC8F0 100%);
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  text-shadow:none; filter: drop-shadow(0 2px 0 #1A1038) drop-shadow(0 0 12px rgba(255,226,255,.9));
+}
+.stone-get-overlay.s-omni .stone-get-img{ filter: drop-shadow(0 0 18px rgba(255,206,255,.95)) drop-shadow(0 0 6px rgba(180,235,255,.85)); }
+.egg-get-sub{
+  position:absolute; left:50%; top:calc(50% + 190px); transform:translateX(-50%); white-space:nowrap;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:18px; line-height:1.4; color:#E8E0FF;
+  text-align:center; word-break:keep-all; pointer-events:none; text-shadow: 0 1px 0 #1A1038;
+}
+.stone-get-overlay .egg-get-hint{ top:calc(50% + 226px); }
 
 /* ── 등급별 특수 축하 이펙트 (알 획득 오버레이 + 부화 축하 모달 공용) ──
    레어: 주황·금빛 파티클 폭죽 버스트 / 전설: 황금·화이트·무지개 다중 폭죽 + 별 트윙클 + 황금 후광·링 펄스 */
@@ -1231,6 +1278,11 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   opacity:0; animation: gfxRing 1.9s ease-out infinite;
 }
 .gfx-ring.r2{ animation-delay:.95s; border-color:rgba(255,255,255,.8); }
+/* 프리즘 알 전용 무지개·진주빛 후광·링 */
+.gfx-prism .gfx-halo{ background: radial-gradient(circle, rgba(255,255,255,.96) 0%, rgba(255,180,235,.55) 30%, rgba(140,220,255,.28) 52%, rgba(180,150,255,0) 72%); }
+.gfx-prism .gfx-halo.core{ background: radial-gradient(circle, rgba(255,255,255,.98) 0%, rgba(255,235,180,.78) 38%, rgba(190,230,255,0) 72%); }
+.gfx-prism .gfx-ring{ border-color:rgba(255,210,245,.9); box-shadow:0 0 14px rgba(160,225,255,.85), inset 0 0 12px rgba(255,225,250,.7); }
+.gfx-prism .gfx-ring.r2{ border-color:rgba(200,255,230,.85); }
 @keyframes gfxRing{ 0%{ transform:scale(.3); opacity:.95; } 70%{ opacity:.35; } 100%{ transform:scale(1.32); opacity:0; } }
 .gfx-spark{
   position:absolute; left:0; top:0; width:var(--s); height:var(--s);
@@ -1350,6 +1402,19 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .ep-grade .chip{ font-size:9px; padding:1px 3px; min-width:0; justify-content:center; border-width:1px; border-radius:5px; line-height:1.25; gap:0; }
 .ep-pct{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:9.5px; color:#3A2410; white-space:nowrap; }
 .ep-time{ font-family:'Jua','Pretendard',sans-serif; font-size:9.5px; color:#4A2A12; white-space:nowrap; }
+/* 어른 모드 통합 확률표: 등급 | 일반 알 | 고급 알 | 부화 시간 (4열). 고급 알 열은 살짝 진한 금빛 배경으로 구분 */
+.egg-prob-table.merged th:nth-child(1), .egg-prob-table.merged td:nth-child(1){ width:23%; }
+.egg-prob-table.merged th:nth-child(2), .egg-prob-table.merged td:nth-child(2){ width:21%; }
+.egg-prob-table.merged th:nth-child(3), .egg-prob-table.merged td:nth-child(3){ width:21%; }
+.egg-prob-table.merged th:nth-child(4), .egg-prob-table.merged td:nth-child(4){ width:35%; }
+.egg-prob-table.merged th:nth-child(3){ background:linear-gradient(180deg,#F4D07E,#DFB155); }
+.egg-prob-table.merged td.ep-pct-prem{ background:#FFF0C6; color:#8A4200; }
+.egg-prob-table.merged td.ep-pct-prem.ep-none{ background:#FBF0D6; color:#8A6A44; font-weight:400; }
+@media (max-width: 375px){
+  .egg-prob-table.merged th, .egg-prob-table.merged td{ font-size:9px; }
+  .egg-prob-table.merged .ep-pct, .egg-prob-table.merged .ep-time{ font-size:9px; }
+  .egg-prob-table.merged .ep-grade .chip{ font-size:8.5px; padding:1px 2px; }
+}
 /* ── 박사님의 특별한 선물 (0~5): 꽉 차면 다음 알 구매 시 최소 고급 이상 확정 ── */
 .prof-stack{
   display:flex; flex-direction:column; gap:4px; padding:7px 9px 8px;
@@ -1395,6 +1460,28 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 /* 만석 안내: 버튼과 문구 사이 세로 간격을 5px로 압축 */
 .re-buy-block{ display:flex; flex-direction:column; gap:5px; }
 .re-full-note{ margin-top:0; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; color:#8A3A0A; text-align:center; line-height:1.45; }
+
+/* ── 어른 모드(mode-adult) 통합 알 카드: 구매 버튼 2분할 한 줄 — 왼쪽 일반 알(100 G) · 오른쪽 고급 알(2,000 G) ── */
+.re-buy-row{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; align-items:stretch; }
+.re-buy-row .re-buy{ width:100%; min-width:0; flex-direction:column; justify-content:center; align-items:center; gap:2px; min-height:64px; padding:8px 6px; }
+.re-buy-row .re-buy .buy-label{ font-size:17px; }
+.re-buy-row .re-buy .price{ font-size:19px; }
+.re-buy-row .re-buy .price .ico{ width:16px; height:16px; }
+/* 오른쪽 고급 알 구매: 살짝 더 진한 금빛 포인트 그라데이션 (is-poor · is-full 상태는 각자 톤 유지) */
+.re-buy-row .re-buy.re-buy-prem:not(.is-poor):not(.is-full){
+  background: linear-gradient(180deg,#FFC93A 0%, #E78C05 100%);
+  border-color:#3A1F06;
+  box-shadow: 0 3px 0 #3A1F06, inset 0 2px 0 rgba(255,246,200,.75), inset 0 -2px 0 rgba(150,80,0,.22);
+}
+.re-buy-row .re-buy.re-buy-prem:not(.is-poor):not(.is-full) .price{ color:#3B1E04; }
+.re-buy-row .re-buy.is-full:disabled{ font-size:13px; padding-left:4px; padding-right:4px; }
+@media (max-width: 375px){
+  .re-buy-row .re-buy{ min-height:60px; padding:7px 4px; }
+  .re-buy-row .re-buy .buy-label{ font-size:16px; }
+  .re-buy-row .re-buy .price{ font-size:17px; }
+  .re-buy-row .re-buy .price .ico{ width:15px; height:15px; }
+  .re-buy-row .re-buy.is-full:disabled{ font-size:12px; padding-left:2px; padding-right:2px; }
+}
 
 /* ── 보유 골드 부족(is-poor): 어둡고 차분한 다크 그레이 비활성 톤, 가격 숫자(.price-num)만 밝은 레드 ──
    버튼에 filter: grayscale()을 걸면 안쪽 빨간 숫자까지 회색이 되므로 배경·테두리·글자색을 개별 지정한다. */
@@ -2267,6 +2354,36 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   margin:4px auto 0; display:block; background:none; border:none; color:#8A6A44;
   font-family:'Jua','Pretendard',sans-serif; font-size:12px; text-decoration:underline; cursor:pointer; padding:4px 8px;
 }
+/* 개발자 도구 7. 특정 몬스터 소환 모달 */
+.modal.dev-spawn-modal .modal-body{ padding:12px 10px 10px; }
+.dev-spawn-head{ display:flex; flex-direction:column; gap:6px; margin-bottom:8px; }
+.dev-spawn-info{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; line-height:1.3; color:#6B4423; text-align:center; }
+.dev-spawn-grid{ display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:6px; }
+.dev-spawn-cell{
+  position:relative; min-height:92px; padding:16px 4px 5px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:1px;
+  background:linear-gradient(180deg,#FFFAEC,#EFDDB4); border:2px solid #6B4423; border-radius:6px; cursor:pointer;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent; transition: transform .07s;
+}
+.dev-spawn-cell:active{ transform:translateY(1px) scale(.98); }
+.dev-spawn-cell .no{ position:absolute; top:3px; left:5px; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; line-height:1; color:#9A7450; }
+.dev-spawn-cell .dev-spawn-sprite{ width:50px; height:50px; filter: drop-shadow(0 2px 0 rgba(60,35,12,.2)); pointer-events:none; }
+.dev-spawn-cell .nm{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1.2; color:#4A2A12; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+.dev-spawn-cell.spawned{ animation: devSpawnPop .45s ease-out; }
+@keyframes devSpawnPop{ 0%{ transform:scale(.92); box-shadow:0 0 0 3px #FFD54A; } 100%{ transform:scale(1); box-shadow:none; } }
+.dev-spawn-none{ padding:26px 8px; text-align:center; font-family:'Jua','Pretendard',sans-serif; font-size:14px; color:#8A6A44; }
+/* 프리즘 알 지정 부화 모달 + 선택 확인 팝업 */
+.modal.prism-pick-modal .dev-spawn-info{ color:#6A3E8E; }
+.prism-confirm{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+.prism-confirm-sprite{ width:92px; height:92px; display:flex; align-items:center; justify-content:center; }
+.prism-confirm-sprite .prism-confirm-poke{ width:84px; height:84px; filter: drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
+.prism-confirm-name{ display:flex; align-items:center; gap:5px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:19px; line-height:1.25; color:#4A2A12; }
+.prism-confirm .modal-msg{ font-size:14px; }
+@media (max-width: 375px){
+  .dev-spawn-grid{ gap:5px; }
+  .dev-spawn-cell{ min-height:88px; padding:15px 3px 4px; }
+  .dev-spawn-cell .dev-spawn-sprite{ width:46px; height:46px; }
+  .dev-spawn-cell .nm{ font-size:12px; }
+}
 
 /* ── v18: 어른 모드(adult) — 상단 관리자 버튼 숨김 · 일일 퀘스트 6종 카드 ── */
 body.mode-adult #btnAdminKey{ display:none; }
@@ -2301,6 +2418,335 @@ body.mode-adult #btnAdminKey{ display:none; }
 .quest-claim{ flex:0 0 auto; white-space:nowrap; }
 .quest-claim:disabled{ opacity:.48; filter:grayscale(.75); box-shadow:none; }
 .quest-card .stamp-done{ width:40px; height:40px; margin-left:2px; }
+
+/* ── 진화 시스템: 상세 팝업 좌하단 돌 슬롯 · 진화 버튼 · 진화 팝업/연출 ── */
+/* 상세 팝업 하단 액션: [★ 대표로 지정][진화][방목][박사님께 보내기] 4개도 한 줄에 깔끔하게 */
+.modal.evo-detail .modal-actions{ gap:6px; }
+.modal.evo-detail .modal-actions .btn{ flex:1 1 auto; font-size:13px; padding-left:4px; padding-right:4px; letter-spacing:-.25px; }
+.modal.evo-detail .modal-actions .btn.evo-act{ flex:0 0 auto; min-width:52px; font-size:14px; padding-left:8px; padding-right:8px; }
+/* 진화 버튼: 옆 버튼들과 같은 테두리 굵기·기본 그림자만 쓴다. 노란 후광(0 0 0 2px)·추가 outline 없음.
+   준비 완료(.ready)는 ★ 대표로 지정(.primary)과 같은 톤으로만 밝아진다. */
+.btn.evo-act{ background: linear-gradient(180deg,#FFE9A6 0%, #F3B83C 100%); }
+.btn.evo-act.ready{ background: linear-gradient(180deg,#FFE070 0%, #F2A81F 100%); }
+@media (max-width: 375px){
+  .modal.evo-detail .modal-actions .btn{ font-size:11.5px; padding-left:3px; padding-right:3px; }
+  .modal.evo-detail .modal-actions .btn.evo-act{ font-size:12.5px; min-width:44px; padding-left:6px; padding-right:6px; }
+}
+.evo-lost-warn{ color:#B0354F; }
+/* 상세 팝업 포켓몬 이미지 좌하단 진화의 돌 슬롯 (돌이 필요한 14종 전용) */
+/* 시안(stone-slot-mockup-v3): 네모 박스 전면 제거 —
+   없음 = 돌 자체 점선 실루엣(-empty.png) + 흐린 문구 / 보유 중 = 선명한 돌 + 은은한 금빛 후광 + 진한 문구 */
+.evo-stone-slot{
+  position:absolute; left:4px; bottom:4px; z-index:3;
+  display:inline-flex; align-items:center; gap:4px; max-width:154px;
+  padding:0; border:0; border-radius:0; background:none; box-shadow:none;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1.15;
+  color:#301E0C; white-space:nowrap;
+}
+.evo-stone-slot.missing{ color:rgba(132,114,92,.86); }
+.evo-stone-slot.owned{ color:#301E0C; }
+.evo-stone-ico{ position:relative; z-index:1; width:26px; height:26px; display:block; flex:0 0 auto; }
+/* 보유 중: 돌 모양을 따라 번지는 금빛 글로우(사각 테두리 없음) + 아이콘 뒤 원형 후광 */
+.evo-stone-slot.owned .evo-stone-ico{ filter: drop-shadow(0 0 6px rgba(255,222,130,.72)); }
+.evo-stone-slot.owned::before{
+  content:''; position:absolute; left:-7px; top:50%; width:40px; height:40px; margin-top:-20px;
+  border-radius:50%; z-index:0; pointer-events:none;
+  background:radial-gradient(circle, rgba(255,238,175,.96) 0%, rgba(255,222,130,.72) 38%, rgba(255,214,118,0) 72%);
+}
+.evo-stone-ico.dim{ opacity:1; }
+/* 다중 돌(이브이) 미보유 = 3돌 점선 실루엣 / 보유 시엔 위 단일 돌(.owned) 스타일을 그대로 쓴다 */
+.evo-stone-slot.multi{ gap:3px; }
+.evo-stone-slot.multi .evo-stone-ico{ width:19px; height:19px; }
+.evo-stone-lb{ display:block; }
+@media (max-width: 375px){
+  .evo-stone-slot{ font-size:11.5px; gap:3px; }
+  .evo-stone-slot.multi .evo-stone-ico{ width:18px; height:18px; }
+}
+/* 진화 팝업 */
+.modal.evo-modal{ max-width:430px; }
+.modal.evo-modal .modal-body{
+  position:relative; overflow-x:hidden; overflow-y:auto;
+  background: radial-gradient(circle at 50% 30%, #4B3F9E 0%, #2B235E 55%, #191338 100%);
+  border-color:#120D2E; color:#F4EEFF; box-shadow: inset 0 0 0 2px rgba(170,160,255,.22);
+  padding:12px 10px 12px;
+}
+.evo-stage{ position:relative; display:flex; align-items:center; justify-content:center; height:206px; margin:0 auto; }
+.evo-rays-clip{ position:absolute; inset:0; overflow:hidden; pointer-events:none; z-index:0; border-radius:4px; }
+.evo-rays{
+  position:absolute; left:50%; top:50%; width:300px; height:300px; transform:translate(-50%,-50%);
+  pointer-events:none; z-index:0;
+  background: repeating-conic-gradient(from 0deg, rgba(255,240,160,.30) 0deg 9deg, transparent 9deg 24deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  mask-image: radial-gradient(circle, #000 0%, transparent 68%);
+  animation: spinSlow 16s linear infinite;
+  opacity:0; transition: opacity .55s ease;
+}
+.evo-stage.lit .evo-rays{ opacity:1; }
+.evo-glow{
+  position:absolute; left:50%; top:50%; width:230px; height:230px; transform:translate(-50%,-50%);
+  border-radius:50%; pointer-events:none; z-index:1;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,240,170,.5) 36%, rgba(170,150,255,0) 70%);
+  opacity:0; transition: opacity .5s ease;
+}
+.evo-stage.lit .evo-glow{ opacity:1; animation: evoGlowPulse .9s ease-in-out infinite alternate; }
+@keyframes evoGlowPulse{ from{ transform:translate(-50%,-50%) scale(.85); opacity:.75; } to{ transform:translate(-50%,-50%) scale(1.12); opacity:1; } }
+.evo-poke{
+  position:relative; z-index:2; width:188px; height:auto;
+  filter: brightness(1) invert(0) drop-shadow(0 6px 0 rgba(10,5,40,.45)) drop-shadow(0 0 18px rgba(255,240,170,.55));
+  transition: filter .62s ease;
+}
+.evo-poke.evo-whiten{
+  filter: brightness(0) invert(1) drop-shadow(0 0 16px rgba(255,255,255,.95)) drop-shadow(0 0 44px rgba(210,190,255,.9));
+}
+/* 0.0~2.0s 쫄깃한 펄스: 하얗게(22%) → 살짝 풀리려다(36%) → 하얗게(52%) → 덜 풀림(64%) → 하얗게(74%) → 아주 살짝 풀림(82%) → 순백 고정(88~100%) */
+.evo-poke.evo-pulse{ animation: evoPulse 2s linear 1 both; will-change: filter; }
+@keyframes evoPulse{
+  0%   { filter: brightness(1) invert(0) drop-shadow(0 6px 0 rgba(10,5,40,.45)) drop-shadow(0 0 18px rgba(255,240,170,.55)); }
+  22%  { filter: brightness(0) invert(1) drop-shadow(0 0 20px rgba(255,255,255,.95)) drop-shadow(0 0 46px rgba(220,200,255,.92)); }
+  36%  { filter: brightness(.46) invert(.52) drop-shadow(0 2px 0 rgba(10,5,40,.22)) drop-shadow(0 0 18px rgba(255,248,210,.75)); }
+  52%  { filter: brightness(0) invert(1) drop-shadow(0 0 22px rgba(255,255,255,.98)) drop-shadow(0 0 50px rgba(220,200,255,.96)); }
+  64%  { filter: brightness(.22) invert(.76) drop-shadow(0 0 16px rgba(255,250,220,.82)) drop-shadow(0 0 30px rgba(215,200,255,.66)); }
+  74%  { filter: brightness(0) invert(1) drop-shadow(0 0 22px rgba(255,255,255,1)) drop-shadow(0 0 52px rgba(225,205,255,1)); }
+  82%  { filter: brightness(.08) invert(.91) drop-shadow(0 0 18px rgba(255,252,232,.9)) drop-shadow(0 0 36px rgba(220,205,255,.8)); }
+  88%, 100% { filter: brightness(0) invert(1) drop-shadow(0 0 24px rgba(255,255,255,1)) drop-shadow(0 0 58px rgba(230,210,255,1)); }
+}
+.evo-poke.evo-reveal{ animation: evoRevealPop .55s cubic-bezier(.2,1.5,.4,1); }
+@keyframes evoRevealPop{ 0%{ transform:scale(.86); opacity:.4; } 60%{ transform:scale(1.08); opacity:1; } 100%{ transform:scale(1); opacity:1; } }
+/* 화이트 플래시: 사각 박스 경계 없이 가장자리로 투명하게 번지는 라디얼 글로우 */
+.evo-flash{
+  position:absolute; inset:-10px; z-index:5; pointer-events:none; opacity:0; background-color:transparent;
+  background-image: radial-gradient(ellipse at 50% 50%, rgba(255,255,255,.98) 0%, rgba(255,253,240,.9) 20%, rgba(255,243,196,.62) 38%, rgba(215,200,255,.28) 56%, rgba(190,170,255,0) 72%);
+  transform:scale(.72);
+}
+.evo-flash.go{ animation: evoFlash .72s ease-out forwards; }
+@keyframes evoFlash{
+  0%{ opacity:0; transform:scale(.72); }
+  20%{ opacity:1; transform:scale(1); }
+  58%{ opacity:.55; transform:scale(1.06); }
+  100%{ opacity:0; transform:scale(1.12); }
+}
+.evo-sparks{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+.evo-spark{
+  position:absolute; left:50%; top:50%; width:8px; height:8px; margin:-4px 0 0 -4px; border-radius:50%;
+  background:#FFF8D0; box-shadow:0 0 8px 2px rgba(255,240,150,.95), 0 0 16px 4px rgba(200,180,255,.55);
+  animation: evoSparkFly .95s ease-out forwards; opacity:0;
+}
+@keyframes evoSparkFly{
+  0%{ transform:translate(0,0) scale(.4); opacity:0; }
+  18%{ opacity:1; }
+  100%{ transform:translate(var(--dx), var(--dy)) scale(1); opacity:0; }
+}
+.evo-name-row{
+  display:flex; align-items:center; justify-content:center; flex-wrap:wrap; gap:6px;
+  margin-top:2px; font-family:'Jua','Pretendard',sans-serif; font-weight:400;
+  font-size:20px; color:#FFF6D6; text-shadow:0 2px 0 #1A1038, 0 0 12px rgba(255,230,140,.35); line-height:1.25;
+}
+.evo-name.next{ color:#FFE27A; }
+.evo-name.next.multi{ font-size:15px; }
+.evo-name.old{ color:#D7CDFF; }
+.evo-arrow{ color:#B9A6FF; font-size:17px; }
+.evo-reqs{ display:flex; flex-direction:column; gap:6px; margin-top:10px; text-align:left; }
+.evo-req{
+  display:flex; align-items:center; gap:7px; padding:7px 9px; border-radius:6px;
+  background:rgba(20,14,50,.42); border:1.5px solid rgba(170,160,255,.22);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; line-height:1.3;
+}
+.evo-req.ok{ border-color:rgba(143,224,122,.55); }
+.evo-req.bad{ border-color:rgba(255,150,130,.45); }
+.evo-req-mark{
+  flex:0 0 auto; width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  font-family:'Pretendard',sans-serif; font-weight:800; font-size:12px; line-height:1;
+}
+.evo-req.ok .evo-req-mark{ background:linear-gradient(180deg,#A6EC8D,#4CB84E); color:#123514; }
+.evo-req.bad .evo-req-mark{ background:linear-gradient(180deg,#FFB09C,#DE4D38); color:#3A0F08; }
+.evo-req-lb{ flex:0 0 auto; white-space:nowrap; font-size:13px; color:#CFC4FF; }
+.evo-req-val{ flex:1 1 auto; min-width:0; display:flex; align-items:center; flex-wrap:wrap; gap:3px 5px; font-size:15px; color:#FFF6D6; }
+.evo-req.bad .evo-req-val{ color:#FFD9CF; }
+.evo-req-val b{ font-weight:400; font-size:15px; }
+.evo-req-val small{ flex:1 1 100%; font-family:'Pretendard',sans-serif; font-weight:700; font-size:11px; color:#B9AEE8; line-height:1.35; }
+.evo-req.bad .evo-req-val small{ color:#FFB9A8; }
+.evo-num{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:1.12em; letter-spacing:.02em; }
+.evo-req-stone-ico{ width:30px; height:30px; display:block; flex:0 0 auto; }
+.evo-req-stone-ico.dim{ filter: brightness(0) opacity(.35); }
+.evo-anim-msg{ margin-top:8px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:14.5px; color:#FFF2B8; text-shadow:0 1px 0 #1A1038; }
+.evo-anim-msg:empty{ display:none; }
+.evo-done-msg{ margin-top:4px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:19px; line-height:1.4; color:#FFF6D6; text-shadow:0 2px 0 #1A1038; word-break:keep-all; }
+.evo-done-msg b{ color:#FFE27A; font-weight:400; }
+.evo-done-msg .evo-done-name{ font-size:1.15em; }
+.evo-done-sub{ margin-top:4px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#CFC4FF; line-height:1.4; word-break:keep-all; }
+/* ♥가 혼자 다음 줄로 내려가지 않게 마지막 어절('다시 쌓아요 ♥')을 한 덩어리로 묶는다 */
+.evo-done-sub .evo-done-tail{ white-space:nowrap; }
+/* ── 풀스크린 진화 연출 오버레이 (뱃지 감상·알 획득과 같은 어두운 인디고/밤하늘 배경) ──
+   확인 모달(.modal.evo-modal)에서 [진화하기]를 누르면 모달은 닫히고 이 오버레이가 열린다.
+   0~2.0s 빛 수렴(evoConverge·안쪽 입자)+펄스 → 2.00s 전체화면 화이트 플래시 시작(0.17s 만에 피크 opacity 1)
+   → 2.17s 하얗게 덮인 순간 진화체 실루엣 교체·빛줄기/스파클 폭발 → 2.46s 실루엣 해제(0.32s) → 2.62s 완료 상태. */
+.evo-fs-overlay{
+  position:fixed; inset:0; z-index:148; overflow:hidden;
+  -webkit-tap-highlight-color:transparent; touch-action:manipulation; user-select:none; -webkit-user-select:none;
+  background-color:#07051A;
+  /* 진화 배경: 도트 밤하늘 + 중앙이 빛나는 원형 석조 제단(sprites/evo-bg.jpg, 워터마크 제거본).
+     기존 인디고·점무늬 배경은 이미지 뒤 폴백 레이어로 둔다(이미지가 뚫고 올라온다). */
+  background-image:
+    url(sprites/evo-bg.jpg),
+    radial-gradient(#fff 1px, transparent 1.6px),
+    radial-gradient(#FFE27A 1.2px, transparent 1.8px),
+    radial-gradient(#B9A6FF 1px, transparent 1.6px),
+    radial-gradient(circle at 50% 47%, rgba(120,100,220,.30) 0%, rgba(20,14,44,0) 56%),
+    radial-gradient(circle at 50% 47%, rgba(34,26,78,.88) 0%, rgba(11,8,30,.95) 58%, rgba(3,2,8,.985) 100%);
+  background-size: cover, 46px 42px, 62px 56px, 38px 50px, cover, cover;
+  background-position: center bottom, 4px 8px, 22px 26px, 12px 32px, center center, center center;
+  background-repeat: no-repeat, repeat, repeat, repeat, no-repeat, no-repeat;
+  -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px);
+  animation: evoFsIn .22s ease-out both;
+}
+.evo-fs-overlay.closing{ animation: evoFsOut .22s ease-in forwards; pointer-events:none; }
+@keyframes evoFsIn{ from{ opacity:0; } to{ opacity:1; } }
+@keyframes evoFsOut{ from{ opacity:1; } to{ opacity:0; } }
+/* 기존 점무늬 오버레이는 배경 이미지 뒤 레이어로 옮겼다(이미지 위에 겹쳐 보이지 않게 숨김) */
+.evo-fs-overlay::before{ display:none; }
+/* 완료 무대 가독성 스크림: 문구가 놓이는 화면 중단~하단을 은은하게 어둡게 깔아 밝은 제단 빛 위에서도 글자가 분명하게 보인다 */
+.evo-fs-overlay::after{
+  content:""; position:absolute; left:0; right:0; bottom:0; height:58%; pointer-events:none; z-index:3;
+  background: linear-gradient(180deg, rgba(8,6,22,0) 0%, rgba(8,6,22,.58) 20%, rgba(8,6,22,.86) 62%, rgba(8,6,22,.9) 100%);
+  opacity:0; transition: opacity .3s ease;
+}
+.evo-fs-overlay.done::after{ opacity:1; }
+/* 무대 중심 = 화면 정중앙 높이(45%). 제단 배경(빛나는 원 71.43%) 위에 얹지 않고 화면 중앙에 포켓몬을 두어
+   그 아래 완료 문구·칩·좋아! 버튼이 화면 위아래 여백 속에 균형 있게 놓인다(제단과 떨어져도 관계없음). */
+.evo-fs-center{
+  position:absolute; left:50%; top:45%; width:340px; height:340px; transform:translate(-50%,-50%);
+  display:flex; align-items:center; justify-content:center; pointer-events:none; z-index:4;
+}
+/* 16줄기 단일 골드빛 회전 빛줄기 (펄스 중엔 은은하게, 완료 때 1.0으로) */
+.evo-fs-rays{
+  position:absolute; left:50%; top:50%; width:310px; height:310px; border-radius:50%; pointer-events:none; z-index:0;
+  background: repeating-conic-gradient(from 0deg, rgba(255,240,160,.36) 0deg 7.5deg, rgba(255,240,160,0) 7.5deg 22.5deg);
+  -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.8) 26%, rgba(0,0,0,.36) 48%, rgba(0,0,0,0) 68%);
+  mask-image: radial-gradient(circle, rgba(0,0,0,.95) 0%, rgba(0,0,0,.8) 26%, rgba(0,0,0,.36) 48%, rgba(0,0,0,0) 68%);
+  animation: bscRaysSpin 16s linear infinite;
+  opacity:0; scale:.2;
+}
+/* 2.0s 교체 순간: 0~2.0s 숨겨 둔 빛줄기가 포켓몬 중심에서 바깥으로 확 터져 나온다
+   (회전은 transform=bscRaysSpin, 폭발 스케일은 별도 속성 scale=evoRaysBurst). */
+.evo-fs-overlay.burst .evo-fs-rays{ animation: bscRaysSpin 16s linear infinite, evoRaysBurst .42s cubic-bezier(.15,.9,.3,1) both; }
+@keyframes evoRaysBurst{ 0%{ scale:.2; opacity:0; } 60%{ opacity:.95; } 100%{ scale:1; opacity:.95; } }
+.evo-fs-overlay.done .evo-fs-rays{ opacity:.95; }
+/* 0~2.0s: 흰빛 후광이 바깥(1.9배)에서 포켓몬 중심(.15배)으로 빨려 들어간다 */
+.evo-fs-glow{
+  position:absolute; left:50%; top:50%; width:270px; height:270px; transform:translate(-50%,-50%) scale(1.9);
+  border-radius:50%; pointer-events:none; z-index:1;
+  background: radial-gradient(circle, rgba(255,255,255,.95) 0%, rgba(255,250,225,.68) 28%, rgba(255,240,170,.34) 50%, rgba(170,150,255,0) 72%);
+  opacity:0; animation: evoConverge 2s cubic-bezier(.4,.05,.6,.95) both;
+}
+@keyframes evoConverge{
+  0%{ transform:translate(-50%,-50%) scale(1.9); opacity:0; }
+  10%{ opacity:.85; }
+  70%{ opacity:.95; }
+  100%{ transform:translate(-50%,-50%) scale(.15); opacity:1; }
+}
+/* 2.0s: 모여든 빛이 중심에서 바깥으로 퍼져 나간다 */
+.evo-fs-overlay.burst .evo-fs-glow{ animation: evoGlowOut .5s ease-out both; }
+@keyframes evoGlowOut{ 0%{ transform:translate(-50%,-50%) scale(.15); opacity:1; } 100%{ transform:translate(-50%,-50%) scale(1.22); opacity:.85; } }
+.evo-fs-overlay.done .evo-fs-glow{ animation: evoFsGlowPulse .9s ease-in-out infinite alternate; }
+@keyframes evoFsGlowPulse{ from{ transform:translate(-50%,-50%) scale(.84); opacity:.5; } to{ transform:translate(-50%,-50%) scale(1.1); opacity:.9; } }
+/* 수렴하는 빛 고리 2겹: 바깥(1.9배)에서 포켓몬 중심(.15배)으로 빨려 들어간다 */
+.evo-fs-conv{
+  position:absolute; left:50%; top:50%; width:240px; height:240px; border-radius:50%; pointer-events:none; z-index:1;
+  border:2px solid rgba(255,255,255,.6);
+  box-shadow: 0 0 18px rgba(255,255,255,.6), inset 0 0 16px rgba(255,245,200,.5);
+  opacity:0; transform:translate(-50%,-50%) scale(1.9);
+  animation: evoConvergeRing 2s cubic-bezier(.4,.05,.6,.95) both;
+}
+.evo-fs-conv.c2{ animation-duration:1.86s; animation-delay:.14s; border-color:rgba(255,250,220,.42); box-shadow:0 0 22px rgba(255,246,200,.55), inset 0 0 14px rgba(220,205,255,.4); }
+@keyframes evoConvergeRing{
+  0%{ transform:translate(-50%,-50%) scale(1.9); opacity:0; }
+  12%{ opacity:.8; }
+  72%{ opacity:.55; }
+  100%{ transform:translate(-50%,-50%) scale(.15); opacity:0; }
+}
+.evo-fs-poke{
+  position:relative; z-index:2; width:204px; height:auto; display:block;
+  filter: brightness(1) invert(0) drop-shadow(0 6px 0 rgba(5,3,20,.5)) drop-shadow(0 0 20px rgba(255,240,170,.6));
+  transition: filter .32s ease;
+  will-change: filter;
+}
+.evo-fs-poke.evo-pulse{ animation: evoPulse 2s linear 1 both; }
+.evo-fs-poke.evo-whiten{
+  filter: brightness(0) invert(1) drop-shadow(0 0 18px rgba(255,255,255,.95)) drop-shadow(0 0 50px rgba(210,190,255,.92));
+}
+.evo-fs-sparks{ position:absolute; inset:0; z-index:3; pointer-events:none; }
+/* 0~2.0s 안쪽으로 모이는 흰색 빛 입자: 바깥(var(--dx),var(--dy))에서 시작해 중심(0,0)으로 빨려 들어간다 */
+.evo-spark.inward{
+  width:7px; height:7px; margin:-3.5px 0 0 -3.5px; background:#FFFFFF;
+  box-shadow:0 0 8px 2px rgba(255,255,255,.95), 0 0 16px 5px rgba(255,240,170,.7);
+  animation: evoSparkIn .8s cubic-bezier(.45,.05,.7,.45) both;
+}
+@keyframes evoSparkIn{
+  0%{ transform:translate(var(--dx), var(--dy)) scale(.85); opacity:0; }
+  14%{ opacity:1; }
+  78%{ opacity:.95; }
+  100%{ transform:translate(0, 0) scale(.3); opacity:0; }
+}
+/* 2.0s 전체화면 화이트 플래시: 사각 경계 없이 화면 전체에 부드럽게 번지는 라디얼 */
+.evo-fs-flash{
+  position:absolute; inset:0; z-index:6; pointer-events:none; opacity:0; background-color:transparent;
+  background-image: radial-gradient(ellipse at 50% 47%, rgba(255,255,255,1) 0%, rgba(255,253,240,.98) 26%, rgba(255,243,196,.88) 48%, rgba(215,200,255,.5) 68%, rgba(190,170,255,.14) 84%, rgba(190,170,255,0) 100%);
+  transform:scale(.8);
+}
+.evo-fs-flash.go{ animation: evoFsFlash .50s linear forwards; }
+/* 2.00s 시작 → 26%(+0.13s) opacity 1 피크(애니메이션 시작 지연 고려 시 ≈2.16~2.18s) → 46%까지 유지(2.23s) → 74% .5 → 2.50s 소멸.
+   교체는 플래시가 opacity ≥ 0.985에 닿는 프레임(≈2.17s)에 일어난다. */
+@keyframes evoFsFlash{
+  0%{ opacity:0; transform:scale(.8); }
+  26%{ opacity:1; transform:scale(1); }
+  46%{ opacity:1; transform:scale(1); }
+  74%{ opacity:.5; transform:scale(1.03); }
+  100%{ opacity:0; transform:scale(1.07); }
+}
+/* 완료 문구 영역: 포켓몬 아래 고정 위치(레이아웃 밀림 없음). 포켓몬 중심 45% 아래 calc(46% + 128px)(≈60~62%)에서 시작 */
+.evo-fs-done{
+  position:absolute; left:50%; top:calc(46% + 128px); transform:translateX(-50%);
+  width:min(92vw, 400px); z-index:5; display:flex; flex-direction:column; align-items:center; pointer-events:none;
+  text-align:center;
+}
+.evo-fs-done .evo-done-msg{ margin-top:0; width:100%; text-align:center; margin-left:auto; margin-right:auto; text-shadow:0 2px 0 #1A1038, 0 0 10px rgba(8,6,26,.9); }
+.evo-fs-done .evo-done-sub{ width:100%; text-align:center; margin-left:auto; margin-right:auto; text-shadow:0 1px 0 #1A1038, 0 0 8px rgba(8,6,26,.9); color:#E3D8FF; }
+.evo-fs-done .evo-fs-ok{ margin-top:8px; width:min(80vw, 280px); min-height:44px; pointer-events:auto; }
+.evo-fs-done .evo-fs-hint{ margin-top:5px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1.3; color:#CFC4FF; opacity:0; }
+.evo-fs-done .evo-fs-hint.in{ opacity:.85; }
+/* 완료 상태 페이드인: opacity + translateY (0.42s ease) */
+.evo-fade{ opacity:0; transform:translateY(8px); transition: opacity .28s ease, transform .28s ease; will-change:opacity, transform; }
+.evo-fade.in{ opacity:1; transform:translateY(0); }
+/* 진화 완료 무대 뒤 황금 후광 + 주황·금빛 파티클 폭죽(뱃지 감상 .gfx-epic 재사용, 무대 중앙 기준) */
+.evo-done-fx{
+  position:absolute; left:50%; top:50%; width:0; height:0; z-index:1; pointer-events:none;
+  opacity:0; transform:scale(.82);
+  transition: opacity .28s ease, transform .36s cubic-bezier(.2,1.25,.4,1);
+}
+.evo-done-fx.in{ opacity:1; transform:scale(1); }
+.evo-fs-overlay .evo-done-fx .gfx{ z-index:1; }
+.evo-fs-overlay .evo-done-fx .gfx-halo{
+  width:260px; height:260px; margin:-130px 0 0 -130px;
+  background: radial-gradient(circle, rgba(255,244,190,.58) 0%, rgba(255,220,110,.40) 34%, rgba(255,196,70,.17) 56%, rgba(255,190,60,0) 74%);
+  animation: evoDoneHaloPulse 2.4s ease-in-out infinite;
+}
+@keyframes evoDoneHaloPulse{ 0%,100%{ transform:scale(.9); opacity:.62; } 50%{ transform:scale(1.1); opacity:.95; } }
+.evo-fs-overlay .evo-done-fx .gfx-ring{ width:210px; height:210px; margin:-105px 0 0 -105px; animation-duration:1.9s; }
+.evo-done-chips{ justify-content:center; margin-top:6px; }
+/* 내 포켓몬 카드: 하단 [★ 대표(로 지정)][진화] 묶음 · 포켓몬 이미지 박스 좌하단 진화의 돌 슬롯 */
+.care-foot .cf-left{ gap:5px; }
+.care-foot .btn.care-evo{ min-height:36px; padding:5px 9px; font-size:12.5px; }
+.care-foot .cf-left .btn.set-partner{ white-space:nowrap; }
+.mon-sprite .evo-stone-slot{ left:0; bottom:0; transform:scale(.88); transform-origin:left bottom; z-index:2; }
+@media (max-width: 375px){
+  .care-foot{ gap:6px; padding-left:6px; padding-right:6px; }
+  .care-foot .cf-left{ gap:4px; }
+  .care-foot .btn.care-evo{ padding:5px 7px; font-size:12px; }
+  .care-foot .cf-left .btn.set-partner{ padding:5px 7px; font-size:11.5px; }
+  .care-foot .cf-btns{ gap:3px; }
+  .care-foot .cf-btns .btn.xs{ padding:5px 6px; font-size:11.5px; }
+  .care-foot .cf-btns .btn.xs.prof-btn{ padding:5px 5px; font-size:11px; }
+}
 
 </style>
 </head>
@@ -2537,11 +2983,25 @@ const GRADES = {
   advanced: { name:'고급', color:'#3F86E0', base:80,   hatchMs: 60 * 60 * 1000,  hatch:{ normal:0.20, advanced:0.65, rare:0.14, epic:0.01 }, desc:'중간 진화·준희귀 포켓몬이 주로 태어나요' },
   rare:     { name:'희귀', color:'#8E5CD9', base:200,  hatchMs: 150 * 60 * 1000, hatch:{ advanced:0.15, rare:0.70, epic:0.13, legend:0.02 }, desc:'스타팅 최종진화·강력한 포켓몬이 주로 태어나요' },
   epic:     { name:'레어', color:'#E9791F', base:500,  hatchMs: 240 * 60 * 1000, hatch:{ rare:0.20, epic:0.72, legend:0.08 }, desc:'600족·화석·특수 포켓몬이 주로 태어나요' },
-  legend:   { name:'전설', color:'#E8A400', base:2000, hatchMs: 360 * 60 * 1000, hatch:{ epic:0.20, legend:0.80 }, desc:'전설의 포켓몬이 태어나는 황금 알!' }
+  legend:   { name:'전설', color:'#E8A400', base:2000, hatchMs: 360 * 60 * 1000, hatch:{ epic:0.20, legend:0.80 }, desc:'전설의 포켓몬이 태어나는 황금 알!' },
+  /* 프리즘 알(히든 등급 · 0.001%): 부화 12시간 · 원하는 포켓몬 1마리 지정 부화 ·
+     상점 확률표와 랜덤 알 썸네일 어디에도 노출하지 않는다. */
+  prism:    { name:'프리즘', color:'#C9A8FF', base:5000, hatchMs: 12 * 3600 * 1000, hatch:{}, desc:'원하는 포켓몬 1마리를 골라 부화시키는 무지개빛 알!' }
 };
+/* 등급 순서(일반~전설 5단계). 프리즘은 여기 넣지 않는다 — rollSpeciesForEgg의 영양제(+15%) 1단계 업그레이드가
+   GRADE_ORDER[gi + 1]로 오르는데, 넣으면 전설→프리즘이 15% 확률로 떠 버리기 때문이다. */
 const GRADE_ORDER = ['normal','advanced','rare','epic','legend'];
-/* 랜덤 알(100금화): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 2% */
-const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.02 } };
+/* 내부 알 추첨 전용 순서: 전설 다음 맨 끝에 숨은 프리즘 알 */
+const EGG_GRADE_ORDER = GRADE_ORDER.concat(['prism']);
+const PRISM_WEIGHT = 0.00001;                 // 프리즘 알 0.001% (전설 1.999% / 4.999%에서 0.001% 차감)
+/* 랜덤 알(100금화): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 1.999% · 프리즘 0.001%.
+   상점 공개 확률표는 Math.round(weights*100)로 기존처럼 2% / 5%만 보여 주고 프리즘 행은 없다(히든 알). */
+const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.01999, prism:0.00001 } };
+/* 고급 알(2,000금화 · 어른 모드 전용): 일반 없이 고급 50% · 희귀 30% · 레어 15% · 전설 4.999% · 프리즘 0.001%.
+   오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.99999로 정규화하고 프리즘 0.001%는 그대로 유지한다
+   (공개 확률표에는 기본 확률만 표시) */
+const GACHA_PREMIUM = { price:2000, weights:{ normal:0, advanced:0.50, rare:0.30, epic:0.15, legend:0.04999, prism:0.00001 } };
+const GACHA_PREMIUM_PROF_EXCLUDE = { normal:true, advanced:true };
 
 const ITEMS = {
   booster: { name:'촉진제',     reduce:90, luck:0,    price:150, desc:'부화 시간 -90분' },
@@ -2577,6 +3037,94 @@ const HUNT_GOLD = {                            // 등급별 사냥 골드 기본
   legend:   [200, 300]
 };
 const HUNT_ITEM_ORDER = ['feed','blanket','vitamin','booster'];
+
+/* ── 진화 시스템 ──
+   다음 진화체가 있는 1세대 70종: 통신교환 진화 4종은 만능의돌 + 골드,
+   그 외 52종은 골드만, 진화의 돌이 필요한 14종은 해당 돌 + 골드(이브이는 물·천둥·불꽃 중 1종).
+   진화 전 종의 등급으로 비용을 정한다. */
+const EVO_STONES = {
+  fire:    { name:'불꽃의돌', src:'sprites/stone-fire.png',    empty:'sprites/stone-fire-empty.png' },
+  water:   { name:'물의돌',   src:'sprites/stone-water.png',   empty:'sprites/stone-water-empty.png' },
+  thunder: { name:'천둥의돌', src:'sprites/stone-thunder.png', empty:'sprites/stone-thunder-empty.png' },
+  moon:    { name:'달의돌',   src:'sprites/stone-moon.png',    empty:'sprites/stone-moon-empty.png' },
+  leaf:    { name:'리프의돌', src:'sprites/stone-leaf.png',    empty:'sprites/stone-leaf-empty.png' },
+  omni:    { name:'만능의돌', src:'sprites/stone-omni.png',    empty:'sprites/stone-omni-empty.png' }
+};
+const EVO_STONE_ORDER = ['fire','water','thunder','moon','leaf','omni'];
+const EVO_GOLD = { normal:1500, advanced:2000, rare:2500, epic:3000 };
+const EVO_STONE_CHANCE = 0.2;                 // 사냥 보상에 더해 진화의 돌을 주워 올 확률 20%
+const EVOLUTIONS = {
+  1:{ to:2 },
+  2:{ to:3 },
+  4:{ to:5 },
+  5:{ to:6 },
+  7:{ to:8 },
+  8:{ to:9 },
+  10:{ to:11 },
+  11:{ to:12 },
+  13:{ to:14 },
+  14:{ to:15 },
+  16:{ to:17 },
+  17:{ to:18 },
+  19:{ to:20 },
+  21:{ to:22 },
+  23:{ to:24 },
+  25:{ to:26, stone:'thunder' },   // 25 → 26
+  27:{ to:28 },
+  29:{ to:30 },
+  30:{ to:31, stone:'moon' },   // 30 → 31
+  32:{ to:33 },
+  33:{ to:34, stone:'moon' },   // 33 → 34
+  35:{ to:36, stone:'moon' },   // 35 → 36
+  37:{ to:38, stone:'fire' },   // 37 → 38
+  39:{ to:40, stone:'moon' },   // 39 → 40
+  41:{ to:42 },
+  43:{ to:44 },
+  44:{ to:45, stone:'leaf' },   // 44 → 45
+  46:{ to:47 },
+  48:{ to:49 },
+  50:{ to:51 },
+  52:{ to:53 },
+  54:{ to:55 },
+  56:{ to:57 },
+  58:{ to:59, stone:'fire' },   // 58 → 59
+  60:{ to:61 },
+  61:{ to:62, stone:'water' },   // 61 → 62
+  63:{ to:64 },
+  64:{ to:65, stone:'omni' },   // 윤겔라 → 후딘 (통신교환)
+  66:{ to:67 },
+  67:{ to:68, stone:'omni' },   // 근육몬 → 괴력몬 (통신교환)
+  69:{ to:70 },
+  70:{ to:71, stone:'leaf' },   // 70 → 71
+  72:{ to:73 },
+  74:{ to:75 },
+  75:{ to:76, stone:'omni' },   // 데구리 → 딱구리 (통신교환)
+  77:{ to:78 },
+  79:{ to:80 },
+  81:{ to:82 },
+  84:{ to:85 },
+  86:{ to:87 },
+  88:{ to:89 },
+  90:{ to:91, stone:'water' },   // 90 → 91
+  92:{ to:93 },
+  93:{ to:94, stone:'omni' },   // 고우스트 → 팬텀 (통신교환)
+  96:{ to:97 },
+  98:{ to:99 },
+  100:{ to:101 },
+  102:{ to:103, stone:'leaf' },   // 102 → 103
+  104:{ to:105 },
+  109:{ to:110 },
+  111:{ to:112 },
+  116:{ to:117 },
+  118:{ to:119 },
+  120:{ to:121, stone:'water' },   // 120 → 121
+  129:{ to:130 },
+  138:{ to:139 },
+  140:{ to:141 },
+  147:{ to:148 },
+  148:{ to:149 },
+  133:{ variants:[{stone:'water',to:134},{stone:'thunder',to:135},{stone:'fire',to:136}] }   // 이브이 → 샤미드/쥬피썬더/부스터
+};
 
 /* ── 어른 모드(adult) 전용: 매일 반복 퀘스트 6종 (매일 0시 초기화 · 완료 기록은 보존) ── */
 const ADULT_QUESTS = [
@@ -2679,7 +3227,7 @@ function slotTimeText(rem, dur){
 /* 알의 전체 부화 시간(ms). 새 알은 hatchTotalMs를 갖고, 예전 알은 시작~끝 간격으로 안전하게 계산한다. */
 function eggTotalMs(egg){
   if (!egg) return EGG_MS;
-  if (Number.isFinite(egg.hatchTotalMs) && egg.hatchTotalMs > 0) return egg.hatchTotalMs;
+  if (Number.isFinite(egg.hatchTotalMs) && egg.hatchTotalMs >= 0) return egg.hatchTotalMs;   // 0 = 예전 프리즘 알(즉시 부화 · 구세이브 호환)
   return Math.max(1, (egg.endsAt || 0) - (egg.startedAt || 0));
 }
 /* 남은 시간과 진행률(%)을 항상 전체 부화 시간(hatchTotalMs) 기준으로 계산한다.
@@ -2692,6 +3240,7 @@ function eggProgress(egg, now){
 }
 /* 부화 시간 표기: 30분, 1시간, 2시간 30분, 4시간, 6시간 */
 function hatchTimeLabel(ms){
+  if (!(ms > 0)) return '즉시';          // 예전 프리즘 알(hatchMs 0): 획득 즉시 부화 (구세이브 호환)
   const totalMin = Math.round(ms / 60000);
   const h = Math.floor(totalMin / 60), m = totalMin % 60;
   if (h <= 0) return m + '분';
@@ -2722,6 +3271,53 @@ function saleValue(sp, points){
 }
 function releaseValue(sp, points){
   return Math.max(1, Math.round(GRADES[sp.grade].base * stageInfo(points, sp.grade).mult));
+}
+
+/* ───────────────────────── 진화 도우미 ───────────────────────── */
+function evoHasStoneNeed(id){ var e = EVOLUTIONS[id]; return !!(e && (e.stone || e.variants)); }
+function evoAllowedStones(id){
+  var e = EVOLUTIONS[id];
+  if (!e) return [];
+  if (e.variants) return e.variants.map(function(v){ return v.stone; });
+  return e.stone ? [e.stone] : [];
+}
+function evoStoneName(key){ return (EVO_STONES[key] && EVO_STONES[key].name) || '진화의돌'; }
+function evoGoldCost(id){ var sp = SP[id]; return (sp && EVO_GOLD[sp.grade]) || 0; }
+function evoHeldStone(item){
+  if (!item || !item.evoStone) return null;
+  return EVO_STONES[item.evoStone] ? item.evoStone : null;
+}
+function evoTargetId(item){
+  var e = item && EVOLUTIONS[item.id];
+  if (!e) return 0;
+  if (e.variants){
+    var v = e.variants.find(function(x){ return x.stone === item.evoStone; });
+    return v ? v.to : 0;
+  }
+  return e.to || 0;
+}
+/* 진화 가능 여부와 팝업에 보여 줄 재료 상태를 한 번에 계산한다. */
+function evoState(item){
+  var sp = item && SP[item.id];
+  var e = item && EVOLUTIONS[item.id];
+  if (!sp || !e) return null;
+  var max = gradeMaxPts(sp.grade);
+  var cur = Math.min(max, Math.max(0, item.intimacy || 0));
+  var si = stageInfo(cur, sp.grade);
+  var cost = evoGoldCost(item.id);
+  var stoneNeed = evoHasStoneNeed(item.id);
+  var allowed = evoAllowedStones(item.id);
+  var held = evoHeldStone(item);
+  var stoneOk = !stoneNeed || (!!held && allowed.indexOf(held) >= 0);
+  var target = evoTargetId(item);
+  var huntBusy = isHuntBusy(item);
+  var locked = !!item.locked;
+  var intimacyOk = cur >= max;
+  var goldOk = (S.coins || 0) >= cost;
+  var ok = !!(intimacyOk && goldOk && stoneOk && target && !huntBusy && !locked);
+  return { sp:sp, spec:e, max:max, cur:cur, si:si, cost:cost, stoneNeed:stoneNeed,
+           allowed:allowed, held:held, stoneOk:stoneOk, target:target,
+           huntBusy:huntBusy, locked:locked, intimacyOk:intimacyOk, goldOk:goldOk, ok:ok };
 }
 
 /* ───────────────────────── 픽셀 아이콘 SVG ───────────────────────── */
@@ -2778,6 +3374,7 @@ const SFX = (function(){
     if (!a) return false;
     const scale = (typeof volumeScale === 'number' && isFinite(volumeScale)) ? Math.max(0, Math.min(1, volumeScale)) : 1;
     try {
+      try { a.muted = false; } catch(e){}   // prime()이 남긴 무음 상태가 있으면 되돌린다
       a.currentTime = 0;
       try { a.volume = Math.max(0, Math.min(1, SFX_BASE_VOL * scale)); } catch(e){}
       const p = a.play();
@@ -2785,6 +3382,27 @@ const SFX = (function(){
       if (BGM_DUCK_KEYS[key]) BGM.duck(a);   // 큰 효과음 재생 중엔 BGM 볼륨을 낮췄다가 끝나면 복귀
       return true;
     } catch(e){ return false; }
+  }
+  /* prime(key): 클릭 제스처(사용자 손가락) 안에서 호출해 오디오 엘리먼트의 재생 잠금만 풀어 두고 소리는 내지 않는다.
+     모바일 Safari/WebView는 제스처 밖(타이머·rAF 뒤)의 첫 play()를 막을 수 있어서, 제스처 안에서 음소거로 한 번 재생했다가
+     곧바로 멈춰 둔다. 이후 같은 엘리먼트를 타이머 안에서 SFX.play()로 재생해도 소리가 막히지 않는다. */
+  function prime(key){
+    if (muted) return false;
+    const a = pool[key];
+    if (!a) return false;
+    try {
+      const v = a.volume;
+      a.muted = true;
+      a.currentTime = 0;
+      a.volume = Math.max(0, Math.min(1, v));
+      const stop = function(){
+        try { a.pause(); a.currentTime = 0; a.muted = false; } catch(e){}
+      };
+      const p = a.play();
+      if (p && typeof p.then === 'function') p.then(stop, function(){ try { a.muted = false; } catch(e){} });
+      else stop();
+      return true;
+    } catch(e){ try { a.muted = false; } catch(e2){} return false; }
   }
   function isMuted(){ return muted; }
   function syncBtn(){
@@ -2803,11 +3421,11 @@ const SFX = (function(){
     BGM.onMuteChange();   // 음소거 토글을 BGM에도 즉시 반영
   }
   function toggle(){ setMuted(!muted); return muted; }
-  return { play: play, isMuted: isMuted, setMuted: setMuted, toggle: toggle, sync: syncBtn };
+  return { play: play, prime: prime, isMuted: isMuted, setMuted: setMuted, toggle: toggle, sync: syncBtn };
 })();
-/* 레어(epic)·전설(legend)은 rare 효과음, 그 외 등급은 normal 효과음 */
+/* 레어(epic)·전설(legend)·프리즘(prism)은 rare 효과음, 그 외 등급은 normal 효과음 */
 function sfxForGrade(kind, grade){
-  return (grade === 'epic' || grade === 'legend') ? (kind + '-rare') : (kind + '-normal');
+  return (grade === 'epic' || grade === 'legend' || grade === 'prism') ? (kind + '-rare') : (kind + '-normal');
 }
 
 /* ───────────────────────── 배경음악 (체육관·포켓몬 센터 BGM · sfx/bgm-*.mp3 교차 재생 1→2→1→2…) ───────────────────────── */
@@ -3068,8 +3686,9 @@ function typeChips(sp){
 }
 
 /* ───────────────────────── 알 스프라이트 (생성된 도트 PNG) ───────────────────────── */
-const EGG_IMG = { normal:'sprites/egg-1.png', advanced:'sprites/egg-2.png', rare:'sprites/egg-3.png', epic:'sprites/egg-4.png', legend:'sprites/egg-5.png' };
-/* 랜덤 알 썸네일 1초 순환: sprites/egg-1~5.png(일반·고급·희귀·레어·전설) 전부를 1,000ms마다 한 장씩 교체 */
+const EGG_IMG = { normal:'sprites/egg-1.png', advanced:'sprites/egg-2.png', rare:'sprites/egg-3.png', epic:'sprites/egg-4.png', legend:'sprites/egg-5.png', prism:'sprites/egg-prism.png' };
+/* 랜덤 알 썸네일 1초 순환: sprites/egg-1~5.png(일반·고급·희귀·레어·전설)만 1,000ms마다 한 장씩 교체.
+   프리즘 알은 히든 알이라 상점 썸네일 순환에 넣지 않는다. */
 const EGG_CYCLE_SRCS = [EGG_IMG.normal, EGG_IMG.advanced, EGG_IMG.rare, EGG_IMG.epic, EGG_IMG.legend];
 let eggCycleTimer = null;
 let eggCycleIdx = 0;
@@ -3101,12 +3720,12 @@ function starSvg(grade){
 }
 
 /* 포켓몬 151종은 8장의 스프라이트 시트(5x4, 96px)로 묶어 로컬 상대경로로 불러온다. */
-function spriteHtml(id, cls, extraStyle){
+function spriteHtml(id, cls, extraStyle, elId){
   const k = (id - 1) % 20;
   const sheet = Math.floor((id - 1) / 20) + 1;
   const px = (k % 5) * 25;                       // col * 100 / (5-1)
   const py = Math.floor(k / 5) * (100 / 3);      // row * 100 / (4-1)
-  return '<span class="px-sprite ' + (cls || '') + '" style="--bg:url(sprites/sheet' + sheet + '.png);--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
+  return '<span class="px-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' style="--bg:url(sprites/sheet' + sheet + '.png);--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
 }
 
 /* ───────────────────────── 상태 ───────────────────────── */
@@ -3121,6 +3740,16 @@ let dexFilter = 'all';
 let saveTimer = null;
 let lastSceneBgFile = null;
 const readyNotified = new Set();
+/* 사냥 시간 종료(사냥 중 → 사냥 완료)를 딱 한 번만 알리기 위한 uid 집합.
+   이미 완료 상태로 시작한 포켓몬도 init에서 채워 둔다. */
+const huntDoneSeen = new Set();
+function syncHuntDoneSeen(){
+  huntDoneSeen.clear();
+  const now = Date.now();
+  (S && S.slots || []).forEach(function(x){
+    if (x && x.type === 'pokemon' && x.huntUntil && x.huntUntil <= now) huntDoneSeen.add(x.uid);
+  });
+}
 /* 오박사 인트로(신규 유저 온보딩) 상태 — 진행 중에는 세이브를 덮어쓰지 않는다 */
 let intro = null;
 let introSaveLocked = false;
@@ -3173,10 +3802,11 @@ function loadState(){
     // 시작~끝 간격을 전체 시간으로 보존한다(예전에는 아이템을 써도 이 간격이 줄어들었음).
     s.slots.forEach(function(x){
       if (!x || x.type !== 'egg') return;
-      if (!Number.isFinite(x.hatchTotalMs) || x.hatchTotalMs <= 0){
+      if (!GRADES[x.grade]) x.grade = 'normal';
+      // 예전 프리즘 알(hatchTotalMs 0 = 즉시 부화)은 0을 그대로 보존한다(구세이브 호환)
+      if (!Number.isFinite(x.hatchTotalMs) || (x.hatchTotalMs <= 0 && !(x.grade === 'prism' && x.hatchTotalMs === 0))){
         x.hatchTotalMs = Math.max(1, (Number.isFinite(x.endsAt) ? x.endsAt : 0) - (Number.isFinite(x.startedAt) ? x.startedAt : 0));
       }
-      if (!GRADES[x.grade]) x.grade = 'normal';
       if (!Number.isFinite(x.startedAt)) x.startedAt = Date.now();
       if (!Number.isFinite(x.endsAt)) x.endsAt = x.startedAt + x.hatchTotalMs;
     });
@@ -3188,6 +3818,8 @@ function loadState(){
         if (typeof x.locked !== 'boolean') x.locked = false;
         if (typeof x.pokeDay !== 'string') x.pokeDay = '';
         if (!Number.isFinite(x.pokeToday)) x.pokeToday = 0;
+        // 진화의 돌은 해당 개체 귀속 — 알 수 없는 값이거나 돌이 필요 없는 종이면 정리
+        if (x.evoStone != null && (!EVO_STONES[x.evoStone] || !evoHasStoneNeed(x.id))) x.evoStone = null;
       }
     });
     s.inventory = Object.assign({ booster:0, vitamin:0, blanket:0, feed:0 }, s.inventory || {});
@@ -3317,24 +3949,38 @@ function claimHunt(item){
   if (!sp) { item.huntUntil = 0; return null; }
   const si = stageInfo(item.intimacy, sp.grade);
   const reward = rollHuntReward(sp, si.idx);
+  // 사냥 보너스: 진화의 돌이 필요한 포켓몬이 아직 돌을 갖지 않았으면 20% 확률로 돌 1개를 더 주워 온다.
+  let stoneDrop = null;
+  if (evoHasStoneNeed(sp.id) && !evoHeldStone(item) && Math.random() < EVO_STONE_CHANCE){
+    const allowed = evoAllowedStones(sp.id);
+    stoneDrop = allowed[Math.floor(Math.random() * allowed.length)] || null;
+    if (stoneDrop) item.evoStone = stoneDrop;
+  }
   item.huntUntil = 0;
+  huntDoneSeen.delete(item.uid);
   delete item.huntStartedAt;
   delete S.cooldowns[item.uid + ':hunt'];
   const nm = esc(sp.name);
+  let msg;
   if (reward.type === 'gold'){
     S.coins += reward.gold;
     S.stats.earned += reward.gold;
-    showToast(nm + josa(sp.name, '이', '가') + ' 사냥에서 ' + fmtNum(reward.gold) + '금화를 가져왔어요!', 'good');
+    msg = nm + josa(sp.name, '이', '가') + ' 사냥에서 ' + fmtNum(reward.gold) + '금화를 가져왔어요!';
   } else {
     S.inventory[reward.item] = (S.inventory[reward.item] || 0) + reward.count;
-    showToast(nm + josa(sp.name, '이', '가') + ' 사냥에서 ' + ITEMS[reward.item].name + ' ' + fmtNum(reward.count) + '개를 가져왔어요!', 'good');
+    msg = nm + josa(sp.name, '이', '가') + ' 사냥에서 ' + ITEMS[reward.item].name + ' ' + fmtNum(reward.count) + '개를 가져왔어요!';
   }
+  showToast(msg, 'good');
   updateHeader(true);
   scheduleSave(true);
-  // 현재 보고 있는 화면 갱신 (상세 모달이면 모달 다시 그리기)
-  if (isModalOpen() && modalOpts && modalOpts.detailUid === item.uid){ openDetail(item.uid); }
+  // 현재 보고 있는 화면 갱신 (상세 모달이면 팝업을 다시 만들지 않고 제자리에서만 갱신)
+  if (isModalOpen() && modalOpts && modalOpts.detailUid === item.uid){
+    if (!syncDetailHuntDom(item)) openDetail(item.uid);
+  }
   else if (currentTab === 'care') renderCare();
   else if (currentTab === 'home') renderHome();
+  // 진화의 돌을 주워 왔으면 알 획득과 같은 풀스크린 연출을 띄운다 — 돌 안내 문구가 연출 안에 있으므로 토스트에는 기본 사냥 보상만 남긴다.
+  if (stoneDrop) openStoneGetOverlay(stoneDrop);
   return reward;
 }
 /* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤 1~6개.
@@ -3399,7 +4045,9 @@ function getSelEgg(){
 function getPendingCount(){ return S.missions.filter(m => m.status === 'pending').length; }
 function makeEgg(grade){
   const now = Date.now();
-  const total = (GRADES[grade] && GRADES[grade].hatchMs) || EGG_MS;
+  const g = GRADES[grade];
+  /* 모든 등급에 hatchMs가 숫자로 정의돼 있다(프리즘 알 12시간 포함) — || 로 EGG_MS가 덮이지 않게 Number.isFinite로 구분한다 */
+  const total = (g && Number.isFinite(g.hatchMs)) ? g.hatchMs : EGG_MS;
   return { type:'egg', uid:uid(), grade:grade, startedAt:now, endsAt:now + total, hatchTotalMs:total, luck:0 };
 }
 function ensureMissionLog(){
@@ -4137,7 +4785,7 @@ function careCardHtml(item){
   }).join('');
   return '<div class="mon-frame care-item' + (isPartner ? ' is-partner' : '') + (item.locked ? ' is-locked' : '') + ' fx-anchor" data-care-card="' + item.uid + '" data-uid="' + item.uid + '">'
     + '<div class="mon-card">'
-    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
+    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + evoStoneSlotHtml(item) + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
     +   '<div class="mon-info">'
     +     '<div class="c-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
@@ -4160,6 +4808,7 @@ function careCardHtml(item){
     +     (isPartner
             ? '<button type="button" class="btn xs set-partner is-pressed" data-act="set-partner" data-uid="' + item.uid + '" aria-pressed="true" disabled>★ 대표</button>'
             : '<button type="button" class="btn xs primary set-partner" data-act="set-partner" data-uid="' + item.uid + '" aria-pressed="false">★ 대표로 지정</button>')
+    +     (EVOLUTIONS[sp.id] ? '<button type="button" class="btn xs evo-act care-evo' + (evoState(item).ok ? ' ready' : '') + '" data-act="evo-open" data-uid="' + item.uid + '">진화</button>' : '')
     +   '</div>'
     +   '<div class="cf-btns">'
     +     '<button type="button" class="btn xs wood2" data-act="release-poke" data-uid="' + item.uid + '"' + ((isPartner || huntBusy || item.locked) ? ' disabled' : '') + '>방목</button>'
@@ -4198,11 +4847,12 @@ function renderCare(){
     const rem = pr.rem;
     const ready = rem <= 0;
     const pct = pr.pct;
+    const isPrism = egg.grade === 'prism';      // 프리즘 알: 12시간 부화 · 원하는 포켓몬 1마리 지정
     incHtml = '<div class="incubator" id="incubator">'
       + '<div class="inc-window"><div class="inc-stage">'
       +   '<img class="inc-bg" src="sprites/incubator-bg.png" alt="" aria-hidden="true" draggable="false">'
       +   eggSvg(egg.grade, 'inc-egg' + (ready ? ' ready' : ''))
-      +   '<div class="timer-pill" data-egg-timer="' + egg.uid + '">' + fmtTime(rem) + '</div>'
+      +   '<div class="timer-pill" data-egg-timer="' + egg.uid + '">' + (pr.total <= 0 ? '즉시' : fmtTime(rem)) + '</div>'
       + '</div></div>'
       + '<div class="progress-wrap"><img class="progress-egg" src="' + (EGG_IMG[egg.grade] || EGG_IMG.normal) + '" alt="" aria-hidden="true" draggable="false">'
       +   '<div class="progress-track"><i class="progress-fill" data-egg-fill="' + egg.uid + '" style="width:' + pct + '%"></i></div>'
@@ -4211,7 +4861,7 @@ function renderCare(){
       +   (egg.luck > 0 ? '<span class="chip luck">✦ 영양제 행운 +' + Math.round(egg.luck * 100) + '%</span>' : '')
       + '</div>'
       + (ready
-          ? '<div class="ready-wrap"><button type="button" class="btn green btn-hatch" data-act="hatch" data-uid="' + egg.uid + '">부화하기!</button><span class="ready-note">알이 부화할 준비가 됐어요!</span></div>'
+          ? '<div class="ready-wrap"><button type="button" class="btn green btn-hatch" data-act="hatch" data-uid="' + egg.uid + '">부화하기!</button><span class="ready-note">' + (isPrism ? '원하는 포켓몬을 골라 부화할 수 있어요!' : '알이 부화할 준비가 됐어요!') + '</span></div>'
           : '<div class="inc-note">시간이 다 되면 \'부화하기\' 버튼이 열려요</div>')
       + '</div>';
   }
@@ -4309,6 +4959,7 @@ function doCare(kind, uid){
   if (kind === 'hunt'){
     target.huntUntil = now + HUNT_MS;
     target.huntStartedAt = now;
+    huntDoneSeen.delete(target.uid);              // 새 사냥 시작: 종료 안내를 다시 받을 수 있게
     extra = ' · 10분 뒤 보상과 함께 돌아와요';
   }
   if (kind === 'feed') extra = ' · 남은 먹이 ' + fmtNum(S.inventory.feed || 0) + '개';
@@ -4335,11 +4986,25 @@ function renderShop(){
   stopEggCycle();
   const el = $('#page-shop');
   const storageFull = firstEmptySlot() < 0;
+  const adult = isAdultMode();
+  // 아이 모드: 기존 3열 확률표(등급·확률·부화 시간) 그대로
   const probRows = GRADE_ORDER.map(function(g){
     const gr = GRADES[g];
     return '<tr class="egg-prob-row g-' + g + '">'
       + '<td class="ep-grade"><span class="chip g-' + g + '">' + gr.name + '</span></td>'
       + '<td class="ep-pct">' + Math.round(GACHA.weights[g] * 100) + '%</td>'
+      + '<td class="ep-time">' + hatchTimeLabel(gr.hatchMs) + '</td>'
+      + '</tr>';
+  }).join('');
+  // 어른 모드: 일반 알(100 G)·고급 알(2,000 G)을 4열 통합 표(등급 | 일반 알 | 고급 알 | 부화 시간)로 표시.
+  // 기본 확률만 표시(오박사 5/5 보정 확률은 비공개), 고급 알에 없는 일반 등급은 '-'.
+  const mergedRows = GRADE_ORDER.map(function(g){
+    const gr = GRADES[g];
+    const pw = GACHA_PREMIUM.weights[g] || 0;
+    return '<tr class="egg-prob-row g-' + g + '">'
+      + '<td class="ep-grade"><span class="chip g-' + g + '">' + gr.name + '</span></td>'
+      + '<td class="ep-pct">' + Math.round(GACHA.weights[g] * 100) + '%</td>'
+      + '<td class="ep-pct ep-pct-prem' + (pw > 0 ? '' : ' ep-none') + '">' + (pw > 0 ? Math.round(pw * 100) + '%' : '-') + '</td>'
       + '<td class="ep-time">' + hatchTimeLabel(gr.hatchMs) + '</td>'
       + '</tr>';
   }).join('');
@@ -4371,6 +5036,42 @@ function renderShop(){
         : '<div class="ps-sub">박사님께 보내기로 연구에 도움을 주면 좋은 알이 나와요!</div>')
     + '</div>';
 
+  // 구매 버튼: 아이 모드는 기존 단일 [알 구매 100 G] 그대로.
+  // 어른 모드는 한 줄 2분할 — 왼쪽 일반 알(100 G) · 오른쪽 고급 알(2,000 G). 골드 부족(is-poor)·만석(is-full)은 버튼별 개별 적용.
+  let buyHtml;
+  if (adult){
+    if (storageFull){
+      buyHtml = '<div class="re-buy-block">'
+        + '<div class="re-buy-row">'
+        +   '<button type="button" class="btn primary re-buy is-full" data-act="buy-gacha" disabled><span>보관소가 가득 찼어요</span></button>'
+        +   '<button type="button" class="btn primary re-buy re-buy-prem is-full" data-act="buy-gacha-premium" disabled><span>보관소가 가득 찼어요</span></button>'
+        + '</div>'
+        + '<div class="re-full-note">방목하거나 박사님께 보내기로 자리를 비워 주세요!</div>'
+        + '</div>';
+    } else {
+      buyHtml = '<div class="re-buy-row">'
+        + '<button type="button" class="btn primary re-buy re-buy-normal' + (S.coins < GACHA.price ? ' is-poor' : '') + '" data-act="buy-gacha" aria-label="일반 알 구매, ' + fmtNum(GACHA.price) + 'G">'
+        +   '<span class="buy-label">일반 알 구매</span>'
+        +   '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(GACHA.price) + 'G</span></span>'
+        + '</button>'
+        + '<button type="button" class="btn primary re-buy re-buy-prem' + (S.coins < GACHA_PREMIUM.price ? ' is-poor' : '') + '" data-act="buy-gacha-premium" aria-label="고급 알 구매, ' + fmtNum(GACHA_PREMIUM.price) + 'G">'
+        +   '<span class="buy-label">고급 알 구매</span>'
+        +   '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(GACHA_PREMIUM.price) + 'G</span></span>'
+        + '</button>'
+        + '</div>';
+    }
+  } else {
+    buyHtml = storageFull
+      ? '<div class="re-buy-block">'
+        + '<button type="button" class="btn primary wide re-buy is-full" data-act="buy-gacha" disabled><span>보관소가 가득 찼어요</span></button>'
+        + '<div class="re-full-note">방목하거나 박사님께 보내기로 자리를 비워 주세요!</div>'
+        + '</div>'
+      : '<button type="button" class="btn primary wide re-buy' + (S.coins < GACHA.price ? ' is-poor' : '') + '" data-act="buy-gacha" aria-label="랜덤 알 구매, ' + fmtNum(GACHA.price) + 'G">'
+        + '<span class="buy-label">알 구매</span>'
+        + '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(GACHA.price) + 'G</span></span>'
+        + '</button>';
+  }
+
   el.innerHTML =
     '<div class="panel">'
     + '<div class="panel-head">몬스터 상점 <span class="sub">MONSTER SHOP</span></div>'
@@ -4384,23 +5085,17 @@ function renderShop(){
     +       '<div class="re-info">'
     +         '<p>어떤 등급이 나올지는 비밀! 보관소 빈 칸에 순서대로 들어가요. 1세대 151종이 등급별로 들어 있어요.</p>'
     +       '</div>'
-    +       '<div class="re-table-wrap"><table class="egg-prob-table" id="eggProbTable">'
-    +         '<thead><tr><th>등급</th><th>확률</th><th>부화 시간</th></tr></thead>'
-    +         '<tbody>' + probRows + '</tbody>'
+    +       '<div class="re-table-wrap"><table class="egg-prob-table' + (adult ? ' merged' : '') + '" id="eggProbTable">'
+    +         (adult
+                ? '<thead><tr><th>등급</th><th>일반 알</th><th>고급 알</th><th>부화 시간</th></tr></thead>'
+                : '<thead><tr><th>등급</th><th>확률</th><th>부화 시간</th></tr></thead>')
+    +         '<tbody>' + (adult ? mergedRows : probRows) + '</tbody>'
     +       '</table></div>'
     +     '</div>'
     +   '</div>'
     +   stackHtml
-    +   (storageFull
-          ? '<div class="re-buy-block">'
-            + '<button type="button" class="btn primary wide re-buy is-full" data-act="buy-gacha" disabled><span>보관소가 가득 찼어요</span></button>'
-            + '<div class="re-full-note">방목하거나 박사님께 보내기로 자리를 비워 주세요!</div>'
-            + '</div>'
-          : '<button type="button" class="btn primary wide re-buy' + (S.coins < GACHA.price ? ' is-poor' : '') + '" data-act="buy-gacha" aria-label="랜덤 알 구매, ' + fmtNum(GACHA.price) + 'G">'
-            + '<span class="buy-label">알 구매</span>'
-            + '<span class="price">' + ICON.coin + '<span class="price-num">' + fmtNum(GACHA.price) + 'G</span></span>'
-            + '</button>')
-    + '</div></div>'
+    +   buyHtml
+    + '</div>'
     + '</div>'
 
     + '<div class="panel">'
@@ -4409,7 +5104,6 @@ function renderShop(){
     + '</div>';
   startEggCycle();
 }
-
 function spend(price){
   if (S.coins < price){
     showToast('금화가 부족해요! ' + fmtNum(price - S.coins) + ' G 더 필요해요', 'bad');
@@ -4426,34 +5120,43 @@ function placeInSlot(item){
   S.slots[idx] = item;
   return true;
 }
-/* 랜덤 알 등급 추첨: 박사님 스택이 5/5면 일반 0% · 고급/희귀/레어/전설 비중을 정규화해 최소 고급 이상 확정 */
-function rollGachaGrade(){
+/* 알 등급 추첨(내부 전용 — 상점 확률표·썸네일에는 프리즘을 노출하지 않는다).
+   · 랜덤 알(100 G): 55/25/12/6/1.999% + 숨은 프리즘 0.001%. 박사님 스택 5/5면 일반 0%로 정규화해 최소 고급 이상 확정(프리즘 0.001% 유지).
+   · 고급 알(2,000 G · isPremium): 0/50/30/15/4.999% + 숨은 프리즘 0.001%. 스택 5/5면 일반·고급 0%로 정규화(프리즘 0.001% 유지).
+   · EGG_GRADE_ORDER 맨 끝(전설 다음)에 프리즘이 있어 r ≥ 0.99999일 때만 뽑힌다. */
+function rollGachaGrade(isPremium){
+  const cfg = isPremium ? GACHA_PREMIUM : GACHA;
   const useProf = (S.professorStack || 0) >= PROF_STACK_MAX;
-  let weights = GACHA.weights;
+  const weights = {};
   if (useProf){
-    weights = {};
+    const excluded = isPremium ? GACHA_PREMIUM_PROF_EXCLUDE : { normal:true };
     let total = 0;
-    GRADE_ORDER.forEach(function(g){ if (g !== 'normal'){ weights[g] = GACHA.weights[g]; total += weights[g]; } });
-    GRADE_ORDER.forEach(function(g){ if (g !== 'normal') weights[g] = weights[g] / total; });
+    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) total += cfg.weights[g] || 0; });
+    // 나머지 등급을 0.99999로 정규화(전설에서 0.001% 차감)하고 프리즘은 0.001% 그대로 유지
+    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfg.weights[g] || 0) / total * (1 - PRISM_WEIGHT); });
+  } else {
+    EGG_GRADE_ORDER.forEach(function(g){ weights[g] = cfg.weights[g] || 0; });
   }
+  weights.prism = PRISM_WEIGHT;
   const r = Math.random();
   let acc = 0, grade = null;
-  for (let i = 0; i < GRADE_ORDER.length; i++){
-    const g = GRADE_ORDER[i];
+  for (let i = 0; i < EGG_GRADE_ORDER.length; i++){
+    const g = EGG_GRADE_ORDER[i];
     const w = weights[g] || 0;
     if (w <= 0) continue;
     acc += w;
     if (r < acc){ grade = g; break; }
   }
   if (!grade){
-    for (let i = GRADE_ORDER.length - 1; i >= 0; i--){ if ((weights[GRADE_ORDER[i]] || 0) > 0){ grade = GRADE_ORDER[i]; break; } }
+    for (let i = EGG_GRADE_ORDER.length - 1; i >= 0; i--){ if ((weights[EGG_GRADE_ORDER[i]] || 0) > 0){ grade = EGG_GRADE_ORDER[i]; break; } }
   }
   return { grade: grade || 'normal', professor: useProf };
 }
-/* ── 등급별 축하 이펙트: 레어=주황·금빛 폭죽 / 전설=다중 폭죽 + 별 트윙클 + 황금 후광 ──
+/* ── 등급별 축하 이펙트: 레어=주황·금빛 폭죽 / 전설=다중 폭죽 + 별 트윙클 + 황금 후광 / 프리즘=무지개·진주빛 ──
    모두 CSS 애니메이션만 쓴다(JS 타이머 없음). 오버레이는 el.remove(), 모달은 root.innerHTML='' 때 DOM째 사라진다. */
 const GFX_EPIC_COLORS = ['#FFD34D', '#FFB13B', '#FF8A1F', '#FFE7A0'];
 const GFX_LEGEND_COLORS = ['#FFE27A', '#FFFFFF', '#FFB13B', '#FF7A59', '#7DE3FF', '#B58CFF', '#FF8AD1', '#9CFF8A'];
+const GFX_PRISM_COLORS = ['#FF8AD1', '#FFD37A', '#9CFFB2', '#7DE3FF', '#B58CFF', '#FFFFFF', '#FFB8E6', '#FFF3B0'];
 function gfxParticlesHtml(count, rMin, rMax, colors, delay, dur, starEvery){
   let out = '';
   for (let i = 0; i < count; i++){
@@ -4486,15 +5189,18 @@ function gfxSparklesHtml(count, rMin, rMax, colors){
   return out;
 }
 function gradeFxHtml(grade, scale){
-  if (grade !== 'epic' && grade !== 'legend') return '';
+  if (grade !== 'epic' && grade !== 'legend' && grade !== 'prism') return '';
   const k = scale || 1;
-  let html = '<div class="gfx gfx-' + grade + '" aria-hidden="true">';
-  if (grade === 'legend'){
+  const prism = grade === 'prism';
+  const rich = prism || grade === 'legend';          // 전설·프리즘: 다중 폭죽 + 별 트윙클 + 후광·링
+  let html = '<div class="gfx gfx-' + (rich ? 'legend' : 'epic') + (prism ? ' gfx-prism' : '') + '" aria-hidden="true">';
+  if (rich){
+    const cols = prism ? GFX_PRISM_COLORS : GFX_LEGEND_COLORS;
     html += '<div class="gfx-halo"></div><div class="gfx-halo core"></div><div class="gfx-ring"></div><div class="gfx-ring r2"></div>';
-    html += '<div class="gfx-burst b1">' + gfxParticlesHtml(14, 92 * k, 132 * k, GFX_LEGEND_COLORS, 0, 1300, 2) + '</div>';
-    html += '<div class="gfx-burst b2">' + gfxParticlesHtml(14, 70 * k, 120 * k, GFX_LEGEND_COLORS.slice().reverse(), 430, 1400, 3) + '</div>';
-    html += '<div class="gfx-burst b3">' + gfxParticlesHtml(12, 108 * k, 152 * k, ['#FFFFFF', '#FFE27A', '#FFD34D', '#FFB13B'], 860, 1500, 2) + '</div>';
-    html += '<div class="gfx-sparks">' + gfxSparklesHtml(12, 46 * k, 142 * k, ['#FFFFFF', '#FFE27A', '#FFD34D', '#B58CFF', '#7DE3FF', '#FF8AD1']) + '</div>';
+    html += '<div class="gfx-burst b1">' + gfxParticlesHtml(14, 92 * k, 132 * k, cols, 0, 1300, 2) + '</div>';
+    html += '<div class="gfx-burst b2">' + gfxParticlesHtml(14, 70 * k, 120 * k, cols.slice().reverse(), 430, 1400, 3) + '</div>';
+    html += '<div class="gfx-burst b3">' + gfxParticlesHtml(12, 108 * k, 152 * k, prism ? GFX_PRISM_COLORS.slice().reverse() : ['#FFFFFF', '#FFE27A', '#FFD34D', '#FFB13B'], 860, 1500, 2) + '</div>';
+    html += '<div class="gfx-sparks">' + gfxSparklesHtml(12, 46 * k, 142 * k, prism ? ['#FFFFFF', '#FF8AD1', '#FFD37A', '#9CFFB2', '#7DE3FF', '#B58CFF'] : ['#FFFFFF', '#FFE27A', '#FFD34D', '#B58CFF', '#7DE3FF', '#FF8AD1']) + '</div>';
   } else {
     html += '<div class="gfx-burst b1">' + gfxParticlesHtml(16, 76 * k, 122 * k, GFX_EPIC_COLORS, 0, 1150, 3) + '</div>';
     html += '<div class="gfx-burst b2">' + gfxParticlesHtml(14, 56 * k, 98 * k, GFX_EPIC_COLORS.slice().reverse(), 520, 1250, 4) + '</div>';
@@ -4505,18 +5211,26 @@ function gradeFxHtml(grade, scale){
 
 /* 알 구매: 보관소 배치는 즉시 완료하고, 부화 연출과 같은 회전 빛살 이펙트 + 알 이미지 획득 오버레이를 띄운다. 화면 아무 곳이나 터치하면 닫힌다. */
 let eggGetEl = null;
+let eggGetLocked = false;          // 프리즘 알 획득 오터치 방지: 처음 5초 동안 탭/클릭/Escape로 닫히지 않는다
+let eggGetTimer = null;
+let eggGetKeyHandler = null;
 function closeEggGetOverlay(){
+  if (eggGetTimer){ clearInterval(eggGetTimer); eggGetTimer = null; }
+  if (eggGetKeyHandler){ document.removeEventListener('keydown', eggGetKeyHandler, true); eggGetKeyHandler = null; }
+  eggGetLocked = false;
   if (eggGetEl){ try{ eggGetEl.remove(); }catch(e){} eggGetEl = null; }
 }
 function openEggGetOverlay(grade){
   closeEggGetOverlay();
+  closeStoneGetOverlay();
   const gr = GRADES[grade] || GRADES.normal;
+  const prism = grade === 'prism';
   const el = document.createElement('div');
   el.className = 'egg-get-overlay g-' + grade;
   el.id = 'eggGetOverlay';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', gr.name + ' 알을 획득했어요! 화면을 터치해 닫아요.');
+  el.setAttribute('aria-label', gr.name + ' 알을 획득했어요!' + (prism ? ' 원하는 포켓몬을 골라 부화시킬 수 있어요! 5초 뒤 화면을 터치해 닫을 수 있어요.' : ' 화면을 터치해 닫아요.'));
   el.innerHTML =
     '<div class="egg-get-wrap">'
     +   '<div class="rays"></div>'
@@ -4524,17 +5238,73 @@ function openEggGetOverlay(grade){
     +   eggSvg(grade, 'egg-get-img')
     + '</div>'
     + '<div class="egg-get-title"><span class="egg-get-grade">' + gr.name + ' 알</span>을 획득했어요!</div>'
-    + '<div class="egg-get-hint">화면을 터치해 닫아요.</div>';
+    + (prism ? '<div class="egg-get-sub">원하는 포켓몬을 골라 부화시킬 수 있어요!</div>' : '')
+    + '<div class="egg-get-hint">' + (prism ? '' : '화면을 터치해 닫아요.') + '</div>';
   document.body.appendChild(el);
   eggGetEl = el;
   SFX.play(sfxForGrade('egg', grade));
   // click으로 닫아야 같은 터치가 아래 버튼(알 구매 등)으로 다시 전달되지 않는다
-  el.addEventListener('click', function(ev){ ev.preventDefault(); closeEggGetOverlay(); });
+  el.addEventListener('click', function(ev){ ev.preventDefault(); if (eggGetLocked) return; closeEggGetOverlay(); });
+  if (prism){
+    /* 프리즘 알은 오터치로 바로 닫히지 않게 5.0초 잠금: 잠금 중에는 하단 힌트에 카운트다운 문구를 표시하지 않고
+       5.0초가 지나면 '화면을 터치해 닫아요.'가 부드럽게 나타나며 해제된다.
+       잠금 중에는 탭/클릭은 물론 Escape도 무시한다. 열려 있지 않은 다른 알 오버레이는 기존처럼 즉시 닫힌다. */
+    eggGetLocked = true;
+    const hintEl = el.querySelector('.egg-get-hint');
+    let left = 5;
+    eggGetTimer = setInterval(function(){
+      if (eggGetEl !== el){ clearInterval(eggGetTimer); eggGetTimer = null; return; }
+      left -= 1;
+      if (left > 0) return;
+      clearInterval(eggGetTimer); eggGetTimer = null;
+      eggGetLocked = false;
+      if (hintEl){ hintEl.textContent = '화면을 터치해 닫아요.'; hintEl.classList.add('show'); }
+    }, 1000);
+    eggGetKeyHandler = function(ev){
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault(); ev.stopPropagation();
+      if (!eggGetLocked) closeEggGetOverlay();
+    };
+    document.addEventListener('keydown', eggGetKeyHandler, true);
+  }
 }
-function doGacha(){
+/* 사냥 보상에서 진화의 돌을 주워 왔을 때: openEggGetOverlay(알 획득 연출)와 같은 풀스크린 오버레이 —
+   회전 빛살 + 가운데 돌 스프라이트(알 140px의 정확히 절반 70px) + 사냥 획득 문구 + 진화 안내. 화면을 터치하면 닫힌다. */
+let stoneGetEl = null;
+function closeStoneGetOverlay(){
+  if (stoneGetEl){ try{ stoneGetEl.remove(); }catch(e){} stoneGetEl = null; }
+}
+function openStoneGetOverlay(key){
+  closeStoneGetOverlay();
+  closeEggGetOverlay();
+  const st = EVO_STONES[key];
+  if (!st) return;
+  const el = document.createElement('div');
+  el.className = 'egg-get-overlay stone-get-overlay s-' + key;
+  el.id = 'stoneGetOverlay';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', '사냥에서 ' + st.name + '을 획득했어요! 진화에 쓸 수 있어요. 화면을 터치해 닫아요.');
+  el.innerHTML =
+    '<div class="egg-get-wrap">'
+    +   '<div class="rays"></div>'
+    +   '<img class="stone-get-img" src="' + st.src + '" alt="" aria-hidden="true" draggable="false">'
+    + '</div>'
+    + '<div class="egg-get-title">사냥에서 <span class="stone-get-name">' + st.name + '</span>을 획득했어요!</div>'
+    + '<div class="egg-get-sub">진화에 쓸 수 있어요.</div>'
+    + '<div class="egg-get-hint">화면을 터치해 닫아요.</div>';
+  document.body.appendChild(el);
+  stoneGetEl = el;
+  SFX.play('egg-normal');
+  // click으로 닫아야 같은 터치가 아래 버튼(사냥 보상 받기 등)으로 다시 전달되지 않는다
+  el.addEventListener('click', function(ev){ ev.preventDefault(); closeStoneGetOverlay(); });
+}
+function doGacha(isPremium){
+  if (isPremium && !isAdultMode()) return;      // 고급 알은 어른 모드 전용
+  const cfg = isPremium ? GACHA_PREMIUM : GACHA;
   if (firstEmptySlot() < 0){ showToast('보관소가 가득 찼어요! 방목하거나 박사님께 보내기로 자리를 비워 주세요', 'bad'); return; }
-  if (!spend(GACHA.price)) return;
-  const res = rollGachaGrade();
+  if (!spend(cfg.price)) return;
+  const res = rollGachaGrade(!!isPremium);
   const grade = res.grade;
   const egg = makeEgg(grade);
   placeInSlot(egg);
@@ -4794,8 +5564,8 @@ function closeBadgeShowcase(immediate){
 /* 감상 쇼케이스 배경 이펙트: 모든 뱃지에 주황·금빛 파티클 폭죽 2연발(레어 알 획득 폭죽과 같은 톤,
    뱃지 크기 149px/163px에 맞춰 scale 0.95~1.0). 포켓몬 마스터에는 황금 후광 1겹(.gfx-halo)과
    퍼지는 링 1개(.gfx-ring)를 더해 기존 .bsc-halo·.bsc-rays 위에 겹친다. */
-function badgeShowcaseFxHtml(isMaster){
-  const k = isMaster ? 1.0 : 0.95;
+function badgeShowcaseFxHtml(isMaster, scale){
+  const k = scale || (isMaster ? 1.0 : 0.95);
   return '<div class="gfx gfx-epic bsc-fx" aria-hidden="true">'
     + (isMaster ? '<div class="gfx-halo"></div><div class="gfx-ring"></div>' : '')
     +   '<div class="gfx-burst b1">' + gfxParticlesHtml(16, 76 * k, 122 * k, GFX_EPIC_COLORS, 0, 1150, 3) + '</div>'
@@ -4955,15 +5725,19 @@ function openDetail(uid){
   if (!isPartner){
     actions.push({ label:'★ 대표로 지정', cls:'primary', fn:function(){ setPartner(uid); } });
   }
+  if (EVOLUTIONS[sp.id]){
+    actions.push({ label:'진화', cls:'evo-act' + (evoState(item).ok ? ' ready' : ''), fn:function(){ openEvoPopup(uid); } });
+  }
   actions.push({ label:'<span>방목 (<span class="gold">' + fmtNum(rel) + 'G</span>)</span>', cls:'', fn:function(){ confirmRelease(idx, 'release'); }, disabled:blocked });
   actions.push({ label:'<span>박사님께 보내기</span>', cls:'green prof-act', fn:function(){ confirmRelease(idx, 'prof'); }, disabled:blocked });
 
   showModal({
     title: '포켓몬 상세',
+    modalClass: EVOLUTIONS[sp.id] ? 'evo-detail' : '',
     detailUid: uid,
     body:
       '<div class="detail-top">'
-      + '<div class="detail-sprite">' + spriteHtml(sp.id, 'detail-poke') + '</div>'
+      + '<div class="detail-sprite">' + spriteHtml(sp.id, 'detail-poke') + evoStoneSlotHtml(item) + '</div>'
       + '<div class="detail-info">'
       +   '<div class="detail-name-row">'
       +     '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
@@ -5022,6 +5796,60 @@ function toggleDetailLock(uid){
   renderPage();
   showToast(item.locked ? '자물쇠로 잠갔어요! 방목·박사님께 보내기가 막혀요' : '자물쇠를 풀었어요', item.locked ? 'good' : undefined);
 }
+/* 열려 있는 상세 팝업(또는 진화 팝업)의 사냥 상태 표시만 제자리에서 갱신한다.
+   showModal을 다시 부르지 않으므로 팝업 재생성·fadeIn/modalPop 애니메이션이 0회다.
+   사냥 종료(사냥 중 → 사냥 보상 받기)와 사냥 보상 수령 직후에 쓴다. */
+function syncDetailHuntDom(item){
+  if (!item || item.type !== 'pokemon') return false;
+  if (!isModalOpen() || !modalOpts || modalOpts.detailUid !== item.uid) return false;
+  const modal = document.querySelector('#modalRoot .modal');
+  if (!modal) return false;
+  if (modal.classList.contains('evo-modal')){
+    const st = evoState(item);
+    const reqs = document.getElementById('evoReqs');
+    if (st && reqs) reqs.innerHTML = evoReqListHtml(st);
+    const cbtn = modal.querySelector('.evo-confirm');
+    if (st && cbtn) cbtn.disabled = !st.ok;
+    if (modalOpts.actions && modalOpts.actions[0] && st) modalOpts.actions[0].disabled = !st.ok;
+    return true;
+  }
+  const body = modal.querySelector('.modal-body');
+  if (!body) return false;
+  const cur = body.querySelector('.hunt-banner, .hunt-claim-btn');
+  const html = item.huntUntil ? huntBannerHtml(item) : '';
+  if (cur){
+    if (html) cur.outerHTML = html; else cur.remove();
+  } else if (html){
+    const top = body.querySelector('.detail-top');
+    if (top) top.insertAdjacentHTML('afterend', html);
+  }
+  const note = body.querySelector('.detail-note');
+  if (note) note.innerHTML = detailNoteOf(item);
+  // 진화의 돌 슬롯·진화 버튼 강조도 제자리에서 맞춘다(사냥 보상으로 돌을 얻은 직후)
+  if (evoHasStoneNeed(item.id)){
+    const spriteWrap = body.querySelector('.detail-sprite');
+    if (spriteWrap){
+      const oldSlot = spriteWrap.querySelector('.evo-stone-slot');
+      const slotHtml = evoStoneSlotHtml(item);
+      if (oldSlot) oldSlot.outerHTML = slotHtml;
+      else if (slotHtml) spriteWrap.insertAdjacentHTML('beforeend', slotHtml);
+    }
+  }
+  const evoBtn = modal.querySelector('.modal-actions .evo-act');
+  if (evoBtn){ const est = evoState(item); evoBtn.classList.toggle('ready', !!(est && est.ok)); }
+  const blocked = detailBlockedOf(item);
+  $$('#modalRoot .modal-actions .btn').forEach(function(b){
+    const txt = b.textContent || '';
+    if (txt.indexOf('방목') >= 0 || txt.indexOf('박사님께 보내기') >= 0) b.disabled = blocked;
+  });
+  if (modalOpts.actions){
+    modalOpts.actions.forEach(function(a){
+      const lb = (a && a.label) ? String(a.label) : '';
+      if (lb.indexOf('방목') >= 0 || lb.indexOf('박사님께 보내기') >= 0) a.disabled = blocked;
+    });
+  }
+  return true;
+}
 function confirmRelease(idx, mode){
   const item = S.slots[idx];
   if (!item || item.type !== 'pokemon') return;
@@ -5030,16 +5858,18 @@ function confirmRelease(idx, mode){
   if (isHuntBusy(item)){ showToast('사냥 중에는 방목·박사님께 보내기 할 수 없어요. 사냥에서 돌아오면 가능해요'); return; }
   if (item.partner){ showToast('대표 포켓몬은 먼저 대표를 바꿔야 해요'); return; }
   const sp = SP[item.id];
+  const heldStone = evoHeldStone(item);
+  const stoneWarn = heldStone ? '<br><span class="evo-lost-warn">보유 중인 ' + evoStoneName(heldStone) + '도 함께 사라져요!</span>' : '';
   if (isProf){
     const minReward = profRewardMinCount(stageInfo(item.intimacy, sp.grade).idx);
-    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 ' + minReward + '~6개</b>를 받아요!';
+    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 ' + minReward + '~6개</b>를 받아요!' + stoneWarn;
     confirmModal('오박사님께 보내볼까요?', '<div class="modal-msg release-msg">' + msg + '</div>', '보내기', function(){
       removePokemon(idx, 'prof');
     }, { okClass:'green' });
     return;
   }
   const gold = releaseValue(sp, item.intimacy);
-  const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 자연으로 돌려보낼까요?<br>방목 보상으로 <span class="gold">' + fmtNum(gold) + ' G</span>를 받아요.';
+  const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 자연으로 돌려보낼까요?<br>방목 보상으로 <span class="gold">' + fmtNum(gold) + ' G</span>를 받아요.' + stoneWarn;
   confirmModal('정말 방목할까요?', '<div class="modal-msg release-msg">' + msg + '</div>', '방목하기', function(){
     removePokemon(idx, 'release');
   }, { okClass:'green' });
@@ -5087,8 +5917,324 @@ function setPartner(uid){
   renderAll();
 }
 
+/* ───────────────────────── 진화 (상세 좌하단 돌 슬롯 · 진화 팝업 · 연출) ───────────────────────── */
+/* 포켓몬 상세 팝업·내 포켓몬 카드의 포켓몬 이미지 좌하단 진화의 돌 슬롯 — 돌이 필요한 18종(통신교환 4종은 만능의돌)에만 표시 */
+function evoStoneSlotHtml(item){
+  const sp = SP[item.id];
+  if (!sp || !evoHasStoneNeed(sp.id)) return '';
+  const allowed = evoAllowedStones(sp.id);
+  const held = evoHeldStone(item);
+  if (allowed.length > 1){
+    // 이브이처럼 돌이 여러 종인 포켓몬: 돌을 하나라도 보유하면 나머지 빈 실루엣 2개는 숨기고
+    // 단일 돌 포켓몬과 똑같은 크기(26px)·원형 금빛 후광·"OO 보유 중"으로 표시한다.
+    if (held){
+      return '<div class="evo-stone-slot owned" data-evo-stone-slot="1" data-stone="' + held + '" data-owned="1">'
+        + '<img class="evo-stone-ico" src="' + EVO_STONES[held].src + '" alt="" aria-hidden="true" draggable="false">'
+        + '<span class="evo-stone-lb">' + evoStoneName(held) + ' 보유 중</span></div>';
+    }
+    const icons = allowed.map(function(k){
+      return '<img class="evo-stone-ico mini dim" src="' + EVO_STONES[k].empty + '" alt="" aria-hidden="true" draggable="false">';
+    }).join('');
+    return '<div class="evo-stone-slot multi missing" data-evo-stone-slot="1" data-stone="" data-owned="0">'
+      + icons + '<span class="evo-stone-lb">진화의돌 없음</span></div>';
+  }
+  const key = allowed[0];
+  const owned = held === key;
+  return '<div class="evo-stone-slot' + (owned ? ' owned' : ' missing') + '" data-evo-stone-slot="1" data-stone="' + key + '" data-owned="' + (owned ? '1' : '0') + '">'
+    + '<img class="evo-stone-ico" src="' + (owned ? EVO_STONES[key].src : EVO_STONES[key].empty) + '" alt="" aria-hidden="true" draggable="false">'
+    + '<span class="evo-stone-lb">' + EVO_STONES[key].name + (owned ? ' 보유 중' : ' 없음') + '</span></div>';
+}
+function evoReqRowHtml(kind, ok, label, valueHtml, small){
+  return '<div class="evo-req ' + (ok ? 'ok' : 'bad') + '" data-evo-req="' + kind + '">'
+    + '<span class="evo-req-mark" aria-hidden="true">' + (ok ? '✓' : '✕') + '</span>'
+    + '<span class="evo-req-lb">' + label + '</span>'
+    + '<span class="evo-req-val">' + valueHtml + (small ? '<small>' + small + '</small>' : '') + '</span>'
+    + '</div>';
+}
+function evoReqListHtml(st){
+  let out = '';
+  const intVal = st.intimacyOk ? '최고의 친구 MAX ♥' : '현재: ' + esc(st.si.stage.name);
+  const intSmall = fmtNum(st.cur) + ' / ' + fmtNum(st.max) + (st.intimacyOk ? '' : ' · 최고의 친구까지 필요');
+  out += evoReqRowHtml('intimacy', st.intimacyOk, '호감도', intVal, intSmall);
+  out += evoReqRowHtml('gold', st.goldOk, '골드',
+    '<span class="evo-num">' + fmtNum(st.cost) + ' G</span>',
+    '보유 <span class="evo-num">' + fmtNum(S.coins || 0) + ' G</span>');
+  if (st.stoneNeed){
+    if (st.allowed.length > 1){
+      const icons = st.allowed.map(function(k){
+        const on = st.held === k;
+        return '<img class="evo-req-stone-ico' + (on ? ' on' : ' dim') + '" src="' + EVO_STONES[k].src + '" alt="" aria-hidden="true" draggable="false">';
+      }).join('');
+      const val = icons + '<b>' + (st.held ? evoStoneName(st.held) + ' 보유 중' : '진화의돌 없음') + '</b>';
+      const small = st.held
+        ? '→ ' + esc(SP[st.target].name) + josa(SP[st.target].name, '으로', '로') + ' 진화해요!'
+        : '물의돌 · 천둥의돌 · 불꽃의돌 중 하나가 필요해요';
+      out += '<div class="evo-req ' + (st.stoneOk ? 'ok' : 'bad') + '" data-evo-req="stone" data-stone="' + (st.held || '') + '">'
+        + '<span class="evo-req-mark" aria-hidden="true">' + (st.stoneOk ? '✓' : '✕') + '</span>'
+        + '<span class="evo-req-lb">진화의 돌</span>'
+        + '<span class="evo-req-val">' + val + '<small>' + small + '</small></span></div>';
+    } else {
+      const key = st.allowed[0];
+      const owned = st.held === key;
+      out += '<div class="evo-req ' + (st.stoneOk ? 'ok' : 'bad') + '" data-evo-req="stone" data-stone="' + key + '" data-owned="' + (owned ? '1' : '0') + '">'
+        + '<span class="evo-req-mark" aria-hidden="true">' + (st.stoneOk ? '✓' : '✕') + '</span>'
+        + '<span class="evo-req-lb">진화의 돌</span>'
+        + '<span class="evo-req-val"><img class="evo-req-stone-ico' + (owned ? ' on' : ' dim') + '" src="' + EVO_STONES[key].src + '" alt="" aria-hidden="true" draggable="false">'
+        + '<b>' + EVO_STONES[key].name + (owned ? ' 보유 중' : ' 없음') + '</b>'
+        + '<small>' + (owned ? '진화할 때 소모돼요' : '사냥에서 20% 확률로 주워 와요') + '</small></span></div>';
+    }
+  }
+  if (st.huntBusy){
+    out += evoReqRowHtml('hunt', false, '사냥', '사냥 중에는 진화할 수 없어요', '사냥 보상을 받은 뒤에 진화해요');
+  }
+  if (st.locked){
+    out += evoReqRowHtml('lock', false, '잠금', '잠긴 포켓몬이에요', '잠금을 풀어야 진화할 수 있어요');
+  }
+  return out;
+}
+function evoNameRowHtml(st){
+  const sp = st.sp;
+  if (st.target){
+    return '<span class="evo-name">' + esc(sp.name) + '</span><span class="evo-arrow" aria-hidden="true">→</span><span class="evo-name next">' + esc(SP[st.target].name) + '</span>';
+  }
+  // 이브이: 아직 돌이 없으면 돌에 따라 달라지는 진화체 세 가지를 보여 준다
+  const names = (st.spec.variants || []).map(function(v){ return esc(SP[v.to].name); }).join(' · ');
+  return '<span class="evo-name">' + esc(sp.name) + '</span><span class="evo-arrow" aria-hidden="true">→</span><span class="evo-name next multi">' + names + '</span>';
+}
+function openEvoPopup(uid){
+  const idx = findSlotIndex(uid);
+  if (idx < 0) return;
+  const item = S.slots[idx];
+  if (!item || item.type !== 'pokemon') return;
+  const st = evoState(item);
+  if (!st) return;
+  try{ const pre = new Image(); pre.src = 'sprites/evo-bg.jpg'; }catch(e){}   // 진화 배경 미리 불러 두기
+  showModal({
+    title: '진화',
+    modalClass: 'evo-modal',
+    detailUid: uid,
+    body: '<div class="evo-stage" id="evoStage">'
+      +   '<span class="evo-rays-clip" aria-hidden="true"><span class="evo-rays"></span></span>'
+      +   '<span class="evo-glow" aria-hidden="true"></span>'
+      +   spriteHtml(st.sp.id, 'evo-poke', '', 'evoSprite')
+      + '</div>'
+      + '<div class="evo-name-row" id="evoNameRow">' + evoNameRowHtml(st) + '</div>'
+      + '<div class="evo-reqs" id="evoReqs">' + evoReqListHtml(st) + '</div>',
+    actions: [
+      { label:'진화하기', cls:'green evo-confirm', fn:function(){ runEvolution(uid); }, disabled:!st.ok },
+      { label:'닫기', cls:'', fn:function(){ closeModal(); } }
+    ]
+  });
+}
+/* 진화 연출은 확인 모달을 닫고 풀스크린 오버레이에서 진행한다.
+   스파클은 layer(기본 #evoSparkLayer) 안에 14개씩 뿌리고 spread로 퍼짐 반경을 바꾼다. */
+function spawnEvoSparks(layerId, spread){
+  const layer = document.getElementById(layerId || 'evoSparkLayer');
+  if (!layer) return;
+  const k = spread || 1;
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'evo-spark';
+    const ang = (Math.PI * 2 / 14) * i + Math.random() * 0.4;
+    const dist = (74 + Math.random() * 56) * k;
+    s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+    s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+    s.style.animationDelay = Math.round(Math.random() * 140) + 'ms';
+    layer.appendChild(s);
+    setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, 1100);
+  }
+}
+/* 진화 전 수렴 구간(0~2.0s): 바깥 링(100~158px)에서 태어난 흰색 빛 입자가 포켓몬 중심(0,0)으로 빨려 들어간다.
+   dur(ms)로 한 파동의 비행 시간을 줄여 가며 마지막 파동도 2.0s 전에 중심에 닿게 한다. */
+function spawnEvoInSparks(layerId, dur){
+  const layer = document.getElementById(layerId || 'evoSparkLayer');
+  if (!layer) return;
+  const d = dur || 800;
+  for (let i = 0; i < 14; i++){
+    const s = document.createElement('span');
+    s.className = 'evo-spark inward';
+    const ang = (Math.PI * 2 / 14) * i + Math.random() * 0.45;
+    const dist = 100 + Math.random() * 58;
+    s.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+    s.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+    s.style.animationDuration = d + 'ms';
+    s.style.animationDelay = Math.round(Math.random() * 60) + 'ms';
+    layer.appendChild(s);
+    setTimeout(function(){ if (s.parentNode) s.parentNode.removeChild(s); }, d + 220);
+  }
+}
+let evoFsKeyHandler = null;
+function runEvolution(uid){
+  const idx = findSlotIndex(uid);
+  if (idx < 0) return;
+  const item = S.slots[idx];
+  if (!item || item.type !== 'pokemon') return;
+  const st = evoState(item);
+  if (!st || !st.ok) return;                 // 재료·조건이 모자라면 실행하지 않는다
+  const oldId = item.id, oldSp = SP[oldId], oldName = oldSp.name;
+  const targetId = st.target, newSp = SP[targetId], newName = newSp.name;
+  const cost = st.cost;
+  closeModal(false);                         // 재료 확인 모달은 즉시 닫고 풀스크린 연출로 넘어간다
+  const prevFs = document.getElementById('evoFsOverlay');
+  if (prevFs){ if (evoFsKeyHandler){ document.removeEventListener('keydown', evoFsKeyHandler); evoFsKeyHandler = null; } prevFs.remove(); }
+
+  let closed = false;
+  function closeOverlay(){
+    if (closed) return; closed = true;
+    if (evoFsKeyHandler){ document.removeEventListener('keydown', evoFsKeyHandler); evoFsKeyHandler = null; }
+    const el = document.getElementById('evoFsOverlay');
+    if (!el) return;
+    el.classList.add('closing');
+    setTimeout(function(){ if (el.parentNode) el.parentNode.removeChild(el); renderAll(); }, 220);
+  }
+  evoFsKeyHandler = function(ev){ if (ev.key === 'Escape' && ov.classList.contains('done')){ ev.preventDefault(); closeOverlay(); } };
+  document.addEventListener('keydown', evoFsKeyHandler);
+
+  // 풀스크린 진화 오버레이: 팝업 틀·글자 없이 어두운 밤하늘 위에 포켓몬 하나만 크게
+  const ov = document.createElement('div');
+  ov.className = 'evo-fs-overlay';
+  ov.id = 'evoFsOverlay';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', '포켓몬 진화 연출');
+  ov.innerHTML =
+    '<span class="evo-fs-flash" id="evoFlash" aria-hidden="true"></span>'
+    + '<div class="evo-fs-center lit" id="evoStage">'
+    +   '<span class="evo-fs-rays" aria-hidden="true"></span>'
+    +   '<span class="evo-fs-glow" aria-hidden="true"></span>'
+    +   '<span class="evo-fs-conv c1" aria-hidden="true"></span>'
+    +   '<span class="evo-fs-conv c2" aria-hidden="true"></span>'
+    +   '<span class="evo-fs-sparks" id="evoSparkLayer" aria-hidden="true"></span>'
+    +   spriteHtml(oldId, 'evo-fs-poke evo-pulse', '', 'evoSprite')
+    + '</div>'
+    + '<div class="evo-fs-done" id="evoFsDone"></div>';
+  document.body.appendChild(ov);
+  ov.dataset.t0 = String(Math.round(performance.now()));   // 연출 시작 기준(펄스 애니메이션 0ms)
+  // 완료 상태가 된 뒤에만 탭/Escape로 닫힌다 (연출 중에는 닫히지 않는다)
+  ov.addEventListener('click', function(){ if (ov.classList.contains('done')) closeOverlay(); });
+
+  // 진화 완료 효과음은 진화체로 바뀐 뒤(commitEvolution)에 한 번만 재생한다.
+  // 여기(클릭 직후)에서는 소리를 내지 않고, 제스처 안에서 오디오 잠금만 조용히 풀어 둔다.
+  try{ SFX.prime('hatch-rare'); }catch(e){}
+  // 1) 0.0 → 2.0s: 빛이 포켓몬에서 퍼지는 게 아니라, 바깥에서 포켓몬 중심으로 빨려 들어오며(후광 evoConverge 1.9→0.15 ·
+  //    안쪽으로 모이는 입자 evoSparkIn translate(dx,dy)→(0,0)) evoPulse 떨림과 함께 하얀 실루엣으로 수렴한다.
+  //    스파클은 6번의 파동으로 바깥에서 중심을 향해 모이며 모두 2.0s 전까지 중심에 닿는다.
+  [[60, 900], [360, 800], [660, 720], [960, 620], [1260, 560], [1520, 460]].forEach(function(w){
+    setTimeout(function(){ spawnEvoInSparks('evoSparkLayer', w[1]); }, w[0]);
+  });
+
+  // 2) 2.00s: 전체화면 화이트 플래시만 먼저 시작한다(evoFsFlash 26% ≈ 0.13s 만에 opacity 1.0 피크).
+  //    이 시점에는 아직 진화 전 포켓몬(하얀 실루엣)이 그대로라 화면이 하얗게 덮이기 전에 진화체가 비치지 않는다.
+  //    바로 다음 rAF에서 플래시가 실제로 완전 피크(opacity ≥ 0.985)에 닿은 것을 확인하고 그 프레임에 교체한다
+  //    (2.16~2.18s 부근. 타이머·프레임 지연이 생겨도 항상 하얗게 덮인 순간에만 교체되도록).
+  setTimeout(function(){
+    const fl = document.getElementById('evoFlash'); if (fl) fl.classList.add('go');
+    requestAnimationFrame(function waitFlashPeak(){
+      if (swapped) return;
+      const f = document.getElementById('evoFlash');
+      const op = f ? parseFloat(getComputedStyle(f).opacity) : 0;
+      if (op >= 0.985 || (performance.now() - Number(ov.dataset.t0 || 0)) >= 2300) commitEvolution();
+      else requestAnimationFrame(waitFlashPeak);
+    });
+    setTimeout(commitEvolution, 2280);            // rAF가 멈춰도 교체가 빠지지 않는 보험
+  }, 2000);
+
+  // 3) 화면이 완전히 하얗게 덮인 순간(≈2.17s): 진화체 하얀 실루엣으로 교체 → 상태 확정.
+  //    같은 순간 숨겨 뒀던 회전 빛줄기·후광이 중심에서 바깥으로 확 터져 나오고(scale .2→1, opacity 0→.95)
+  //    스파클이 바깥으로 폭발한다. 주황·금빛 폭죽(.evo-done-fx)은 완료 전환(2.62s)까지 숨겨 둔다.
+  let swapped = false;
+  function commitEvolution(){
+    if (swapped) return; swapped = true;
+    ov.classList.add('burst');
+    const curSpr = document.getElementById('evoSprite');
+    if (curSpr) curSpr.outerHTML = spriteHtml(targetId, 'evo-fs-poke evo-whiten', '', 'evoSprite');
+    try{ SFX.play('hatch-rare'); }catch(e){}   // 진화체로 바뀐 직후에 한 번만 — 교체 전(0~2.1s)에는 조용
+    spawnEvoSparks('evoSparkLayer', 1.55);
+    spawnEvoSparks('evoSparkLayer', 1.3);
+    spawnEvoSparks('evoSparkLayer', 1.05);
+    evoEnsureDoneFx(document.getElementById('evoStage'));   // .in은 완료 전환에서
+    bumpDexMax(item);                          // 진화 전 종의 최고 호감도(MAX) 기록 유지
+    S.coins = Math.max(0, Math.round(Number(S.coins) || 0) - cost);
+    if (!S.dex || typeof S.dex !== 'object') S.dex = {};
+    if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+    item.id = targetId;
+    item.intimacy = 0;
+    item.pokeToday = 0;
+    item.pokeDay = '';
+    item.evoStone = null;
+    S.dex[targetId] = S.dex[targetId] || Date.now();
+    if (!Number.isFinite(S.dexMax[targetId])) S.dexMax[targetId] = 0;
+    scheduleSave(true);
+    updateHeader(true);
+  }
+
+  // 4) 2.46s: 전체화면 플래시가 걷히는 흐름에 살짝 늦게 하얀 실루엣도 걷혀(0.32s transition) 컬러 진화체 공개 + 스파클
+  setTimeout(function(){
+    const curSpr = document.getElementById('evoSprite');
+    if (curSpr) curSpr.classList.remove('evo-whiten');
+    spawnEvoSparks('evoSparkLayer', 1.2);
+  }, 2460);
+
+  // 5) 2.62s: 같은 오버레이 제자리에서 완료 문구·칩·황금 폭죽·좋아! 버튼이 빠르게 페이드인
+  setTimeout(function(){ finishEvoUi(oldId, oldName, targetId, newName); }, 2620);
+}
+/* 진화 완료 무대 뒤 후광·폭죽: 뱃지 감상 쇼케이스의 주황·금빛 파티클 폭죽(badgeShowcaseFxHtml)을
+   무대 중앙에 그대로 얹고, 금빛 반짝이(gfxSparklesHtml)만 작게 더한다. */
+function evoDoneFxHtml(){
+  return '<div class="evo-done-fx" aria-hidden="true">'
+    + badgeShowcaseFxHtml(true, 0.88)
+    + '<div class="gfx-sparks">' + gfxSparklesHtml(8, 48, 116, ['#FFF3B0', '#FFD34D', '#FFB13B', '#FFE7A0']) + '</div>'
+    + '</div>';
+}
+/* 완료 무대 뒤 황금 후광·주황/금빛 폭죽을 무대에 한 번만 붙인다(2.0s 폭발 때 먼저 붙고, 완료 전환 때는 그대로 재사용). */
+function evoEnsureDoneFx(stage){
+  if (!stage) return null;
+  let fxEl = stage.querySelector('.evo-done-fx');
+  if (!fxEl){
+    const tmp = document.createElement('div'); tmp.innerHTML = evoDoneFxHtml(); fxEl = tmp.firstChild;
+    const sparkLayer = document.getElementById('evoSparkLayer');
+    if (sparkLayer && sparkLayer.parentNode === stage) stage.insertBefore(fxEl, sparkLayer); else stage.appendChild(fxEl);
+  }
+  return fxEl;
+}
+function finishEvoUi(oldId, oldName, targetId, newName){
+  const sp = SP[targetId];
+  const ov = document.getElementById('evoFsOverlay');
+  const stage = document.getElementById('evoStage');
+  const doneEl = document.getElementById('evoFsDone');
+  if (!sp || !ov || !stage || !doneEl) return;
+  const toastMsg = '축하해요! ' + oldName + josa(oldName, '이', '가') + ' ' + newName + josa(newName, '으로', '로') + ' 진화했어요!';
+  // 같은 오버레이 제자리에서: 회전 빛줄기·컬러 진화체는 그대로 두고 뒤에 황금 후광·폭죽을 피워 올린다
+  ov.classList.add('done');
+  const fxEl = evoEnsureDoneFx(stage);
+  // 축하 문구·호감도 안내(♥ 한 줄)·등급/타입 칩·[좋아!] 버튼은 opacity + translateY 트랜지션으로 스르르 페이드인
+  doneEl.innerHTML =
+    '<div class="evo-done-msg evo-fade" id="evoDoneMsg">축하해요! <b>' + esc(oldName) + '</b>' + josa(oldName, '이', '가') + ' <b class="evo-done-name">' + esc(newName) + '</b>' + josa(newName, '으로', '로') + ' 진화했어요!</div>'
+    + '<div class="evo-done-sub evo-fade">새로운 친구와의 호감도는 \'처음 본 사이\'부터 <span class="evo-done-tail">다시 쌓아요 ♥</span></div>'
+    + '<div class="detail-chips evo-done-chips evo-fade">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
+    + '<button type="button" class="btn green evo-fade evo-fs-ok" id="evoFsOk">좋아!</button>'
+    + '<div class="evo-fs-hint evo-fade">화면을 탭해도 닫혀요</div>';
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      fxEl.classList.add('in');
+      doneEl.querySelectorAll('.evo-fade').forEach(function(n, i){ n.style.transitionDelay = (i * 45) + 'ms'; n.classList.add('in'); });
+    });
+  });
+  spawnEvoSparks('evoSparkLayer', 1.15);
+  renderAll();                                  // 오버레이 뒤 화면(홈·보관소·헤더)도 진화체로 갱신
+  // 완료 문구가 풀스크린 오버레이 안 중앙에 크게 뜨므로 하단 토스트는 띄우지 않는다
+  // (새 제단 바닥 레이아웃에서 토스트가 좋아! 버튼·힌트와 겹치던 것도 함께 해소)
+}
+
 /* ───────────────────────── 부화 ───────────────────────── */
 function rollSpeciesForEgg(egg){
+  /* 프리즘 알: 원칙은 원하는 1마리 지정 부화(openPrismPickModal). 지정 없이 굴려야 할 때(개발자 일괄 부화 등)는
+     151종 전체에서 도감 미등록 우선으로 고른다. 영양제 업그레이드는 없다(GRADE_ORDER만 사용 → 전설→프리즘 업그레이드 원천 차단). */
+  if (!egg || egg.grade === 'prism'){
+    const dex = (S && S.dex) ? S.dex : {};
+    const unseen = SPECIES.filter(function(s){ return !dex[s.id]; });
+    const pool = unseen.length ? unseen : SPECIES.slice();
+    const s = pool[Math.floor(Math.random() * pool.length)];
+    return { id: s.id, grade: s.grade, upgraded: false, baseGrade: s.grade };
+  }
   const table = GRADES[egg.grade].hatch;
   let r = Math.random(), acc = 0, picked = 'normal';
   for (let i = 0; i < GRADE_ORDER.length; i++){
@@ -5120,6 +6266,9 @@ function startHatch(uid){
   const egg = findEgg(uid);
   if (!egg) return;
   if (egg.endsAt - Date.now() > 0){ showToast('아직 부화 시간이 남았어요!'); return; }
+  /* 프리즘 알: 랜덤 부화 대신 151종 선택 모달 → 고른 포켓몬이 result에 저장되면 기존 부화 연출을 재생한다.
+     (모달을 닫으면 result가 없어 알이 그대로 남는다) */
+  if (egg.grade === 'prism' && !egg.result){ openPrismPickModal(egg.uid); return; }
   if (!egg.result) egg.result = rollSpeciesForEgg(egg);
   scheduleSave(true);
   openHatchModal(egg);
@@ -5571,6 +6720,8 @@ function adminReset(){
       adminUnlocked = false;
       dexFilter = 'all';
       readyNotified.clear();
+      huntDoneSeen.clear();
+      huntUiPending = false;
       closeModal();
       currentTab = 'home';
       $$('.tab-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === 'home'); });
@@ -5683,6 +6834,10 @@ function openDevMenu(){
       + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-hatch-all"><b>2. 일괄 부화</b><small>보관소의 모든 알을 즉시 부화하고 도감에 등록해요</small></button>'
       + '<button type="button" class="btn blue wide dev-menu-btn" data-act="dev-aff-max"><b>3. 일괄 호감도 최대</b><small>보유한 모든 포켓몬의 호감도를 최고의 친구(MAX)로 올려요</small></button>'
       + '<button type="button" class="btn red wide dev-menu-btn" data-act="dev-purge"><b>4. 일괄 삭제</b><small>대표 포켓몬을 제외한 모든 포켓몬과 알을 삭제해요</small></button>'
+      + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-stones"><b>5. 진화의 돌 전체 지급</b><small>보유한 돌 필요 포켓몬에게 진화의 돌을 바로 채워 줘요</small></button>'
+      + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-hunt-done"><b>6. 사냥 즉시 완료</b><small>사냥 중인 모든 포켓몬의 남은 시간을 건너뛰어 바로 사냥 보상을 받을 수 있게 해요</small></button>'
+      + '<button type="button" class="btn blue wide dev-menu-btn" data-act="dev-spawn"><b>7. 특정 몬스터 소환</b><small>도감 번호나 이름으로 찾아 마을에 바로 데려와요</small></button>'
+      + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-prism-egg"><b>8. 프리즘 알 지급</b><small>빈자리에 프리즘 알 1개를 바로 넣어요 (12시간 · 원하는 포켓몬 지정)</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -5732,6 +6887,190 @@ function devMaxAllAffinity(){
   scheduleSave(true);
   renderAll();
   showToast('포켓몬 ' + fmtNum(mons.length) + '마리의 호감도를 최대로 올렸어요!', 'good');
+}
+/* 개발자 도구: 진화의 돌이 필요한 보유 포켓몬에게 아직 없는 돌을 지급(이브이는 물·천둥·불꽃 중 램덤) */
+function devGiveAllStones(){
+  if (!S || introSaveLocked) return;
+  const mons = (S.slots || []).filter(function(x){ return x && x.type === 'pokemon' && SP[x.id] && evoHasStoneNeed(x.id); });
+  if (!mons.length){ showToast('진화의 돌이 필요한 포켓몬이 없어요'); return; }
+  let given = 0, kept = 0;
+  mons.forEach(function(x){
+    const allowed = evoAllowedStones(x.id);
+    if (evoHeldStone(x) && allowed.indexOf(x.evoStone) >= 0){ kept += 1; return; }
+    x.evoStone = allowed[Math.floor(Math.random() * allowed.length)];
+    given += 1;
+  });
+  scheduleSave(true);
+  renderAll();
+  showToast(given ? '진화의 돌을 ' + fmtNum(given) + '마리에게 지급했어요!' + (kept ? ' (이미 보유 ' + fmtNum(kept) + '마리)' : '') : '이미 모든 포켓몬이 돌을 갖고 있어요', given ? 'good' : undefined);
+}
+/* 개발자 도구: 사냥 중인 모든 포켓몬의 남은 사냥 시간을 즉시 완료 상태(huntUntil ≤ now)로 앞당겨 '사냥 보상 받기' 버튼을 연다.
+   사냥 재출발 쿨타임(S.cooldowns[uid + ':hunt'])도 보상 수령 때와 같은 방식으로 함께 정리한다. */
+function devFinishAllHunts(){
+  if (!S || introSaveLocked) return;
+  const now = Date.now();
+  const hunting = (S.slots || []).filter(function(x){ return isHunting(x, now); });
+  if (!hunting.length){ showToast('지금 사냥 중인 포켓몬이 없어요!'); return; }
+  hunting.forEach(function(x){
+    x.huntUntil = now - 1;
+    if (S.cooldowns && typeof S.cooldowns === 'object') delete S.cooldowns[x.uid + ':hunt'];
+  });
+  scheduleSave(true);
+  renderAll();
+  showToast(fmtNum(hunting.length) + '마리의 사냥이 즉시 완료됐어요!', 'good');
+}
+/* 개발자 도구 8. 프리즘 알 지급 — 빈자리에 프리즘 알 1개(12시간 부화)를 넣고 획득 연출까지 띄운다.
+   makeEgg('prism')은 hatchMs 12시간이라 endsAt == startedAt + 43200000 · hatchTotalMs 43200000. 마을이 9/9면 토스트로 막는다. */
+function devGivePrismEgg(){
+  if (!devMode || !S || introSaveLocked) return;
+  if (firstEmptySlot() < 0){ showToast('마을이 꽉 찼어요! (9/9) 먼저 빈자리를 만들어 주세요.', 'bad'); return; }
+  const egg = makeEgg('prism');
+  placeInSlot(egg);
+  scheduleSave(true);
+  renderAll();
+  openEggGetOverlay('prism');
+}
+/* 개발자 도구 7. 특정 몬스터 소환 — 도감 번호(1~151)나 이름으로 찾아 151종 그리드에서 바로 소환 */
+function devSpawnInfoText(){
+  const free = (S && S.slots ? S.slots : []).filter(function(x){ return !x; }).length;
+  return free > 0 ? '빈자리 ' + fmtNum(free) + ' / 9칸 · 번호나 이름을 눌러 바로 소환해요' : '마을이 꽉 찼어요! (9/9) 먼저 빈자리를 만들어 주세요.';
+}
+/* 도감 151종 검색·3열 그리드 공용 helper — 개발자 도구 7(특정 몬스터 소환)과 프리즘 알 지정 부화 모달이 함께 쓴다.
+   · speciesSearchList(q): '#'·공백을 무시한 도감 번호(부분 일치 포함)·이름 검색과 번호 정확 일치 우선 정렬
+   · speciesPickGridHtml(list, act, verb): .dev-spawn-cell 3열 그리드 버튼(등급 CSS 공유) */
+function speciesSearchList(q){
+  const raw = String(q == null ? '' : q).trim().replace(/^#/, '').replace(/\s+/g, '');
+  if (!raw) return SPECIES.slice();
+  const num = /^\d+$/.test(raw) ? Number(raw) : -1;
+  const list = SPECIES.filter(function(s){
+    if (num >= 0 && (s.id === num || pad3(s.id).indexOf(raw) >= 0)) return true;
+    return s.name.replace(/\s+/g, '').indexOf(raw) >= 0;
+  });
+  if (num >= 0) list.sort(function(a, b){ return (a.id === num ? 0 : 1) - (b.id === num ? 0 : 1) || a.id - b.id; });
+  return list;
+}
+function speciesPickGridHtml(list, act, verb){
+  return list.map(function(s){
+    return '<button type="button" class="dev-spawn-cell" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + '">'
+      + '<span class="no">#' + pad3(s.id) + '</span>'
+      + spriteHtml(s.id, 'dev-spawn-sprite')
+      + '<span class="nm">' + esc(s.name) + '</span></button>';
+  }).join('');
+}
+function devSpawnGridHtml(list){ return speciesPickGridHtml(list, 'dev-spawn-pick', '소환'); }
+function devSpawnRenderResults(q){
+  const grid = document.getElementById('devSpawnGrid');
+  if (!grid) return;
+  const none = document.getElementById('devSpawnNone');
+  const info = document.getElementById('devSpawnInfo');
+  const list = speciesSearchList(q);
+  grid.innerHTML = devSpawnGridHtml(list);
+  if (none) none.classList.toggle('hidden', list.length > 0);
+  if (info) info.textContent = devSpawnInfoText();
+  const scroller = document.querySelector('#modalRoot .modal-body');
+  if (scroller) scroller.scrollTop = 0;
+}
+function openDevSpawnModal(){
+  if (!devMode) return;
+  showModal({
+    title: '특정 몬스터 소환',
+    modalClass: 'dev-modal dev-spawn-modal',
+    body: '<div class="dev-spawn">'
+      + '<div class="dev-spawn-head">'
+      +   '<input id="devSpawnSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 93, 고우스트)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
+      +   '<div class="dev-spawn-info" id="devSpawnInfo">' + devSpawnInfoText() + '</div>'
+      + '</div>'
+      + '<div class="dev-spawn-grid" id="devSpawnGrid">' + devSpawnGridHtml(SPECIES) + '</div>'
+      + '<div class="dev-spawn-none hidden" id="devSpawnNone">검색 결과가 없어요</div>'
+      + '</div>',
+    actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
+    onMount: function(root){
+      const inp = $('#devSpawnSearch', root);
+      if (inp) inp.addEventListener('input', function(){ devSpawnRenderResults(inp.value); });
+    }
+  });
+}
+function devSpawnSpecies(id){
+  if (!devMode || !S || introSaveLocked) return;
+  const sp = SP[id];
+  if (!sp) return;
+  const slot = firstEmptySlot();
+  if (slot < 0){ showToast('마을이 꽉 찼어요! (9/9) 먼저 빈자리를 만들어 주세요.', 'bad'); return; }
+  const now = Date.now();
+  if (!S.dex || typeof S.dex !== 'object') S.dex = {};
+  if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+  const noPartner = !getPartner();
+  S.slots[slot] = { type:'pokemon', uid:uid(), id:id, intimacy:0, partner:noPartner, bornAt:now };
+  if (noPartner) S.bgMode = 'auto';
+  S.dex[id] = S.dex[id] || now;
+  if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0;
+  scheduleSave(true);
+  updateHeader(true);
+  renderAll();
+  const info = document.getElementById('devSpawnInfo');
+  if (info) info.textContent = devSpawnInfoText();
+  const cell = document.querySelector('#devSpawnGrid .dev-spawn-cell[data-id="' + id + '"]');
+  if (cell){ cell.classList.remove('spawned'); void cell.offsetWidth; cell.classList.add('spawned'); }
+  showToast('#' + pad3(id) + ' ' + sp.name + josa(sp.name, '을', '를') + ' 마을에 데려왔어요!', 'good');
+}
+/* ── 프리즘 알 지정 부화: 원하는 포켓몬 1마리를 151종 그리드에서 골라 부화 ──
+   부화기의 '부화하기!' → openPrismPickModal(알 uid) → 종 선택 → 짧은 확인 → openHatchModal(기존 부화 연출).
+   선택 모달을 닫기/×로 닫으면 알(result 없음)은 소비되지 않고 부화기에 그대로 남는다. */
+let prismPickEggUid = null;
+function prismPickRenderResults(q){
+  const grid = document.getElementById('prismPickGrid');
+  if (!grid) return;
+  const none = document.getElementById('prismPickNone');
+  const list = speciesSearchList(q);
+  grid.innerHTML = speciesPickGridHtml(list, 'prism-pick', '부화');
+  if (none) none.classList.toggle('hidden', list.length > 0);
+  const scroller = document.querySelector('#modalRoot .modal-body');
+  if (scroller) scroller.scrollTop = 0;
+}
+function openPrismPickModal(eggUid){
+  const egg = findEgg(eggUid);
+  if (!egg || egg.grade !== 'prism') return;
+  if (egg.endsAt - Date.now() > 0){ showToast('아직 부화 시간이 남았어요!'); return; }
+  prismPickEggUid = egg.uid;
+  showModal({
+    title: '프리즘 알 — 원하는 포켓몬',
+    modalClass: 'dev-modal dev-spawn-modal prism-pick-modal',
+    body: '<div class="dev-spawn">'
+      + '<div class="dev-spawn-head">'
+      +   '<input id="prismPickSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 151, 뮤)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
+      +   '<div class="dev-spawn-info" id="prismPickInfo">151종 중 원하는 포켓몬 1마리를 골라 부화시켜요</div>'
+      + '</div>'
+      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(SPECIES, 'prism-pick', '부화') + '</div>'
+      + '<div class="dev-spawn-none hidden" id="prismPickNone">검색 결과가 없어요</div>'
+      + '</div>',
+    actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
+    onMount: function(root){
+      const inp = $('#prismPickSearch', root);
+      if (inp) inp.addEventListener('input', function(){ prismPickRenderResults(inp.value); });
+    },
+    onClose: function(){ prismPickEggUid = null; }
+  });
+}
+function prismPickChoose(id){
+  const sp = SP[id];
+  const egg = prismPickEggUid ? findEgg(prismPickEggUid) : null;
+  prismPickEggUid = null;
+  if (!sp || !egg || egg.grade !== 'prism') return;
+  if (egg.endsAt - Date.now() > 0){ showToast('아직 부화 시간이 남았어요!'); return; }
+  confirmModal('이 포켓몬으로 부화할까요?',
+    '<div class="prism-confirm">'
+    + '<div class="prism-confirm-sprite">' + spriteHtml(id, 'prism-confirm-poke') + '</div>'
+    + '<div class="prism-confirm-name">' + esc(sp.name) + gradeChip(sp.grade) + '</div>'
+    + '<div class="modal-msg release-msg">프리즘 알에서 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '을', '를') + ' 부화시켜요!</div>'
+    + '<div class="modal-fine">프리즘 알은 한 번만 쓰여요. 다른 포켓몬으로는 바꿀 수 없어요.</div>'
+    + '</div>', '부화하기!', function(){
+      const cur = findEgg(egg.uid);
+      if (!cur || cur.grade !== 'prism'){ closeModal(); return; }
+      cur.result = { id: id, grade: sp.grade, upgraded: false, baseGrade: sp.grade };
+      scheduleSave(true);
+      closeModal();
+      openHatchModal(cur);
+    }, { okClass:'green' });
 }
 function openDevPurgeConfirm(){
   const partner = getPartner();
@@ -6038,6 +7377,7 @@ function applyExternalCommand(command){
     try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
     S = baseState();
     selEggUid = null; adminUnlocked = false; dexFilter = 'all'; readyNotified.clear();
+    huntDoneSeen.clear(); huntUiPending = false;
     closeModal();
     currentTab = 'home';
     $$('.tab-page').forEach(function(pg){ pg.classList.toggle('active', pg.dataset.page === 'home'); });
@@ -6050,7 +7390,7 @@ function applyExternalCommand(command){
 }
 
 /* ───────────────────────── 1초 타이머 ───────────────────────── */
-let huntRenderPending = false;
+let huntUiPending = false;          // 다른 팝업이 열려 있어 미룬 사냥 종료 화면 갱신
 function tick(){
   if (!S) return;
   const now = Date.now();
@@ -6066,22 +7406,30 @@ function tick(){
       needsRender = true;
     }
   }
-  // 사냥 시간 종료 감지: 자동 완료·보상 지급은 하지 않고 '사냥 보상 받기' 버튼 표시로만 전환한다
-  let huntEnded = false;
-  $$('[data-hunt-banner]').forEach(function(el){
-    const uid = el.dataset.huntBanner;
-    const item = S.slots.find(function(x){ return x && x.uid === uid; });
-    if (item && item.huntUntil && item.huntUntil <= now) huntEnded = true;
-  });
-  if (huntEnded){
-    if (isModalOpen() && modalOpts && modalOpts.detailUid){
-      const du = modalOpts.detailUid;
-      const di = S.slots.find(function(x){ return x && x.uid === du && x.type === 'pokemon'; });
-      if (di && di.huntUntil && di.huntUntil <= now) openDetail(du);
-    } else if (!isModalOpen()){
-      huntRenderPending = true;
+  // 사냥 시간 종료 감지: 자동 완료·보상 지급은 하지 않고 '사냥 보상 받기' 버튼 표시로만 전환한다.
+  // DOM의 [data-hunt-banner](숨은 탭의 낡은 배너 포함)가 아니라 저장 상태로 진짜 전이를 찾고,
+  // 사냥 중 → 완료로 바뀐 그 순간에 딱 1번만 화면을 갱신한다.
+  const huntEndedUids = [];
+  (S.slots || []).forEach(function(item){
+    if (!item || item.type !== 'pokemon' || !item.huntUntil) return;
+    if (item.huntUntil <= now){
+      if (!huntDoneSeen.has(item.uid)){ huntDoneSeen.add(item.uid); huntEndedUids.push(item.uid); }
+    } else if (huntDoneSeen.has(item.uid)){
+      huntDoneSeen.delete(item.uid);
     }
-  }
+  });
+  huntEndedUids.forEach(function(uid){
+    const item = S.slots.find(function(x){ return x && x.uid === uid && x.type === 'pokemon'; });
+    if (!item) return;
+    if (isModalOpen()){
+      // 열린 상세/진화 팝업이 그 포켓몬 것이면 팝업을 다시 만들지 않고 제자리에서만 갱신
+      if (modalOpts && modalOpts.detailUid === uid) syncDetailHuntDom(item);
+      // 그 뒤 '내 포켓몬' 카드가 낡은 채 남지 않도록 팝업이 닫힌 뒤 페이지를 한 번 갱신
+      if (currentTab === 'care') huntUiPending = true;
+    } else if (currentTab === 'care'){
+      needsRender = true;
+    }
+  });
   // 사냥 중 남은 시간 실시간 표시
   $$('[data-hunt-left]').forEach(function(el){
     const uid = el.dataset.huntLeft;
@@ -6094,7 +7442,7 @@ function tick(){
     const egg = findEgg(el.dataset.eggTimer);
     if (!egg) return;
     const pr = eggProgress(egg, now);
-    el.textContent = fmtTime(pr.rem);
+    el.textContent = pr.total <= 0 ? '즉시' : fmtTime(pr.rem);
     const fill = document.querySelector('[data-egg-fill="' + egg.uid + '"]');
     if (fill) fill.style.width = pr.pct + '%';
     const pctEl = document.querySelector('[data-egg-pct="' + egg.uid + '"]');
@@ -6139,7 +7487,10 @@ function tick(){
     }
   });
 
-  if (huntRenderPending && !isModalOpen()){ huntRenderPending = false; needsRender = true; }
+  if (huntUiPending && !isModalOpen()){
+    huntUiPending = false;
+    if (currentTab === 'care') needsRender = true;
+  }
   if (needsRender && !isModalOpen()) renderPage();
 }
 
@@ -6168,6 +7519,12 @@ function onDocClick(ev){
       if (mactAct === 'dev-hatch-all'){ if (devMode){ closeModal(); devHatchAllEggs(); } return; }
       if (mactAct === 'dev-aff-max'){ if (devMode){ closeModal(); devMaxAllAffinity(); } return; }
       if (mactAct === 'dev-purge'){ if (devMode) openDevPurgeConfirm(); return; }
+      if (mactAct === 'dev-stones'){ if (devMode){ closeModal(); devGiveAllStones(); } return; }
+      if (mactAct === 'dev-hunt-done'){ if (devMode){ closeModal(); devFinishAllHunts(); } return; }
+      if (mactAct === 'dev-spawn'){ if (devMode){ closeModal(); openDevSpawnModal(); } return; }
+      if (mactAct === 'dev-spawn-pick'){ if (devMode) devSpawnSpecies(Number(mact.dataset.id)); return; }
+      if (mactAct === 'dev-prism-egg'){ if (devMode){ closeModal(); devGivePrismEgg(); } return; }
+      if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
     }
     return;
@@ -6207,7 +7564,8 @@ function onDocClick(ev){
     case 'bg-pick': openBgPicker(); break;
     case 'bg-set': setBgMode(t.dataset.bg || 'auto'); break;
     case 'go-shop': switchTab('shop'); break;
-    case 'buy-gacha': doGacha(); break;
+    case 'buy-gacha': doGacha(false); break;
+    case 'buy-gacha-premium': doGacha(true); break;
     case 'hunt-claim': {
       const claimItem = S.slots.find(function(x){ return x && x.type === 'pokemon' && x.uid === t.dataset.uid; });
       if (claimItem) claimHunt(claimItem);
@@ -6215,6 +7573,7 @@ function onDocClick(ev){
     }
     case 'buy-item': buyItem(t.dataset.item, t); break;
     case 'set-partner': setPartner(t.dataset.uid); break;
+    case 'evo-open': openEvoPopup(t.dataset.uid); break;
     case 'release-poke': confirmRelease(findSlotIndex(t.dataset.uid), 'release'); break;
     case 'prof-send': confirmRelease(findSlotIndex(t.dataset.uid), 'prof'); break;
     case 'dex-filter': dexFilter = t.dataset.filter; renderDex(); break;
@@ -6247,7 +7606,8 @@ function onDocClickSfx(ev){
   if (el.id === 'btnSfx') return;
   if (el.closest && el.closest('.egg-get-overlay')) return;
   const act = (el.dataset && el.dataset.act) || '';
-  if (act === 'poke' || act === 'care' || act === 'hatch' || act === 'buy-gacha' || act === 'badge-tap') return;
+  if (act === 'poke' || act === 'care' || act === 'hatch' || act === 'buy-gacha' || act === 'buy-gacha-premium' || act === 'badge-tap') return;
+  if (el.classList && el.classList.contains('evo-confirm')) return;   // 진화하기: 연출 시작~교체 전까지 조용해야 하고 완료 효과음은 교체 뒤에 직접 재생한다
   SFX.play('btn-confirm');
 }
 function onDocPointer(ev){
@@ -6596,6 +7956,7 @@ function finishIntro(){
   if (mode === 'onboarding'){
     if (!SP[picked]) return;
     S = buildOnboardingState(name, gender, picked, intro.playMode || 'kid');
+    huntDoneSeen.clear(); huntUiPending = false;
     introSaveLocked = false;
     closeIntro();
     selEggUid = null;
@@ -6665,6 +8026,7 @@ function init(){
     lastDailyCheckDay = localDateKey();
     introSaveLocked = true;
   }
+  syncHuntDoneSeen();   // 이미 사냥 완료 상태로 시작하는 포켓몬은 종료 안내를 다시 띄우지 않는다
   // 사냥 시간이 끝난 포켓몬도 자동으로 보상을 주지 않는다 — 사용자가 '사냥 보상 받기'를 눌러야 받는다.
   // 헤더 아이콘 주입
   $('#coinIcoSlot').innerHTML = ICON.coin;
