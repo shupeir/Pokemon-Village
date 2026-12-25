@@ -465,6 +465,18 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   border:1.5px solid rgba(40,20,5,.6); line-height:1.3; z-index:3;
 }
 .slot-ribbon.partner{ background:linear-gradient(180deg,#FFD75A,#E8A400); color:#4A2A12; }
+/* 홈 3×3 슬롯 좌상단 태그 그룹 — 대표(★)·호감도 MAX 완료(♥) 정사각형 칩을 나란히.
+   모양(크기·테두리·radius·폰트)은 ★ 대표 카드(ribbon)와 같게 두고 색만 골드/로즈로 구분한다 */
+.slot-tags{ position:absolute; top:3px; left:3px; z-index:3; display:flex; align-items:center; gap:3px; pointer-events:none; }
+.slot-tags .slot-ribbon{
+  position:static; flex:0 0 auto; justify-content:center;
+  width:18px; height:18px; padding:0; gap:0; font-size:11px; line-height:1;
+}
+.slot-tags .slot-ribbon > svg{ display:block; width:12px; height:12px; flex:0 0 auto; }
+/* 호감도 MAX 완료 정사각 하트 칩 — 밝은 핑크 칩 + 핑크 하트 (초기 v1 밝은 핑크 조합) */
+.slot-ribbon.slot-maxdone{
+  background:rgba(255, 236, 244, 0.98); color:#B01E54; border-color:#E04880;
+}
 .slot-star{ position:absolute; top:7px; right:7px; width:16px; height:16px; z-index:3; pointer-events:none; filter: drop-shadow(1px 1px 0 rgba(40,20,5,.4)); }
 .slot-star svg{ width:100%; height:100%; display:block; }
 .slot-empty-inner{ display:flex; flex-direction:column; align-items:center; gap:6px; color:#E6C690; pointer-events:none; }
@@ -577,13 +589,22 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .mon-info{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; }
 .mon-info .c-name{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-family:'Jua','Pretendard',sans-serif; font-size:19px; font-weight:400; color:#4A2A12; line-height:1.15; }
 .mon-info .c-name .slot-ribbon.partner{ position:static; font-size:10px; padding:1px 5px; }
+/* 호감도 MAX 완료 칩(.c-maxdone) — 내 포켓몬 카드 · 포켓몬 상세 팝업 공통.
+   모양(폰트·패딩·radius·테두리)은 ★ 대표 칩과 같고, 색은 밝은 핑크 칩 + 핑크 하트/글자로 통일한다 */
+.slot-ribbon.c-maxdone{
+  position:static; flex:0 0 auto; gap:1px; white-space:nowrap;
+  font-size:10px; padding:1px 5px;
+  background:rgba(255, 236, 244, 0.98); color:#B01E54; border-color:#E04880;
+}
+.slot-ribbon.c-maxdone > svg{ display:block; width:10px; height:10px; flex:0 0 auto; }
+.mon-info .c-hearts-row{ display:flex; align-items:center; gap:4px; width:100%; min-width:0; flex-wrap:nowrap; }
+.mon-info .c-hearts-row .detail-hearts{ display:flex; align-items:center; gap:1px; margin-top:1px; flex:0 1 auto; min-width:0; }
+.mon-info .c-hearts-row .detail-hearts svg{ width:14px; height:14px; display:block; flex:0 1 auto; min-width:0; }
 .mon-info .c-no{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:9.5px; color:#9A7450; line-height:1.25; white-space:normal; word-break:keep-all; }
 .mon-info .c-chips{ gap:3px; }
 .mon-info .c-chips .chip{ font-size:9.5px; padding:1px 5px; line-height:1.25; }
 .mon-info .c-grade{ display:inline-flex; }
 .mon-info .c-stage{ font-family:'Jua','Pretendard',sans-serif; font-size:14.5px; font-weight:400; color:#B0354F; line-height:1.15; }
-.mon-info .detail-hearts{ display:flex; gap:2px; margin-top:1px; }
-.mon-info .detail-hearts svg{ width:16px; height:16px; display:block; }
 .mon-info .c-pts{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; color:#7A5230; letter-spacing:0; line-height:1.2; }
 .mon-info .c-next{ font-size:10px; font-weight:700; color:#8A5A22; line-height:1.25; }
 .mon-info .intimacy-bar{ width:100% !important; height:8px; margin-top:2px; border-width:1.5px; }
@@ -1099,6 +1120,10 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .detail-bar{ width:100% !important; height:9px; margin-top:1px; }
 .detail-hearts{ display:flex; gap:2px; }
 .detail-hearts svg{ width:18px; height:18px; }
+/* 포켓몬 상세 팝업: 하트 게이지 바로 오른쪽 ♡ 완료 칩 (내 포켓몬 카드와 같은 .c-maxdone) */
+.detail-hearts-row{ display:flex; align-items:center; gap:5px; width:100%; min-width:0; flex-wrap:nowrap; }
+.detail-hearts-row .detail-hearts{ flex:0 1 auto; min-width:0; align-items:center; }
+.detail-hearts-row .detail-hearts svg{ flex:0 1 auto; min-width:0; }
 .reward-box{
   margin-top:10px; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:7px;
 }
@@ -1158,6 +1183,15 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .hatch-name{ font-family:'Jua','Pretendard',sans-serif; font-size:24px; font-weight:400; color:#FFF6D6; text-shadow: 0 2px 0 #1A1038, 0 0 12px rgba(255,230,140,.5); line-height:1.2; }
 .hatch-sub{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#CFC4FF; line-height:1.4; text-align:center; }
 .hatch-note{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#FFE27A; }
+/* 호감도 MAX 완료 종 중복 배지 — 부화 완료 화면: 안내 문구 아래 독립된 줄(녹색 확인 버튼 위) */
+.hatch-maxdone{
+  display:inline-flex; align-items:center; justify-content:center; gap:4px;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; line-height:1.25;
+  color:#FFE8F0; background:rgba(84, 24, 52, 0.85); border:1.5px solid #FF86AC;
+  border-radius:999px; padding:4px 13px; text-align:center; white-space:nowrap;
+  box-shadow:0 2px 0 rgba(16,6,20,.35);
+}
+.hatch-maxdone .hm-heart{ color:#FF76A0; font-size:13px; line-height:1; }
 .hatch-hint{ position:relative; z-index:2; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; color:#E8E0FF; text-align:center; line-height:1.5; }
 
 /* 알 구매 획득 연출 오버레이: 부화 연출과 같은 회전 빛살(.rays) + 알 이미지를 화면 정중앙에, 중심 정확히 일치 */
@@ -3698,6 +3732,11 @@ function heartsCompactHtml(filledCount){
   for (let i = 0; i < 5; i++) h += heartSvg(i < n);
   return '<span class="slot-hearts" aria-label="하트 ' + n + '/5">' + h + '</span>';
 }
+/* 홈 3×3 정사각 칩(★ 대표 · ♥ MAX 완료)과 ♡ 완료 칩용 인라인 SVG.
+   Jua 글리프의 위쪽 치우침 없이 도형 잉크 바운딩박스 중심을 viewBox(12×12) 중심에 정확히 맞췄다. */
+const CHIP_STAR_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><polygon points="6,1.25 7.38,4.6 10.99,4.88 8.23,7.23 9.09,10.75 6,8.85 2.91,10.75 3.77,7.23 1.01,4.88 4.62,4.6" fill="#4A2A12"/></svg>';
+const CHIP_HEART_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
+const CHIP_HEART_OUTLINE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="none" stroke="#E84078" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 function clockSvg(){ return pixSvg(PIX_CLOCK, { O:'#4A2A12', Y:'#FFF3D6', K:'#4A2A12' }, 'clk-svg'); }
 function nestSvg(cls){
   const rows = [
@@ -3925,6 +3964,13 @@ function dexBestIntimacy(id){
   }
   const mx = SP[id] ? gradeMaxPts(SP[id].grade) : MAX_PTS;
   return Math.max(0, Math.min(mx, best));
+}
+/* 도감 카드 우상단 ♥ 와 같은 조건 — 이 종으로 등급별 최대 호감도(MAX)를 이미 달성했는지.
+   부화 완료 화면 · 홈 슬롯 좌상단 정사각 하트 칩 · 내 포켓몬 카드 하트 게이지 옆 '♡ 완료' 칩이 모두 이 헬퍼를 쓴다. */
+function isDexMaxDone(id){
+  const sp = SP[id];
+  if (!sp) return false;
+  return dexBestIntimacy(id) >= gradeMaxPts(sp.grade);
 }
 
 /* ───────────────────────── 사냥 상태 / 보상 ───────────────────────── */
@@ -4428,8 +4474,14 @@ function slotHtml(item){
   // pokemon — 레벨 대신 5칸 하트 게이지 중 채워진 칸 수를 보여준다
   const sp = SP[item.id];
   const si = stageInfo(item.intimacy, sp.grade);
-  return '<button type="button" class="slot g-' + sp.grade + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기">'
-    + (item.partner ? '<span class="slot-ribbon partner">★ 대표</span>' : '')
+  const maxDone = isDexMaxDone(item.id);
+  return '<button type="button" class="slot g-' + sp.grade + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기' + (maxDone ? ' · 호감도 MAX 완료' : '') + '">'
+    + ((item.partner || maxDone)
+        ? '<span class="slot-tags">'
+          + (item.partner ? '<span class="slot-ribbon partner">' + CHIP_STAR_SVG + '</span>' : '')
+          + (maxDone ? '<span class="slot-ribbon slot-maxdone" data-maxdone="slot">' + CHIP_HEART_SVG + '</span>' : '')
+          + '</span>'
+        : '')
     + (item.locked ? '<span class="slot-lock" aria-label="잠김" title="잠김">' + SLOT_LOCK_SVG + '</span>' : '')
     + spriteHtml(sp.id, 'slot-pokeimg')
     + '<span class="slot-name">' + esc(sp.name) + '</span>'
@@ -4713,7 +4765,21 @@ function updateHomeSlotCard(partner, si){
   if (!slotEl) return;
   const h = slotEl.querySelector('.slot-hearts');
   if (h) h.outerHTML = heartsCompactHtml(si.idx + 1);
-  slotEl.setAttribute('aria-label', (sp ? sp.name : '') + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기');
+  // 클리커로 이 종이 처음 MAX에 도달하면 슬롯 좌상단 태그 그룹(★ 대표 오른쪽)에 하트 칩을 그 자리에서 붙인다
+  const maxDone = isDexMaxDone(partner.id);
+  if (maxDone && !slotEl.querySelector('.slot-maxdone')){
+    let tags = slotEl.querySelector('.slot-tags');
+    if (!tags){
+      tags = document.createElement('span');
+      tags.className = 'slot-tags';
+      slotEl.insertBefore(tags, slotEl.firstChild);
+    }
+    const chip = document.createElement('span');
+    chip.className = 'slot-ribbon slot-maxdone'; chip.setAttribute('data-maxdone', 'slot');
+    chip.innerHTML = CHIP_HEART_SVG;
+    tags.appendChild(chip);
+  }
+  slotEl.setAttribute('aria-label', (sp ? sp.name : '') + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기' + (maxDone ? ' · 호감도 MAX 완료' : ''));
 }
 
 function onPoke(ev){
@@ -4833,7 +4899,7 @@ function careCardHtml(item){
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
     +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + '</div>'
     +     '<div class="c-stage" data-care-stage>' + si.stage.name + '</div>'
-    +     '<div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>'
+    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_OUTLINE_SVG + '완료</span>' : '') + '</div>'
     +     '<div class="c-pts" data-care-pts>' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
     +     '<div class="c-next">' + nextStageText(item, si) + '</div>'
     +     '<div class="intimacy-bar" style="width:100%"><i class="c-bar-fill" data-care-fill style="width:' + si.pct + '%"></i></div>'
@@ -5683,7 +5749,7 @@ function renderDex(){
     const owned = !!S.dex[s.id];
     if (owned){
       // 등급 네모 표식 대신, 이 종으로 최대 호감도(MAX)를 달성한 종만 우상단 하트 표시
-      const dexMaxed = dexBestIntimacy(s.id) >= gradeMaxPts(s.grade);
+      const dexMaxed = isDexMaxDone(s.id);
       return '<button type="button" class="dex-cell g-' + s.grade + '" data-act="dex-info" data-id="' + s.id + '" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
         + '<span class="no">' + pad3(s.id) + '</span>'
         + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
@@ -5791,7 +5857,7 @@ function openDetail(uid){
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
       +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
-      +   '<div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>'
+      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_OUTLINE_SVG + '완료</span>' : '') + '</div>'
       +   '<div class="detail-pts">' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
       +   '<div class="detail-next">' + nextStageText(item, si) + '</div>'
       +   '<div class="intimacy-bar detail-bar" style="width:100%"><i style="width:' + si.pct + '%"></i></div>'
@@ -6401,6 +6467,7 @@ function revealHatch(egg){
       +   '<div class="hatch-sub">알에서 태어났어요! 첫 만남은 \'처음 본 사이\' ♥</div>'
       +   (res.upgraded ? '<div class="hatch-note">✦ 영양제의 힘! 등급이 한 단계 올라갔어요!</div>' : '')
       +   (noPartner ? '<div class="hatch-note">대표 포켓몬으로 자동 지정했어요!</div>' : '')
+      +   (isDexMaxDone(res.id) ? '<div class="hatch-maxdone" data-maxdone="hatch"><span class="hm-heart">♥</span> 이미 호감도 MAX 완료!</div>' : '')
       + '</div>'
       + '</div>',
     actions: [{ label:'다정하게 맞이하기 ♥', cls:'green', fn:function(){ finalizeHatch(egg); } }],
