@@ -2368,6 +2368,32 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .dev-spawn-cell .no{ position:absolute; top:3px; left:5px; font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:10px; line-height:1; color:#9A7450; }
 .dev-spawn-cell .dev-spawn-sprite{ width:50px; height:50px; filter: drop-shadow(0 2px 0 rgba(60,35,12,.2)); pointer-events:none; }
 .dev-spawn-cell .nm{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1.2; color:#4A2A12; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+/* 프리즘 알 지정 부화 — 도감에 이미 등록한 포켓몬 표시(연린/연두 톤 + 우상단 ✓ 도감 배지) */
+.dev-spawn-cell.in-dex{
+  background:linear-gradient(180deg,#ECFFE6 0%, #CBEBC0 100%);
+  border-color:#2F7D3C;
+}
+.dev-spawn-cell.in-dex .no{ color:#3E7A45; }
+.dev-spawn-cell.in-dex .nm{ color:#1F4A24; }
+.dex-own-badge{
+  position:absolute; top:3px; right:4px;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:1px 4px 1px 3px; border-radius:4px;
+  background:linear-gradient(180deg,#5BC46A,#2F8E41); border:1px solid #1E5C2A;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:9px; line-height:1.15; letter-spacing:-.1px;
+  color:#FFFFFF; text-shadow:0 1px 0 rgba(16,60,24,.55); white-space:nowrap;
+  box-shadow:0 1px 0 rgba(20,60,28,.35);
+}
+.prism-pick-legend{
+  display:flex; align-items:center; justify-content:center; gap:5px;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:11.5px; line-height:1.3; color:#6A3E8E;
+  word-break:keep-all;
+}
+.prism-legend-chip{
+  display:inline-flex; align-items:center; padding:1px 5px; border-radius:4px;
+  background:linear-gradient(180deg,#5BC46A,#2F8E41); border:1px solid #1E5C2A;
+  font-family:'Jua','Pretendard',sans-serif; font-size:10px; color:#fff; line-height:1.2; white-space:nowrap;
+}
 .dev-spawn-cell.spawned{ animation: devSpawnPop .45s ease-out; }
 @keyframes devSpawnPop{ 0%{ transform:scale(.92); box-shadow:0 0 0 3px #FFD54A; } 100%{ transform:scale(1); box-shadow:none; } }
 .dev-spawn-none{ padding:26px 8px; text-align:center; font-family:'Jua','Pretendard',sans-serif; font-size:14px; color:#8A6A44; }
@@ -2545,6 +2571,18 @@ body.mode-adult #btnAdminKey{ display:none; }
 .evo-name.next.multi{ font-size:15px; }
 .evo-name.old{ color:#D7CDFF; }
 .evo-arrow{ color:#B9A6FF; font-size:17px; }
+/* 진화 확인 팝업 경고: 진화체가 이미 도감에 있을 때 A → B 문구 바로 아래 */
+.evo-dex-warn{
+  display:flex; align-items:flex-start; justify-content:center; gap:5px;
+  width:fit-content; max-width:100%; margin:8px auto 0; padding:7px 11px;
+  border-radius:7px; border:1.5px solid #E5484D;
+  background:linear-gradient(180deg, rgba(78, 26, 38, 0.50), rgba(52, 18, 28, 0.50));
+  box-shadow: inset 0 1px 0 rgba(255,190,190,.14), 0 2px 0 rgba(20,10,40,.38);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; line-height:1.38;
+  color:#FFD6D6; text-align:center; word-break:keep-all;
+}
+.evo-dex-warn-ico{ flex:0 0 auto; font-size:12px; line-height:1.55; color:#FF6E6E; }
+.evo-dex-warn-txt{ min-width:0; }
 .evo-reqs{ display:flex; flex-direction:column; gap:6px; margin-top:10px; text-align:left; }
 .evo-req{
   display:flex; align-items:center; gap:7px; padding:7px 9px; border-radius:6px;
@@ -2976,6 +3014,7 @@ const ONBOARD_COINS = 300;                    // 오박사 인트로를 마친 �
 /* 등급별 호감도 필요 수치 배율 — 희귀(100%) 기준으로 일반 60% · 고급 80% · 레어 150% · 전설 200% */
 const GRADE_INTIMACY_PCT = { normal:0.6, advanced:0.8, rare:1.0, epic:1.5, legend:2.0 };
 const PROF_STACK_MAX = 5;                     // 박사님께 보내기 5스택: 꽉 차면 다음 알 구매 시 최소 고급 이상 확정
+const DUP_STACK_MAX = 5;                      // 어른 모드 숨은 중복 스택 천장: 5스택이면 그다음(6번째) 부화는 미등록 확정 (UI 어디에도 표시하지 않음)
 
 /* 등급별 부화 시간: 일반 30분 · 고급 1시간 · 희귀 2시간 30분 · 레어 4시간 · 전설 6시간 */
 const GRADES = {
@@ -2993,13 +3032,13 @@ const GRADES = {
 const GRADE_ORDER = ['normal','advanced','rare','epic','legend'];
 /* 내부 알 추첨 전용 순서: 전설 다음 맨 끝에 숨은 프리즘 알 */
 const EGG_GRADE_ORDER = GRADE_ORDER.concat(['prism']);
-const PRISM_WEIGHT = 0.00001;                 // 프리즘 알 0.001% (전설 1.999% / 4.999%에서 0.001% 차감)
-/* 랜덤 알(100금화): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 1.999% · 프리즘 0.001%.
-   상점 공개 확률표는 Math.round(weights*100)로 기존처럼 2% / 5%만 보여 주고 프리즘 행은 없다(히든 알). */
-const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.01999, prism:0.00001 } };
+const PRISM_WEIGHT = 0.00001;                 // 프리즘 알 0.001% — 어른 모드 고급 알(2,000 G)에서만 (전설 4.999%에서 0.001% 차감)
+/* 랜덤 알(100금화 · 아이·어른 공통): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 2%. 프리즘은 0%(나오지 않음).
+   상점 공개 확률표는 Math.round(weights*100)로 기존처럼 2% / 5%만 보여 주고 히든 알 행은 없다. */
+const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.02, prism:0 } };
 /* 고급 알(2,000금화 · 어른 모드 전용): 일반 없이 고급 50% · 희귀 30% · 레어 15% · 전설 4.999% · 프리즘 0.001%.
-   오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.99999로 정규화하고 프리즘 0.001%는 그대로 유지한다
-   (공개 확률표에는 기본 확률만 표시) */
+   프리즘 알은 이 고급 알에서만 나온다. 오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.99999로 정규화하고
+   프리즘 0.001%는 그대로 유지한다(공개 확률표에는 기본 확률만 표시) */
 const GACHA_PREMIUM = { price:2000, weights:{ normal:0, advanced:0.50, rare:0.30, epic:0.15, legend:0.04999, prism:0.00001 } };
 const GACHA_PREMIUM_PROF_EXCLUDE = { normal:true, advanced:true };
 
@@ -3771,6 +3810,7 @@ function baseState(){
     badgesClaimed: {},        // 수령 완료한 업적 뱃지 id → 수령 시각 (없으면 loadState에서 자동 초기화)
     cooldowns: {},
     professorStack: 0,          // 박사님께 보내기 스택 (0~5)
+    dupStack: 0,                // 어른 모드 숨은 중복 스택 (0~5 · UI 미노출 · 어른 모드 알 부화에서만 갱신)
     stats: { clicks:0, hatches:0, sold:0, released:0, earned:0 },
     createdAt: now,
     playerName: '',
@@ -3844,6 +3884,8 @@ function loadState(){
     });
     s.cooldowns = (s.cooldowns && typeof s.cooldowns === 'object') ? s.cooldowns : {};
     s.professorStack = Number.isFinite(s.professorStack) ? Math.max(0, Math.min(PROF_STACK_MAX, Math.round(s.professorStack))) : 0;
+    // 어른 모드 숨은 중복 스택: 예전 세이브에는 없어도 0으로 자동 초기화한다(누락·비숫자 값 방어)
+    s.dupStack = Number.isFinite(s.dupStack) ? Math.max(0, Math.min(DUP_STACK_MAX, Math.round(s.dupStack))) : 0;
     s.stats = Object.assign({ clicks:0, hatches:0, sold:0, released:0, earned:0 }, s.stats || {});
     // 신규 온보딩 필드 — 기존 세이브에는 없어도 인트로를 다시 띄우지 않고 그대로 이어 간다
     if (typeof s.playerName !== 'string') s.playerName = '';
@@ -5121,23 +5163,26 @@ function placeInSlot(item){
   return true;
 }
 /* 알 등급 추첨(내부 전용 — 상점 확률표·썸네일에는 프리즘을 노출하지 않는다).
-   · 랜덤 알(100 G): 55/25/12/6/1.999% + 숨은 프리즘 0.001%. 박사님 스택 5/5면 일반 0%로 정규화해 최소 고급 이상 확정(프리즘 0.001% 유지).
-   · 고급 알(2,000 G · isPremium): 0/50/30/15/4.999% + 숨은 프리즘 0.001%. 스택 5/5면 일반·고급 0%로 정규화(프리즘 0.001% 유지).
-   · EGG_GRADE_ORDER 맨 끝(전설 다음)에 프리즘이 있어 r ≥ 0.99999일 때만 뽑힌다. */
+   · 랜덤 알(100 G · 아이·어른 공통): 55/25/12/6/2%. 프리즘은 0%(나오지 않음). 박사님 스택 5/5면 일반 0%로 정규화해
+     최소 고급 이상 확정(프리즘은 여전히 0%).
+   · 고급 알(2,000 G · isPremium · 어른 모드 전용): 0/50/30/15/4.999% + 숨은 프리즘 0.001%. 스택 5/5면 일반·고급 0%로
+     정규화(rare/epic/legend 합 0.99999 · 프리즘 0.001% 유지).
+   · EGG_GRADE_ORDER 맨 끝(전설 다음)에 프리즘이 있어 r ≥ 0.99999일 때만 뽑힌다(가중치가 0인 등급은 건너뜄다). */
 function rollGachaGrade(isPremium){
   const cfg = isPremium ? GACHA_PREMIUM : GACHA;
   const useProf = (S.professorStack || 0) >= PROF_STACK_MAX;
+  const prismW = isPremium ? PRISM_WEIGHT : 0;      // 프리즘은 어른 모드 고급 알에서만
   const weights = {};
   if (useProf){
     const excluded = isPremium ? GACHA_PREMIUM_PROF_EXCLUDE : { normal:true };
     let total = 0;
     GRADE_ORDER.forEach(function(g){ if (!excluded[g]) total += cfg.weights[g] || 0; });
-    // 나머지 등급을 0.99999로 정규화(전설에서 0.001% 차감)하고 프리즘은 0.001% 그대로 유지
-    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfg.weights[g] || 0) / total * (1 - PRISM_WEIGHT); });
+    // 나머지 등급을 (1 - 프리즘 가중치)로 정규화: 고급 알은 0.99999(프리즘 0.001% 유지), 일반 알은 1.0(프리즘 0%)
+    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfg.weights[g] || 0) / total * (1 - prismW); });
   } else {
     EGG_GRADE_ORDER.forEach(function(g){ weights[g] = cfg.weights[g] || 0; });
   }
-  weights.prism = PRISM_WEIGHT;
+  weights.prism = prismW;
   const r = Math.random();
   let acc = 0, grade = null;
   for (let i = 0; i < EGG_GRADE_ORDER.length; i++){
@@ -6001,6 +6046,17 @@ function evoNameRowHtml(st){
   const names = (st.spec.variants || []).map(function(v){ return esc(SP[v.to].name); }).join(' · ');
   return '<span class="evo-name">' + esc(sp.name) + '</span><span class="evo-arrow" aria-hidden="true">→</span><span class="evo-name next multi">' + names + '</span>';
 }
+/* 진화 확인 팝업 경고: 진화 대상(B)이 이미 도감에 등록돼 있으면 A → B 문구 바로 아래에 알려 준다.
+   이브이처럼 돌에 따라 분기가 여러 개면 선택한 돌의 진화체(st.target) 기준 · 대상이 정해지지 않았으면 표시하지 않는다. */
+function evoDexWarnHtml(st){
+  if (!st || !st.target) return '';
+  const target = SP[st.target];
+  if (!target || !S || !S.dex || !S.dex[st.target]) return '';
+  return '<div class="evo-dex-warn" id="evoDexWarn" role="note">'
+    + '<span class="evo-dex-warn-ico" aria-hidden="true">⚠</span>'
+    + '<span class="evo-dex-warn-txt">이미 ' + esc(target.name) + josa(target.name, '은', '는') + ' 도감에 있어요! 그래도 하시겠어요?</span>'
+    + '</div>';
+}
 function openEvoPopup(uid){
   const idx = findSlotIndex(uid);
   if (idx < 0) return;
@@ -6019,6 +6075,7 @@ function openEvoPopup(uid){
       +   spriteHtml(st.sp.id, 'evo-poke', '', 'evoSprite')
       + '</div>'
       + '<div class="evo-name-row" id="evoNameRow">' + evoNameRowHtml(st) + '</div>'
+      + evoDexWarnHtml(st)
       + '<div class="evo-reqs" id="evoReqs">' + evoReqListHtml(st) + '</div>',
     actions: [
       { label:'진화하기', cls:'green evo-confirm', fn:function(){ runEvolution(uid); }, disabled:!st.ok },
@@ -6225,9 +6282,23 @@ function finishEvoUi(oldId, oldName, targetId, newName){
 }
 
 /* ───────────────────────── 부화 ───────────────────────── */
+/* 해당 등급 풀에서 '미등록 우선'(없으면 호감도 MAX 미달 우선 → 전부 MAX면 랜덤)으로 한 마리 고른다.
+   아이 모드 기본 규칙이자, 어른 모드 5스택(6번째) 확정 뽑기에 쓰인다. */
+function pickEggSpeciesUnseenFirst(pool, dex){
+  const unseen = pool.filter(function(id){ return !dex[id]; });
+  let source = unseen;
+  if (!source.length){
+    // 해당 등급 도감을 모두 채웠으면, 호감도 MAX(등급별 최대치)에 아직 못 닿은 종을 우선한다.
+    // 미완성 풀 안에서는 균등 랜덤(도감 미등록 우선 규칙과 같은 방식), 전부 MAX면 기존처럼 랜덤.
+    const notMax = pool.filter(function(id){ return dexBestIntimacy(id) < gradeMaxPts(SP[id].grade); });
+    source = notMax.length ? notMax : pool;
+  }
+  return source[Math.floor(Math.random() * source.length)];
+}
 function rollSpeciesForEgg(egg){
   /* 프리즘 알: 원칙은 원하는 1마리 지정 부화(openPrismPickModal). 지정 없이 굴려야 할 때(개발자 일괄 부화 등)는
-     151종 전체에서 도감 미등록 우선으로 고른다. 영양제 업그레이드는 없다(GRADE_ORDER만 사용 → 전설→프리즘 업그레이드 원천 차단). */
+     151종 전체에서 도감 미등록 우선으로 고른다. 영양제 업그레이드는 없다(GRADE_ORDER만 사용 → 전설→프리즘 업그레이드 원천 차단).
+     프리즘 알은 숨은 중복 스택(dupStack)을 건드리지 않는다(신규 등록 시 초기화는 부화 확정 단계에서 처리). */
   if (!egg || egg.grade === 'prism'){
     const dex = (S && S.dex) ? S.dex : {};
     const unseen = SPECIES.filter(function(s){ return !dex[s.id]; });
@@ -6251,15 +6322,24 @@ function rollSpeciesForEgg(egg){
   }
   const pool = BY_GRADE[picked];
   const dex = (S && S.dex) ? S.dex : {};
-  const unseen = pool.filter(function(id){ return !dex[id]; });
-  let source = unseen;
-  if (!unseen.length){
-    // 해당 등급 도감을 모두 채웠으면, 호감도 MAX(등급별 최대치)에 아직 못 닿은 종을 우선한다.
-    // 미완성 풀 안에서는 균등 랜덤(도감 미등록 우선 규칙과 같은 방식), 전부 MAX면 기존처럼 랜덤.
-    const notMax = pool.filter(function(id){ return dexBestIntimacy(id) < gradeMaxPts(SP[id].grade); });
-    source = notMax.length ? notMax : pool;
+  let id;
+  if (S && S.mode === 'adult'){
+    /* 어른 모드: 미등록 우선 보정을 없앤다 — 평상시에는 해당 등급 전체 풀에서 중복 허용 랜덤 1마리.
+       대신 숨은 중복 스택(dupStack, UI 미노출)을 쌓는다: 중복이면 +1, 신규 미등록이면 0으로 초기화.
+       스택이 5(DUP_STACK_MAX)에 이른 뒤의 그다음(6번째) 뽑기만 미등록 확정 — 해당 등급 도감이 100%면
+       기존처럼 호감도 MAX 미달 우선 보정으로 뽑고, 어느 쪽이든 스택을 0으로 되돌린다. */
+    const stack = Number.isFinite(S.dupStack) ? Math.max(0, Math.min(DUP_STACK_MAX, Math.round(S.dupStack))) : 0;
+    if (stack >= DUP_STACK_MAX){
+      id = pickEggSpeciesUnseenFirst(pool, dex);
+      S.dupStack = 0;
+    } else {
+      id = pool[Math.floor(Math.random() * pool.length)];
+      S.dupStack = dex[id] ? Math.min(DUP_STACK_MAX, stack + 1) : 0;
+    }
+  } else {
+    // 아이 모드(기본): 기존 '미등록 우선 → 호감도 MAX 미달 우선 → 랜덤' 그대로
+    id = pickEggSpeciesUnseenFirst(pool, dex);
   }
-  const id = source[Math.floor(Math.random() * source.length)];
   return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade };
 }
 function startHatch(uid){
@@ -6340,6 +6420,8 @@ function finalizeHatch(egg){
   const noPartner = !getPartner();
   S.slots[idx] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now };
   if (noPartner) S.bgMode = 'auto';   // 호감도 0인 자동 대표 지정 → 수동 배경은 풀고 자동 배경으로
+  // 어른 모드 숨은 중복 스택: 새로 도감에 등록되는 종이면(프리즘 알 지정 부화 포함) 스택을 0으로 초기화한다
+  if (isAdultMode() && !S.dex[res.id]) S.dupStack = 0;
   S.dex[res.id] = S.dex[res.id] || now;
   if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
   if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
@@ -6862,6 +6944,7 @@ function devHatchAllEggs(){
     const noPartner = !getPartner();
     S.slots[i] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now };
     if (noPartner) S.bgMode = 'auto';
+    if (isAdultMode() && !S.dex[res.id]) S.dupStack = 0;
     S.dex[res.id] = S.dex[res.id] || now;
     if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
     S.stats.hatches = (Number(S.stats.hatches) || 0) + 1;
@@ -6949,10 +7032,13 @@ function speciesSearchList(q){
   if (num >= 0) list.sort(function(a, b){ return (a.id === num ? 0 : 1) - (b.id === num ? 0 : 1) || a.id - b.id; });
   return list;
 }
-function speciesPickGridHtml(list, act, verb){
+function speciesPickGridHtml(list, act, verb, showDex){
+  const dex = (S && S.dex) ? S.dex : {};
   return list.map(function(s){
-    return '<button type="button" class="dev-spawn-cell" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + '">'
+    const owned = !!(showDex && dex[s.id]);
+    return '<button type="button" class="dev-spawn-cell' + (owned ? ' in-dex' : '') + '" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + (owned ? ' · 도감 등록' : '') + '">'
       + '<span class="no">#' + pad3(s.id) + '</span>'
+      + (owned ? '<span class="dex-own-badge" aria-hidden="true">✓ 도감</span>' : '')
       + spriteHtml(s.id, 'dev-spawn-sprite')
       + '<span class="nm">' + esc(s.name) + '</span></button>';
   }).join('');
@@ -7022,7 +7108,7 @@ function prismPickRenderResults(q){
   if (!grid) return;
   const none = document.getElementById('prismPickNone');
   const list = speciesSearchList(q);
-  grid.innerHTML = speciesPickGridHtml(list, 'prism-pick', '부화');
+  grid.innerHTML = speciesPickGridHtml(list, 'prism-pick', '부화', true);
   if (none) none.classList.toggle('hidden', list.length > 0);
   const scroller = document.querySelector('#modalRoot .modal-body');
   if (scroller) scroller.scrollTop = 0;
@@ -7039,8 +7125,9 @@ function openPrismPickModal(eggUid){
       + '<div class="dev-spawn-head">'
       +   '<input id="prismPickSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 151, 뮤)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
       +   '<div class="dev-spawn-info" id="prismPickInfo">151종 중 원하는 포켓몬 1마리를 골라 부화시켜요</div>'
+      +   '<div class="prism-pick-legend"><span class="prism-legend-chip" aria-hidden="true">✓ 도감</span> 표시는 이미 도감에 등록한 포켓몬이에요</div>'
       + '</div>'
-      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(SPECIES, 'prism-pick', '부화') + '</div>'
+      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(SPECIES, 'prism-pick', '부화', true) + '</div>'
       + '<div class="dev-spawn-none hidden" id="prismPickNone">검색 결과가 없어요</div>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
