@@ -473,9 +473,11 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   width:18px; height:18px; padding:0; gap:0; font-size:11px; line-height:1;
 }
 .slot-tags .slot-ribbon > svg{ display:block; width:12px; height:12px; flex:0 0 auto; }
-/* 호감도 MAX 완료 정사각 하트 칩 — 밝은 핑크 칩 + 핑크 하트 (초기 v1 밝은 핑크 조합) */
+/* ♥ MAX 완료 칩 하트는 홈 [★] 글리프보다 30% 작게(12px→8px = 67%, 정수 px로 깔끔하게) */
+.slot-tags .slot-ribbon.slot-maxdone > svg{ width:8px; height:8px; }
+/* 호감도 MAX 완료 정사각 하트 칩 — 맑은 핑크 칠 + 위→아래 딸기우유 그라데이션 (★ 대표 골드 칩과 같은 입체감) */
 .slot-ribbon.slot-maxdone{
-  background:rgba(255, 236, 244, 0.98); color:#B01E54; border-color:#E04880;
+  background:linear-gradient(180deg, #FFF5F9 0%, #FFD4E6 100%); color:#B01E54; border-color:#E04880;
 }
 .slot-star{ position:absolute; top:7px; right:7px; width:16px; height:16px; z-index:3; pointer-events:none; filter: drop-shadow(1px 1px 0 rgba(40,20,5,.4)); }
 .slot-star svg{ width:100%; height:100%; display:block; }
@@ -594,9 +596,9 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .slot-ribbon.c-maxdone{
   position:static; flex:0 0 auto; gap:1px; white-space:nowrap;
   font-size:10px; padding:1px 5px;
-  background:rgba(255, 236, 244, 0.98); color:#B01E54; border-color:#E04880;
+  background:linear-gradient(180deg, #FFF5F9 0%, #FFD4E6 100%); color:#B01E54; border-color:#E04880;
 }
-.slot-ribbon.c-maxdone > svg{ display:block; width:10px; height:10px; flex:0 0 auto; }
+.slot-ribbon.c-maxdone > svg{ display:block; width:7px; height:7px; flex:0 0 auto; }
 .mon-info .c-hearts-row{ display:flex; align-items:center; gap:4px; width:100%; min-width:0; flex-wrap:nowrap; }
 .mon-info .c-hearts-row .detail-hearts{ display:flex; align-items:center; gap:1px; margin-top:1px; flex:0 1 auto; min-width:0; }
 .mon-info .c-hearts-row .detail-hearts svg{ width:14px; height:14px; display:block; flex:0 1 auto; min-width:0; }
@@ -3732,11 +3734,12 @@ function heartsCompactHtml(filledCount){
   for (let i = 0; i < 5; i++) h += heartSvg(i < n);
   return '<span class="slot-hearts" aria-label="하트 ' + n + '/5">' + h + '</span>';
 }
-/* 홈 3×3 정사각 칩(★ 대표 · ♥ MAX 완료)과 ♡ 완료 칩용 인라인 SVG.
-   Jua 글리프의 위쪽 치우침 없이 도형 잉크 바운딩박스 중심을 viewBox(12×12) 중심에 정확히 맞췄다. */
+/* 홈 3×3 정사각 칩(★ 대표 · ♥ MAX 완료)과 ♥ 완료 칩(.c-maxdone)용 인라인 SVG.
+   Jua 글리프의 위쪽 치우침 없이 도형 잉크 바운딩박스 중심을 viewBox(12×12) 중심에 정확히 맞췄다.
+   ♥ 완료 칩도 홈 정사각 [♥] 칩과 같은 채워진 핑크 하트(#E84078)를 작게(7×7) 줄여 쓴다. */
 const CHIP_STAR_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><polygon points="6,1.25 7.38,4.6 10.99,4.88 8.23,7.23 9.09,10.75 6,8.85 2.91,10.75 3.77,7.23 1.01,4.88 4.62,4.6" fill="#4A2A12"/></svg>';
 const CHIP_HEART_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
-const CHIP_HEART_OUTLINE_SVG = '<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="none" stroke="#E84078" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+const CHIP_HEART_CHIP_SVG = '<svg viewBox="0 0 12 12" width="7" height="7" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
 function clockSvg(){ return pixSvg(PIX_CLOCK, { O:'#4A2A12', Y:'#FFF3D6', K:'#4A2A12' }, 'clk-svg'); }
 function nestSvg(cls){
   const rows = [
@@ -4899,7 +4902,7 @@ function careCardHtml(item){
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
     +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + '</div>'
     +     '<div class="c-stage" data-care-stage>' + si.stage.name + '</div>'
-    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_OUTLINE_SVG + '완료</span>' : '') + '</div>'
+    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '완료</span>' : '') + '</div>'
     +     '<div class="c-pts" data-care-pts>' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
     +     '<div class="c-next">' + nextStageText(item, si) + '</div>'
     +     '<div class="intimacy-bar" style="width:100%"><i class="c-bar-fill" data-care-fill style="width:' + si.pct + '%"></i></div>'
@@ -5857,7 +5860,7 @@ function openDetail(uid){
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
       +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
-      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_OUTLINE_SVG + '완료</span>' : '') + '</div>'
+      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '완료</span>' : '') + '</div>'
       +   '<div class="detail-pts">' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
       +   '<div class="detail-next">' + nextStageText(item, si) + '</div>'
       +   '<div class="intimacy-bar detail-bar" style="width:100%"><i style="width:' + si.pct + '%"></i></div>'
