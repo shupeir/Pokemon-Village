@@ -69,7 +69,7 @@ button, a, [role="button"], input, textarea, select, label,
 .btn, .shop-row .r-buy, .item-btn, .nav-btn, .tab, .slot, .dex-cell{ touch-action:manipulation; }
 img{ -webkit-user-drag:none; user-select:none; }
 .px{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; letter-spacing:0; }
-.px-sprite{ display:block; aspect-ratio:1/1; background-image:var(--bg); background-repeat:no-repeat; background-size:500% 400%; background-position:var(--px) var(--py); image-rendering:pixelated; user-select:none; -webkit-user-drag:none; }
+.px-sprite{ display:block; aspect-ratio:1/1; background-image:var(--bg); background-repeat:no-repeat; background-size:1000% 800%; background-position:var(--px) var(--py); image-rendering:pixelated; user-select:none; -webkit-user-drag:none; }
 /* 히든 커스텀 포켓몬(#152+) 도트 PNG — 해금된 기기에서만 <img> 로 그려진다 */
 img.px-sprite.custom-sprite{ display:block; object-fit:contain; background:none; image-rendering:pixelated; -webkit-user-drag:none; user-select:none; }
 .hidden{ display:none !important; }
@@ -447,8 +447,12 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .slot.empty:active{ transform:none; }
 .slot-eggimg{ width:56%; max-width:64px; height:auto; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); margin-top:1px; flex:0 0 auto; }
 .slot-pokeimg{ width:auto; height:calc(100% - 24.5px); max-width:100%; max-height:84px; aspect-ratio:1/1; display:block; pointer-events:none; filter: drop-shadow(0 2px 0 rgba(60,35,12,.25)); margin-top:0; flex:0 0 auto; }
-.slot-name, .slot-sub, .slot-timer, .slot-ready{ flex:0 0 auto; }
-.slot-name{ font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; font-weight:400; color:#4A2A12; line-height:1.1; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.slot-name-wrap, .slot-sub, .slot-timer, .slot-ready{ flex:0 0 auto; }
+/* v33c: 슬롯 이름 + 이로치 ✨ — wrap 은 이름 글자 폭만큼만 차지해 글자 본체가 슬롯 가로 정중앙에 온다.
+   ✨ 는 absolute(오른쪽 +1px)라 글자 폭 계산에 끼어들지 않는다. */
+.slot-name-wrap{ position:relative; display:inline-block; max-width:100%; font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; font-weight:400; color:#4A2A12; line-height:1.1; white-space:nowrap; }
+.slot-name-txt{ display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.slot-shiny-ico{ position:absolute; left:calc(100% + 1px); top:50%; transform:translateY(-50%); pointer-events:none; line-height:1; }
 .slot-sub{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:9px; color:#7A5230; line-height:1; }
 .slot-timer{ width:90%; display:flex; flex-direction:column; align-items:center; gap:2px; margin-top:1px; }
 .slot-timer-row{ display:flex; align-items:center; gap:3px; width:100%; }
@@ -1411,7 +1415,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   .slot{ padding:1px 2px; gap:0; }
   .slot-pokeimg{ height:calc(100% - 22.4px); max-height:60px; margin-top:0; }
   .slot-eggimg{ width:54%; max-width:58px; margin-top:0; }
-  .slot-name{ font-size:11.5px; }
+  .slot-name-wrap{ font-size:11.5px; }
   .slot-sub{ font-size:8px; }
   .slot-timer{ margin-top:0; width:96%; }
   .slot-time{ font-size:7.8px; }
@@ -1468,6 +1472,12 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .egg-prob-table.merged th:nth-child(3){ background:linear-gradient(180deg,#F4D07E,#DFB155); }
 .egg-prob-table.merged td.ep-pct-prem{ background:#FFF0C6; color:#8A4200; }
 .egg-prob-table.merged td.ep-pct-prem.ep-none{ background:#FBF0D6; color:#8A6A44; font-weight:400; }
+/* v33d 히든 ??? 행: 무지개빛 ??? 칩 + 일반 알 열 '-'. 정체(프리즘 알)는 상점에 표시하지 않는다 */
+.egg-prob-table.merged td.ep-pct-none{ background:#FBF0D6; color:#8A6A44; font-weight:400; }
+.egg-prob-table.merged tr.egg-prob-mystery td{ background:#FBF3FF; }
+.egg-prob-table.merged tr.egg-prob-mystery td.ep-pct-prem{ background:#FFF0C6; color:#8A4200; }
+.egg-prob-table.merged tr.egg-prob-mystery td.ep-pct-none{ background:#FBF0D6; color:#8A6A44; }
+.ep-grade .chip.ep-mystery{ background:linear-gradient(90deg,#FF8AD1 0%,#FFD37A 22%,#9CFFB2 44%,#7DE3FF 64%,#B58CFF 86%,#FF8AD1 100%); color:#3B1D5C; text-shadow:none; border-color:rgba(90,45,140,.55); letter-spacing:.02em; }
 @media (max-width: 375px){
   .egg-prob-table.merged th, .egg-prob-table.merged td{ font-size:9px; }
   .egg-prob-table.merged .ep-pct, .egg-prob-table.merged .ep-time{ font-size:9px; }
@@ -1983,6 +1993,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   color:#FFE8C4; margin:2px 4px 15px; word-break:keep-all; text-shadow:0 1px 0 rgba(30,5,8,.6);
 }
 .badge-desc .bd-sub{ display:block; font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:11.5px; line-height:1.55; letter-spacing:.05px; color:#F2C98A; margin-top:6px; }
+.badge-desc .bd-sub.bd-shiny{ color:#FFE08A; }
 .badge-top{ display:flex; align-items:center; gap:8px; min-width:0; }
 .badge-gauge-wrap{ flex:1 1 auto; min-width:0; }
 .badge-gauge{ height:17px; border-radius:10px; background:#2A090C; border:2px solid #170405; overflow:hidden; box-shadow: inset 0 2px 0 rgba(0,0,0,.55); }
@@ -1993,9 +2004,9 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
   font-size:18.5px; line-height:1.12; letter-spacing:.01em; color:#FFE9A8; text-shadow:0 1px 0 #2A0608;
 }
 
-/* 벨벳 케이스 풀이미지 컨테이너 — 원본 16:9 비율 그대로, % 좌표 핫스팟이 390/360px 어디서도 1px도 어긋나지 않는다 */
+/* 벨벳 케이스 풀이미지 컨테이너 — v33 새 14칸 케이스 원본 1248:832 비율 그대로, % 좌표 핫스팟이 390/360px 어디서도 1px도 어긋나지 않는다 */
 .badge-case{
-  position:relative; width:100%; aspect-ratio:16/9; margin-top:11px; border-radius:8px; overflow:hidden;
+  position:relative; width:100%; aspect-ratio:1248/832; margin-top:11px; border-radius:8px; overflow:hidden;
   background:#3E0E12; container-type:inline-size; isolation:isolate;
   box-shadow: 0 0 0 2px #2A1508, 0 3px 0 rgba(0,0,0,.42), 0 0 16px rgba(0,0,0,.4);
 }
@@ -2008,9 +2019,9 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 .badge-hot .badge-img{ position:absolute; inset:0; width:100%; height:100%; object-fit:contain; display:block; pointer-events:none; }
 
-/* 3단계 상태 — 빈 벨벳 케이스의 홈 위에 보석 레이어를 직접 올려 표현한다 */
-/* locked: 깔끔한 블랙 실루엣(brightness(0) opacity .72) + 정가운데 밝은 골드 자물쇠 */
-.badge-hot.state-locked .badge-img{ filter: brightness(0) opacity(.72); }
+/* 3단계 상태 — 새 케이스 배경에 그려진 뱃지 자리에 같은 모양·크기의 뱃지 레이어를 픽셀 단위로 정확히 겹쳐 표현한다 */
+/* locked: 케이스 위 뱃지를 완전히 덮는 블랙 실루엣 + 정가운데 밝은 골드 자물쇠 */
+.badge-hot.state-locked .badge-img{ filter: brightness(0) opacity(.94); }
 /* claimed: 선명한 원본 보석이 벨벳 홈에 쏙 파묻힌 자연스러운 그림자 */
 .badge-hot.state-claimed .badge-img{ filter: drop-shadow(0 4px 5px rgba(0,0,0,.62)); }
 /* claimable: 황금 글로우 + 뱃지 모양으로 잘린 대각선 샤인 스윕(mask-image) + ✦ 스파클 3개 + 받기! */
@@ -2076,6 +2087,16 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .badge-hot.state-claimed.badge-6 .badge-spark{ animation-delay:-4.6s; }
 .badge-hot.state-claimed.badge-7 .badge-spark{ animation-delay:-5.4s; }
 .badge-hot.state-claimed.badge-8 .badge-spark{ animation-delay:-6.2s; }
+.badge-hot.state-claimed.shiny-badge-1 .badge-shine{ animation-delay:-.6s; }
+.badge-hot.state-claimed.shiny-badge-2 .badge-shine{ animation-delay:-1.5s; }
+.badge-hot.state-claimed.shiny-badge-3 .badge-shine{ animation-delay:-2.4s; }
+.badge-hot.state-claimed.shiny-badge-4 .badge-shine{ animation-delay:-3.3s; }
+.badge-hot.state-claimed.shiny-badge-5 .badge-shine{ animation-delay:-4.2s; }
+.badge-hot.state-claimed.shiny-badge-1 .badge-spark{ animation-delay:-.9s; }
+.badge-hot.state-claimed.shiny-badge-2 .badge-spark{ animation-delay:-1.8s; }
+.badge-hot.state-claimed.shiny-badge-3 .badge-spark{ animation-delay:-2.7s; }
+.badge-hot.state-claimed.shiny-badge-4 .badge-spark{ animation-delay:-3.6s; }
+.badge-hot.state-claimed.shiny-badge-5 .badge-spark{ animation-delay:-4.5s; }
 .badge-hot.state-claimed.master .badge-spark{ animation-delay:-2.5s; }
 @keyframes badgeGlow{
   0%,100%{ filter: drop-shadow(0 0 3px rgba(255,228,130,.75)) drop-shadow(0 0 1px rgba(255,246,200,.9)); }
@@ -2983,6 +3004,106 @@ img.bf-sprite{ object-fit:contain; object-position:center; image-rendering:pixel
 .partner-btn, .partner-btn *{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
 body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-action:manipulation; }
 
+/* ───────────────────────── v33: 공식 1세대 이로치(✨) ───────────────────────── */
+/* 이로치 스프라이트 시트(sprites/shiny1.png · shiny2.png = 10열 × 8행, 80칸) — 일반 시트도 같은 격자(.px-sprite 기본 background-size 1000% 800%) */
+.shiny-mark{ display:inline-block; flex:0 0 auto; font-style:normal; font-size:.78em; line-height:1; color:#C98A00; text-shadow:0 1px 0 rgba(255,255,255,.65); filter: drop-shadow(0 0 3px rgba(255,214,80,.9)); }
+.chip.shiny-chip{ background:linear-gradient(180deg, #FFFFFF 0%, #FFEFA6 100%); color:#5A3417; border-color:#D99B1E; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+.shiny-chip{ font-family:'Jua','Pretendard',sans-serif; }
+
+/* 도감 상단 세그먼트 탭: 일반 | ✨ 이로치 */
+.dex-tabs{ display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:3px; margin:0 0 8px; border-radius:10px; background:linear-gradient(180deg,#E4CFA0 0%, #D2B77F 100%); border:2px solid #8A6238; box-shadow: inset 0 1px 0 rgba(255,255,255,.55), 0 1px 0 rgba(60,35,12,.25); }
+.dex-tab{ min-height:40px; padding:4px 6px; border:0; border-radius:7px; background:transparent; color:#6B4423; font-family:'Jua','Pretendard',sans-serif; font-size:14.5px; font-weight:400; line-height:1; cursor:pointer; touch-action:manipulation; white-space:nowrap; }
+.dex-tab.active{ background:linear-gradient(180deg,#FFFAEC 0%, #F3DFB2 100%); color:#3B220D; box-shadow: inset 0 0 0 1.5px #8A6238, 0 1px 0 rgba(60,35,12,.3); }
+.dex-tab.shiny.active{ background:linear-gradient(180deg,#FFF0A8 0%, #FFD24A 55%, #F2A81F 100%); box-shadow: inset 0 0 0 1.5px #8A5410, 0 1px 0 rgba(60,35,12,.35), 0 0 8px rgba(255,214,80,.65); }
+.dex-tab:active{ transform:translateY(1px); }
+
+/* 이로치 탭 카운터 */
+.dex-top-shiny .bar.shiny-bar{ background:#E8D9B0; border-color:#A67C2E; }
+.dex-top-shiny .bar.shiny-bar i{ background:linear-gradient(90deg,#FFF3A6,#FFD24A,#F2A81F); }
+.dex-top-shiny .num.shiny-num{ color:#7A4A00; }
+.dex-guide.dex-guide-shiny{ color:#7A4A00; }
+
+/* 이로치 획득 카드: 금테 + 반짝이 + 금빛 배경 */
+.dex-grid .dex-cell.shiny-cell{ border-color:#D99A00; box-shadow:0 0 0 1.5px #FFD54A, 0 2px 0 rgba(60,35,12,.35), inset 0 0 12px rgba(255,214,80,.55); background:linear-gradient(180deg,#FFFBE6 0%, #FFEFA8 58%, #F7D96E 100%); }
+.dex-grid .dex-cell.shiny-cell .nm{ color:#5A3417; }
+.dex-grid .dex-cell.shiny-cell .px-sprite{ filter: drop-shadow(0 0 5px rgba(255,200,60,.75)) drop-shadow(0 2px 0 rgba(60,35,12,.2)); }
+.dex-grid .dex-cell.shiny-cell::after{ content:""; position:absolute; inset:0; pointer-events:none; border-radius:3px;
+  background: radial-gradient(circle at 16% 20%, rgba(255,255,255,.95) 0 1px, transparent 2.2px), radial-gradient(circle at 84% 32%, rgba(255,252,214,.95) 0 1px, transparent 2.2px), radial-gradient(circle at 72% 80%, rgba(255,255,255,.8) 0 1px, transparent 2px);
+  animation: shinyTwinkle 2.4s ease-in-out infinite; }
+@keyframes shinyTwinkle{ 0%,100%{ opacity:.25 } 50%{ opacity:1 } }
+/* 이로치 미획득: 어두운 회색 실루엣 + ??? */
+.dex-grid .dex-cell.shiny-unknown{ background:linear-gradient(180deg,#4A4A52 0%, #2E2E36 100%); border-color:#1E1E24; color:#B9B9C4; }
+.dex-grid .dex-cell.shiny-unknown .no{ color:#B9B9C4; }
+.dex-grid .dex-cell.shiny-unknown .px-sprite{ filter: brightness(0) opacity(.62); }
+
+/* 도감 일반 탭의 작은 금빛 ✨ 배지 (하트가 있으면 그 아래 모서리) */
+.dex-cell .dex-shiny-badge{ position:absolute; top:1px; right:3px; z-index:2; display:inline-flex; align-items:center; justify-content:center; width:12px; height:12px; font-size:10px; line-height:1; color:#B8860B; pointer-events:none; filter: drop-shadow(0 0 2px rgba(255,240,170,.95)) drop-shadow(0 1px 0 rgba(60,35,12,.25)); }
+.dex-cell.with-heart .dex-shiny-badge{ top:13px; right:2px; }
+.dex-cell.shiny-cell .dex-shiny-badge{ top:1px; right:2px; }
+
+/* 도감 정보 팝업: [일반 ↔ ✨ 이로치] 전환 */
+.dex-shiny-toggle{ display:flex; align-items:center; justify-content:center; gap:4px; margin-top:8px; padding:3px; border-radius:12px; background:linear-gradient(180deg,#E4CFA0 0%, #D2B77F 100%); border:2px solid #8A6238; box-shadow: inset 0 1px 0 rgba(255,255,255,.55); }
+.dex-shiny-btn{ flex:1 1 0; min-width:0; min-height:38px; padding:4px 8px; border:0; border-radius:9px; background:transparent; color:#6B4423; font-family:'Jua','Pretendard',sans-serif; font-size:14px; font-weight:400; line-height:1; cursor:pointer; white-space:nowrap; touch-action:manipulation; }
+.dex-shiny-btn.active{ background:linear-gradient(180deg,#FFFAEC 0%, #F3DFB2 100%); color:#3B220D; box-shadow: inset 0 0 0 1.5px #8A6238, 0 1px 0 rgba(60,35,12,.3); }
+.dex-shiny-btn.shiny.active{ background:linear-gradient(180deg,#FFF0A8 0%, #FFD24A 55%, #F2A81F 100%); box-shadow: inset 0 0 0 1.5px #8A5410, 0 1px 0 rgba(60,35,12,.35); }
+.dex-shiny-arrow{ flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-size:13px; color:#8A6238; line-height:1; }
+.modal.dex-info-modal.is-shiny .detail-sprite.is-shiny .px-sprite{ filter: drop-shadow(0 0 12px rgba(255,200,60,.85)) drop-shadow(0 3px 0 rgba(60,35,12,.2)); }
+
+/* 홈 · 내 포켓몬 · 상세 팝업의 이로치 표시 */
+.slot.is-shiny{ --bc:#E8A400; background:linear-gradient(180deg,#FFF9DD 0%, #FFE79B 100%); box-shadow: inset 0 0 0 2px #FFF9E9, 0 0 0 2px #E8A400, 0 0 12px rgba(255,200,60,.7), 0 2px 0 rgba(40,20,5,.5); }
+.partner-name .scene-shiny-mark{ position:absolute; left:100%; top:50%; transform:translateY(-50%); margin-left:6px; font-size:15px; color:#FFE680; text-shadow:0 1px 2px rgba(30,48,52,.9); }
+.partner-btn.is-shiny .px-sprite{ filter: drop-shadow(0 5px 0 rgba(40,70,25,.32)) drop-shadow(0 0 18px rgba(255,214,80,.85)); }
+.partner-shiny-aura{ position:absolute; left:50%; top:50%; width:min(260px, 78vw); height:min(260px, 78vw); transform:translate(-50%,-52%); border-radius:50%; pointer-events:none; z-index:0;
+  background: radial-gradient(circle, rgba(255,236,150,.55) 0%, rgba(255,200,60,.28) 42%, transparent 70%); animation: shinyAura 1.8s ease-in-out infinite alternate; }
+@keyframes shinyAura{ from{ opacity:.55; transform:translate(-50%,-52%) scale(.94) } to{ opacity:1; transform:translate(-50%,-52%) scale(1.06) } }
+/* v33b: 홈 대표 이로치 몬스터만 — 몸 주변 4각 별 스파클 4개가 간헐적으로 떴다 사라진다 (터치·클릭 통과) */
+.partner-sparkles{ position:absolute; inset:0; z-index:2; pointer-events:none; }
+.partner-sparkles .spark{
+  position:absolute; display:block; width:18px; height:18px; opacity:0; pointer-events:none;
+  background: radial-gradient(circle, #FFFFFF 0%, #FFF6B0 46%, #FFD84A 100%);
+  clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  -webkit-clip-path: polygon(50% 0%, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0% 50%, 39% 39%);
+  filter: drop-shadow(0 0 5px rgba(255,232,120,.95)) drop-shadow(0 1px 1px rgba(70,35,0,.45));
+  animation: shinySparkle 3.2s ease-in-out infinite; will-change: transform, opacity;
+}
+/* v33c: 스파클 좌표를 몬스터 몸·날개 가까이로 안쪽 조임 (기존 외곽 여백에서 중심 방향으로 약 40% 당김) */
+.partner-sparkles .spark.s1{ top:26.3%; left:22.7%; width:18px; height:18px; animation-duration:3.1s; animation-delay:0s; }
+.partner-sparkles .spark.s2{ top:21.8%; right:26.4%; width:14px; height:14px; animation-duration:3.6s; animation-delay:1.15s; }
+.partner-sparkles .spark.s3{ top:44.5%; right:20.2%; width:20px; height:20px; animation-duration:2.8s; animation-delay:1.95s; }
+.partner-sparkles .spark.s4{ top:55.4%; left:21.2%; width:15px; height:15px; animation-duration:3.4s; animation-delay:2.6s; }
+@keyframes shinySparkle{
+  0%{ opacity:0; transform:translateY(4px) scale(.2) rotate(0deg); }
+  10%{ opacity:0; transform:translateY(3px) scale(.3) rotate(12deg); }
+  20%{ opacity:1; transform:translateY(0) scale(1.06) rotate(36deg); }
+  32%{ opacity:.95; transform:translateY(-3px) scale(.92) rotate(58deg); }
+  44%{ opacity:0; transform:translateY(-9px) scale(.25) rotate(72deg); }
+  100%{ opacity:0; transform:translateY(-9px) scale(.2) rotate(72deg); }
+}
+.bf-visit-btn.is-shiny .bf-sprite{ filter: drop-shadow(0 0 8px rgba(255,214,80,.9)); }
+.mon-frame.care-item.is-shiny{ border-color:#B8860B; box-shadow: inset 0 2px 0 rgba(255,244,200,.7), 0 0 0 2px #FFD54A, 0 0 14px rgba(255,200,60,.55), 0 2px 0 rgba(0,0,0,.35); }
+.mon-frame.care-item.is-shiny .mon-card{ background:linear-gradient(180deg,#FFF9E3 0%, #FFEAB0 100%); border-color:#D9A030; }
+.mon-frame.care-item.is-shiny .mon-sprite .px-sprite{ filter: drop-shadow(0 3px 0 rgba(60,35,12,.25)) drop-shadow(0 0 8px rgba(255,200,60,.7)); }
+.detail-sprite.is-shiny{ border-color:#D9A030; background: radial-gradient(circle at 50% 45%, #FFFBE8 0%, #FFE9A8 70%, #F3CE6E 100%); box-shadow: inset 0 2px 0 #fff, 0 0 0 2px #FFD54A, 0 0 14px rgba(255,200,60,.6); }
+.detail-sprite.is-shiny .px-sprite{ filter: drop-shadow(0 0 8px rgba(255,200,60,.75)) drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
+
+/* 이로치 부화 연출 (전용 금빛 오라 + 제목 ✨ 이로치!) */
+.modal.hatch-shiny .modal-title{ background:linear-gradient(180deg,#FFF6C8 0%, #FFD95A 100%); color:#5A3417; border-color:#8A5410; box-shadow:0 2px 0 #6B3A00, inset 0 1px 0 #FFFBE6, 0 0 14px rgba(255,214,80,.7); }
+.modal.hatch-shiny .hatch-stage{ background: radial-gradient(circle at 50% 42%, rgba(255,226,120,.5) 0%, rgba(190,130,30,.24) 40%, transparent 70%), linear-gradient(180deg,#4A3410 0%, #2E1E08 55%, #1A1004 100%); border-color:#1F1405; box-shadow: inset 0 0 0 2px rgba(255,226,140,.28); }
+.hatch-shiny-aura{ position:absolute; left:50%; top:50%; width:240px; height:240px; transform:translate(-50%,-50%); border-radius:50%; pointer-events:none; z-index:0;
+  background: radial-gradient(circle, rgba(255,242,170,.95) 0%, rgba(255,205,70,.5) 40%, transparent 70%); animation: shinyHatchAura 1.3s ease-in-out infinite alternate; }
+@keyframes shinyHatchAura{ from{ opacity:.55; transform:translate(-50%,-50%) scale(.92) } to{ opacity:1; transform:translate(-50%,-50%) scale(1.06) } }
+.hatch-reveal .px-sprite.shiny-sprite{ filter: drop-shadow(0 6px 0 rgba(10,5,40,.45)) drop-shadow(0 0 22px rgba(255,214,80,.95)); }
+.hatch-shiny-line{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; color:#FFE27A; line-height:1.35; text-align:center; text-shadow:0 1px 0 rgba(40,24,0,.6); }
+
+/* 개발자 도구 7. 특정 몬스터 소환 — ✨ 이로치로 소환 토글 */
+.dev-spawn-shiny-row{ display:flex; align-items:center; gap:7px; min-width:0; }
+.dev-shiny-toggle{ flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:38px; padding:5px 12px; border-radius:14px; border:2px solid #5A3417; background:linear-gradient(180deg,#FFFAEC,#EFDDB4); color:#5A3417; font-family:'Jua','Pretendard',sans-serif; font-size:13.5px; font-weight:400; line-height:1; cursor:pointer; white-space:nowrap; touch-action:manipulation; box-shadow:0 2px 0 rgba(60,35,12,.35); }
+.dev-shiny-toggle.on{ background:linear-gradient(180deg,#FFF0A8 0%, #FFD24A 55%, #F2A81F 100%); border-color:#7A4A00; color:#4A2A12; box-shadow:0 0 0 2px #FFD54A, 0 2px 0 rgba(60,35,12,.35); }
+.dev-shiny-toggle:active{ transform:translateY(1px); }
+.dev-shiny-hint{ min-width:0; font-family:'Jua','Pretendard',sans-serif; font-size:11.5px; line-height:1.3; color:#8A5A22; }
+.dev-spawn-cell.is-shiny{ background:linear-gradient(180deg,#FFFBEA 0%, #FFE9A0 100%); border-color:#D99A00; }
+.dev-spawn-cell .dev-shiny-mark{ position:absolute; top:3px; right:4px; font-size:10px; line-height:1; color:#B8860B; }
+
 </style>
 </head>
 <body>
@@ -3213,6 +3334,14 @@ const ONBOARD_COINS = 300;                    // 오박사 인트로를 마친 �
 const GRADE_INTIMACY_PCT = { normal:0.6, advanced:0.8, rare:1.0, epic:1.5, legend:2.0 };
 const PROF_STACK_MAX = 5;                     // 박사님께 보내기 5스택: 꽉 차면 다음 알 구매 시 최소 고급 이상 확정
 const DUP_STACK_MAX = 5;                      // 어른 모드 숨은 중복 스택 천장: 5스택이면 그다음(6번째) 부화는 미등록 확정 (UI 어디에도 표시하지 않음)
+/* v33 공식 1세대 이로치(✨) 출현 확률 — 이 상수 한 줄만 바꾸면 조절된다.
+   일반 알 1% · 고급 알(advanced 이상) 3% · 프리즘 알 3% · 커스텀 몬스터(#152+)는 항상 shiny:false */
+const SHINY_RATE = { normal: 0.01, premium: 0.03, prism: 0.03 };
+/* 이로치 스프라이트 시트: 미니앱 폴더 파일 수 제한(80개) 때문에 일반 151종(5×4 · 8장)과 같은 방식으로
+   sprites/shiny1.png · sprites/shiny2.png 2장에 10열 × 8행(80칸)으로 묶어 넣는다. (원본 151개 PNG 는 tmp/pkmn-build/sprites-shiny/) */
+const SHINY_SHEET_COLS = 10;
+const SHINY_SHEET_ROWS = 8;
+const SHINY_PER_SHEET = SHINY_SHEET_COLS * SHINY_SHEET_ROWS;   // 80종/장 → 151종 = 2장 (1~80 · 81~151)
 
 /* 등급별 부화 시간: 일반 30분 · 고급 1시간 · 희귀 2시간 30분 · 레어 4시간 · 전설 6시간 */
 const GRADES = {
@@ -3221,7 +3350,7 @@ const GRADES = {
   rare:     { name:'희귀', color:'#8E5CD9', base:200,  hatchMs: 150 * 60 * 1000, hatch:{ advanced:0.15, rare:0.70, epic:0.13, legend:0.02 }, desc:'스타팅 최종진화·강력한 포켓몬이 주로 태어나요' },
   epic:     { name:'레어', color:'#E9791F', base:500,  hatchMs: 240 * 60 * 1000, hatch:{ rare:0.20, epic:0.72, legend:0.08 }, desc:'600족·화석·특수 포켓몬이 주로 태어나요' },
   legend:   { name:'전설', color:'#E8A400', base:2000, hatchMs: 360 * 60 * 1000, hatch:{ epic:0.20, legend:0.80 }, desc:'전설의 포켓몬이 태어나는 황금 알!' },
-  /* 프리즘 알(히든 등급 · 0.001%): 부화 12시간 · 원하는 포켓몬 1마리 지정 부화 ·
+  /* 프리즘 알(히든 등급 · 0.01%): 부화 12시간 · 원하는 포켓몬 1마리 지정 부화 ·
      상점 확률표와 랜덤 알 썸네일 어디에도 노출하지 않는다. */
   prism:    { name:'프리즘', color:'#C9A8FF', base:5000, hatchMs: 12 * 3600 * 1000, hatch:{}, desc:'원하는 포켓몬 1마리를 골라 부화시키는 무지개빛 알!' }
 };
@@ -3230,14 +3359,14 @@ const GRADES = {
 const GRADE_ORDER = ['normal','advanced','rare','epic','legend'];
 /* 내부 알 추첨 전용 순서: 전설 다음 맨 끝에 숨은 프리즘 알 */
 const EGG_GRADE_ORDER = GRADE_ORDER.concat(['prism']);
-const PRISM_WEIGHT = 0.00001;                 // 프리즘 알 0.001% — 어른 모드 고급 알(2,000 G)에서만 (전설 4.999%에서 0.001% 차감)
+const PRISM_WEIGHT = 0.0001;                  // 프리즘 알 0.01% — 어른 모드 고급 알(2,000 G)에서만 (전설 4.99%에서 0.01% 차감)
 /* 랜덤 알(100금화 · 아이·어른 공통): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 2%. 프리즘은 0%(나오지 않음).
-   상점 공개 확률표는 Math.round(weights*100)로 기존처럼 2% / 5%만 보여 주고 히든 알 행은 없다. */
+   상점 공개 확률표는 기존처럼 2% / 5%로 보여 주고, 어른 모드 통합 표 맨 아래 히든 ??? 행(고급 알 0.01% · 12시간)만 덧붙인다. */
 const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.02, prism:0 } };
-/* 고급 알(2,000금화 · 어른 모드 전용): 일반 없이 고급 50% · 희귀 30% · 레어 15% · 전설 4.999% · 프리즘 0.001%.
-   프리즘 알은 이 고급 알에서만 나온다. 오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.99999로 정규화하고
-   프리즘 0.001%는 그대로 유지한다(공개 확률표에는 기본 확률만 표시) */
-const GACHA_PREMIUM = { price:2000, weights:{ normal:0, advanced:0.50, rare:0.30, epic:0.15, legend:0.04999, prism:0.00001 } };
+/* 고급 알(2,000금화 · 어른 모드 전용): 일반 없이 고급 50% · 희귀 30% · 레어 15% · 전설 4.99% · 프리즘 0.01%.
+   프리즘 알은 이 고급 알에서만 나온다. 오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.9999로 정규화하고
+   프리즘 0.01%는 그대로 유지한다(공개 확률표에는 기본 확률만 표시 — v33d부터 ??? 행으로 고급 알 0.01% 표기) */
+const GACHA_PREMIUM = { price:2000, weights:{ normal:0, advanced:0.50, rare:0.30, epic:0.15, legend:0.0499, prism:0.0001 } };
 const GACHA_PREMIUM_PROF_EXCLUDE = { normal:true, advanced:true };
 
 const ITEMS = {
@@ -3484,12 +3613,66 @@ function syncCustomSpecies(){ rebuildSpeciesRegistry(S && S.customMons); }
 /* 공통 종족/스프라이트 헬퍼 — #001~#151 은 기본 데이터, #152+ 는 해금된 S.customMons */
 function getSpecies(id){ const n = Number(id); return SP[n] || null; }
 function getCustomMon(id){ const n = Number(id); return (S && S.customMons && S.customMons[n]) ? S.customMons[n] : null; }
-function getSpriteUrl(id){
+/* ── v33 공식 1세대 이로치(✨) 헬퍼 ──
+   · isShinyMon(mon): 공식 1~151종 개체(슬롯·부화 결과)에 shiny === true 가 있을 때만 이로치. 커스텀 몬스터(#152+)는 항상 false.
+   · getSpriteUrl(id, isShiny): 공식 1~151 && isShiny 일 때만 이로치 시트(sprites/shiny*.png), #152+ 커스텀은 언제나 원본 spriteDataUrl.
+   · 기존 151종 도감(S.dex)·최고 호감도(S.dexMax)·점수·뱃지 계산과는 완전히 분리된 S.dexShiny 로만 이로치를 센다. */
+function isShinyMon(mon){
+  if (!mon) return false;
+  const n = Number(mon.id);
+  if (!(n >= 1 && n <= BASE_SPECIES_MAX)) return false;
+  return mon.shiny === true;
+}
+function shinySpriteUrl(id){
+  const n = Number(id);
+  if (!(n >= 1 && n <= BASE_SPECIES_MAX)) return '';
+  return 'sprites/shiny' + (Math.floor((n - 1) / SHINY_PER_SHEET) + 1) + '.png';
+}
+/* v33: 미니앱 폴더 파일 수 한도(80개)에 맞추기 위해 일반 시트도 이로치와 같은 10열×8행(80칸·2장) 격자로 다시 묶었다 */
+function baseSheetUrl(id){
+  const n = Number(id);
+  if (!(n >= 1 && n <= BASE_SPECIES_MAX)) return '';
+  return 'sprites/sheet' + (Math.floor((n - 1) / SHINY_PER_SHEET) + 1) + '.png';
+}
+function getSpriteUrl(id, isShiny){
   const n = Number(id);
   const c = getCustomMon(n);
-  if (c) return c.spriteDataUrl;
-  if (SP[n]) return 'sprites/sheet' + (Math.floor((n - 1) / 20) + 1) + '.png';
+  if (c) return c.spriteDataUrl;                       // 커스텀 몬스터(#152+)는 이로치와 무관하게 원본 스프라이트
+  if (n >= 1 && n <= BASE_SPECIES_MAX){
+    if (isShiny === true) return shinySpriteUrl(n);
+    return baseSheetUrl(n);
+  }
+  if (SP[n]) return baseSheetUrl(n);
   return '';
+}
+function shinyRateForEggGrade(eggGrade){
+  if (eggGrade === 'normal') return SHINY_RATE.normal;
+  if (eggGrade === 'prism') return SHINY_RATE.prism;
+  return SHINY_RATE.premium;      // 고급 알(advanced) 이상 — 희귀·레어·전설 알 포함
+}
+function rollShinyForEgg(eggGrade, id){
+  const n = Number(id);
+  if (!(n >= 1 && n <= BASE_SPECIES_MAX)) return false;   // 커스텀 몬스터(#152+)는 항상 shiny:false
+  return Math.random() < shinyRateForEggGrade(eggGrade);
+}
+function isShinyDexOwned(id){
+  const n = Number(id);
+  return !!(S && S.dexShiny && S.dexShiny[n] && n >= 1 && n <= BASE_SPECIES_MAX && SP[n]);
+}
+function shinyDexOwnedCount(){
+  if (!S || !S.dexShiny) return 0;
+  return Object.keys(S.dexShiny).filter(function(k){ const n = Number(k); return n >= 1 && n <= BASE_SPECIES_MAX && SP[n]; }).length;
+}
+/* 이로치 획득 등록: S.dexShiny[id] = { firstAt }(처음 등록 시각 유지). shiny 아니거나 공식 1~151 밖이면 아무것도 하지 않는다. */
+function registerDexShiny(id, when, shiny){
+  if (!S || shiny !== true) return false;
+  const n = Number(id);
+  if (!(n >= 1 && n <= BASE_SPECIES_MAX) || !SP[n]) return false;
+  if (!S.dexShiny || typeof S.dexShiny !== 'object' || Array.isArray(S.dexShiny)) S.dexShiny = {};
+  const t = Number.isFinite(Number(when)) ? Number(when) : Date.now();
+  if (!S.dexShiny[n] || typeof S.dexShiny[n] !== 'object') S.dexShiny[n] = { firstAt: t };
+  else if (!Number.isFinite(Number(S.dexShiny[n].firstAt))) S.dexShiny[n].firstAt = t;
+  return true;
 }
 function customSpeciesList(){
   if (!S || !S.customMons) return [];
@@ -4053,17 +4236,21 @@ function starSvg(grade){
 
 /* 포켓몬 151종은 8장의 스프라이트 시트(5x4, 96px)로 묶어 로컬 상대경로로 불러온다.
    히든 커스텀 포켓몬(#152+)은 해금된 기기의 S.customMons.spriteDataUrl(도트 PNG)을 그대로 <img> 로 그린다. */
-function spriteHtml(id, cls, extraStyle, elId){
+function spriteHtml(id, cls, extraStyle, elId, shiny){
   const n = Number(id);
   const cm = (n > BASE_SPECIES_MAX) ? getCustomMon(n) : null;
   if (cm){
     return '<img class="px-sprite custom-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' src="' + cm.spriteDataUrl + '" alt="" aria-hidden="true" draggable="false" style="' + (extraStyle || '') + '">';
   }
-  const k = (n - 1) % 20;
-  const sheet = Math.floor((n - 1) / 20) + 1;
-  const px = (k % 5) * 25;                       // col * 100 / (5-1)
-  const py = Math.floor(k / 5) * (100 / 3);      // row * 100 / (4-1)
-  return '<span class="px-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' style="--bg:url(sprites/sheet' + sheet + '.png);--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
+  /* v33: 일반·이로치 모두 10열×8행(80칸) 시트 — shiny === true && 공식 1~151종이면 이로치 시트, 아니면 일반 시트.
+     커스텀 몬스터(#152+)는 위에서 이미 원본 spriteDataUrl 로 빠진다. */
+  const isSh = shiny === true && n >= 1 && n <= BASE_SPECIES_MAX;
+  const k = (n - 1) % SHINY_PER_SHEET;
+  const cols = SHINY_SHEET_COLS, rows = SHINY_SHEET_ROWS;
+  const sheetFile = isSh ? shinySpriteUrl(n) : baseSheetUrl(n);
+  const px = (k % cols) * (100 / (cols - 1));
+  const py = Math.floor(k / cols) * (100 / (rows - 1));
+  return '<span class="px-sprite ' + (cls || '') + (isSh ? ' shiny-sprite' : '') + '"' + (elId ? ' id="' + elId + '"' : '') + (isSh ? ' data-shiny="1"' : '') + ' style="--bg:url(' + sheetFile + ');--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
 }
 
 /* ── v30c: 방문자 스프라이트 투명 여백(alpha==0) 자동 trim ──
@@ -4073,18 +4260,19 @@ function spriteHtml(id, cls, extraStyle, elId){
 const BF_TRIM_CELL = 96;
 const BF_TRIM_CACHE = {};     // key -> { url, w, h }
 const BF_TRIM_PENDING = {};   // key -> true (같은 종 중복 로드 방지)
-function bfTrimKey(sp){
+function bfTrimKey(sp, shiny){
   if (!sp) return '';
   const n = Number(sp.id);
   if (n > BASE_SPECIES_MAX) return 'c' + n + ':' + String(sp.spriteDataUrl || '').length + ':' + String(sp.spriteDataUrl || '').slice(-12);
-  return 's' + n;
+  return (shiny === true ? 'y' : 's') + n;
 }
-function bfTrimSourceUrl(sp){
+function bfTrimSourceUrl(sp, shiny){
   const n = Number(sp.id);
   if (n > BASE_SPECIES_MAX) return sp.spriteDataUrl || '';
-  return 'sprites/sheet' + (Math.floor((n - 1) / 20) + 1) + '.png';
+  if (shiny === true) return shinySpriteUrl(n);
+  return baseSheetUrl(n);
 }
-function bfTrimImage(sp, cb){
+function bfTrimImage(sp, cb, shiny){
   const n = Number(sp.id);
   const custom = n > BASE_SPECIES_MAX;
   const img = new Image();
@@ -4092,8 +4280,9 @@ function bfTrimImage(sp, cb){
     try{
       const sw = custom ? img.naturalWidth : BF_TRIM_CELL;
       const sh = custom ? img.naturalHeight : BF_TRIM_CELL;
-      const sx = custom ? 0 : ((n - 1) % 5) * BF_TRIM_CELL;
-      const sy = custom ? 0 : (Math.floor(((n - 1) % 20) / 5)) * BF_TRIM_CELL;
+      const sk = (n - 1) % SHINY_PER_SHEET;   // v33: 일반·이로치 모두 10열×8행(80칸) 시트
+      const sx = custom ? 0 : (sk % SHINY_SHEET_COLS) * BF_TRIM_CELL;
+      const sy = custom ? 0 : Math.floor(sk / SHINY_SHEET_COLS) * BF_TRIM_CELL;
       if (!sw || !sh){ cb(null); return; }
       const c = document.createElement('canvas'); c.width = sw; c.height = sh;
       const x = c.getContext('2d', { willReadFrequently:true });
@@ -4120,12 +4309,12 @@ function bfTrimImage(sp, cb){
     }catch(e){ cb(null); }
   };
   img.onerror = function(){ cb(null); };
-  img.src = bfTrimSourceUrl(sp);
+  img.src = bfTrimSourceUrl(sp, shiny);
 }
-function bfApplyTrimSprite(sp){
+function bfApplyTrimSprite(sp, shiny){
   const imgEl = document.getElementById('bfSprite');
   if (!imgEl || !sp) return;
-  const key = bfTrimKey(sp);
+  const key = bfTrimKey(sp, shiny);
   if (!key) return;
   const setDone = function(res){
     const cur = document.getElementById('bfSprite');
@@ -4148,10 +4337,10 @@ function bfApplyTrimSprite(sp){
     const cur = document.getElementById('bfSprite');
     if (cur && cur.getAttribute('data-trimkey') === key && cur.parentNode){
       const box = document.createElement('span');
-      box.innerHTML = spriteHtml(sp.id, 'bf-sprite');
+      box.innerHTML = spriteHtml(sp.id, 'bf-sprite', '', '', shiny === true);
       if (box.firstChild) cur.parentNode.replaceChild(box.firstChild, cur);
     }
-  });
+  }, shiny);
 }
 
 /* ───────────────────────── 상태 ───────────────────────── */
@@ -4163,6 +4352,8 @@ let devMode = false;
 try{ devMode = sessionStorage.getItem('pkmn-dev-mode') === '1'; }catch(e){}
 let lastDailyCheckDay = '';
 let dexFilter = 'all';
+let dexTab = 'normal';          // v33 도감 세그먼트 탭: 'normal'(일반) | 'shiny'(✨ 이로치)
+let devSpawnShiny = false;      // v33 개발자 도구 7. 특정 몬스터 소환 — ✨ 이로치로 소환 토글
 let saveTimer = null;
 let lastSceneBgFile = null;
 const readyNotified = new Set();
@@ -4202,6 +4393,7 @@ function baseState(){
     inventory: { booster:0, vitamin:0, blanket:0, feed:0 },
     dex: {},
     dexMax: {},
+    dexShiny: {},             // v33 공식 1세대 이로치 도감: id → { firstAt } (기존 151종 S.dex·dexMax·점수와 완전히 분리)
     badgesClaimed: {},        // 수령 완료한 업적 뱃지 id → 수령 시각 (없으면 loadState에서 자동 초기화)
     cooldowns: {},
     professorStack: 0,          // 박사님께 보내기 스택 (0~5)
@@ -4260,6 +4452,8 @@ function loadState(){
         if (typeof x.locked !== 'boolean') x.locked = false;
         if (typeof x.pokeDay !== 'string') x.pokeDay = '';
         if (!Number.isFinite(x.pokeToday)) x.pokeToday = 0;
+        // v33 이로치: 공식 1~151종 && shiny === true 인 개체만 이로치. 기존 세이브 슬롯은 shiny:false 로 자동 초기화
+        x.shiny = (x.shiny === true) && Number(x.id) >= 1 && Number(x.id) <= BASE_SPECIES_MAX;
         // 진화의 돌은 해당 개체 귀속 — 알 수 없는 값이거나 돌이 필요 없는 종이면 정리
         if (x.evoStone != null && (!EVO_STONES[x.evoStone] || !evoHasStoneNeed(x.id))) x.evoStone = null;
       }
@@ -4267,6 +4461,14 @@ function loadState(){
     s.inventory = Object.assign({ booster:0, vitamin:0, blanket:0, feed:0 }, s.inventory || {});
     s.dex = (s.dex && typeof s.dex === 'object') ? s.dex : {};
     s.dexMax = (s.dexMax && typeof s.dexMax === 'object') ? s.dexMax : {};
+    // v33 이로치 도감: 예전 세이브에는 없어도 {}로 자동 초기화 (일반 도감 S.dex·S.dexMax·점수·뱃지와는 분리)
+    s.dexShiny = (s.dexShiny && typeof s.dexShiny === 'object' && !Array.isArray(s.dexShiny)) ? s.dexShiny : {};
+    Object.keys(s.dexShiny).forEach(function(k){
+      const sid = Number(k), v = s.dexShiny[k];
+      if (!(sid >= 1 && sid <= BASE_SPECIES_MAX) || !SP[sid]){ delete s.dexShiny[k]; return; }
+      if (!v || typeof v !== 'object' || !Number.isFinite(Number(v.firstAt))) s.dexShiny[k] = { firstAt: Number.isFinite(Number(v)) ? Number(v) : 0 };
+      else s.dexShiny[k] = { firstAt: Number(v.firstAt) };
+    });
     // 업적 뱃지 수령 기록: 기존 세이브에는 없어도 {}로 자동 초기화해 기존 데이터를 그대로 보호한다
     if (Array.isArray(s.badgesClaimed)){
       const bcTmp = {};
@@ -5001,7 +5203,8 @@ function slotHtml(item){
   const sp = SP[item.id];
   const si = stageInfo(item.intimacy, sp.grade);
   const maxDone = isDexMaxDone(item.id);
-  return '<button type="button" class="slot g-' + sp.grade + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기' + (maxDone ? ' · 호감도 MAX 완료' : '') + '">'
+  const shiny = isShinyMon(item);
+  return '<button type="button" class="slot g-' + sp.grade + (shiny ? ' is-shiny' : '') + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + (shiny ? ' 이로치' : '') + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기' + (maxDone ? ' · 호감도 MAX 완료' : '') + '">'
     + ((item.partner || maxDone)
         ? '<span class="slot-tags">'
           + (item.partner ? '<span class="slot-ribbon partner">' + CHIP_STAR_SVG + '</span>' : '')
@@ -5009,8 +5212,9 @@ function slotHtml(item){
           + '</span>'
         : '')
     + (item.locked ? '<span class="slot-lock" aria-label="잠김" title="잠김">' + SLOT_LOCK_SVG + '</span>' : '')
-    + spriteHtml(sp.id, 'slot-pokeimg')
-    + '<span class="slot-name">' + esc(sp.name) + '</span>'
+    + spriteHtml(sp.id, 'slot-pokeimg', '', '', shiny)
+    /* v33c: 좌상단 [✨] 칩 제거 → 이름 오른쪽에 ✨. 이름 글자(slot-name-txt) 자체가 슬롯 가로 정중앙에 오도록 wrap 은 글자 폭만큼만 차지하고 ✨ 는 absolute 로 오른쪽에 띄운다 */
+    + '<span class="slot-name-wrap"><span class="slot-name-txt">' + esc(sp.name) + '</span>' + (shiny ? '<span class="slot-shiny-ico" aria-hidden="true">✨</span>' : '') + '</span>'
     + heartsCompactHtml(si.idx + 1)
     + '</button>';
 }
@@ -5069,30 +5273,35 @@ function renderHome(){
   // 최고의 친구(MAX) 방문 선물: 홈 대표 포켓몬 영역 우하단에 작게 플로팅 + 말풍선(안내문 ↔ ♥ 교대)
   const bfv = (S.bestFriendVisit && !S.bestFriendVisit.claimed && bfVisitIsValid(S.bestFriendVisit)) ? S.bestFriendVisit : null;
   const bfvSp = bfv ? SP[bfv.speciesId] : null;
+  // v33: 최고의 친구 종을 이로치로도 만난 적(도감 이로치 보유)이 있으면 이로치 모습으로 찾아온다
+  const bfvShiny = !!(bfvSp && isShinyDexOwned(bfvSp.id));
   const visitorHtml = bfvSp
-    ? '<div class="bf-visitor" id="bfVisitor" data-species="' + bfv.speciesId + '">'
+    ? '<div class="bf-visitor" id="bfVisitor" data-species="' + bfv.speciesId + '"' + (bfvShiny ? ' data-shiny="1"' : '') + '>'
       +   '<div class="bf-bubble" id="bfBubble">'
       +     '<span class="bf-bub bf-say"><span class="bf-say-tx">내 최고의 친구가<br>선물을 들고<br>찾아왔어요!</span></span>'
       +     '<span class="bf-bub bf-heart" aria-hidden="true">♥</span>'
       +   '</div>'
-      +   '<button type="button" class="bf-visit-btn" id="bfVisitBtn" data-act="bf-visit" aria-label="최고의 친구 ' + esc(bfvSp.name) + '가 선물을 들고 찾아왔어요. 선물 받기">'
-      +     '<img class="px-sprite bf-sprite" id="bfSprite" data-trimkey="' + esc(bfTrimKey(bfvSp)) + '" alt="" aria-hidden="true" draggable="false">'
+      +   '<button type="button" class="bf-visit-btn' + (bfvShiny ? ' is-shiny' : '') + '" id="bfVisitBtn" data-act="bf-visit" aria-label="최고의 친구 ' + esc(bfvSp.name) + (bfvShiny ? ' 이로치' : '') + '가 선물을 들고 찾아왔어요. 선물 받기">'
+      +     '<img class="px-sprite bf-sprite" id="bfSprite" data-trimkey="' + esc(bfTrimKey(bfvSp, bfvShiny)) + '" alt="" aria-hidden="true" draggable="false">'
       +   '</button>'
       + '</div>'
     : '';
   let scene = '';
   if (partner){
     const si = stageInfo(partner.intimacy, sp.grade);
-    scene = sceneOpen
+    const partnerShiny = isShinyMon(partner);
+    scene = sceneOpen + '' 
       + bgImg + veils + bgBtn
       + '<div class="scene-head">'
-      +   '<div class="partner-name"><span class="lv" id="sceneLv">Lv.' + (si.idx + 1) + '</span><span id="sceneName">' + esc(sp.name) + '</span></div>'
+      +   '<div class="partner-name"><span class="lv" id="sceneLv">Lv.' + (si.idx + 1) + '</span><span id="sceneName">' + esc(sp.name) + '</span>' + (partnerShiny ? '<span class="shiny-mark scene-shiny-mark" aria-label="이로치" title="이로치">✨</span>' : '') + '</div>'
       +   '<div class="hearts" id="sceneHearts">' + heartsHtml(si.idx + 1) + '</div>'
       +   '<div class="bar-wrap"><i class="bar-heart">' + heartSvg(true) + '</i><div class="intimacy-bar" id="sceneBar"><i id="sceneBarFill" style="width:' + si.pct + '%"></i></div></div>'
       + '</div>'
       + '<div class="scene-stage">'
-      +   '<button type="button" class="partner-btn" id="partnerBtn" data-act="poke" aria-label="' + esc(sp.name) + ' 쓰다듬기">'
-      +     spriteHtml(sp.id, 'partner-sprite')
+      +   '<button type="button" class="partner-btn' + (partnerShiny ? ' is-shiny' : '') + '" id="partnerBtn" data-act="poke" aria-label="' + esc(sp.name) + (partnerShiny ? ' 이로치' : '') + ' 쓰다듬기">'
+      +     (partnerShiny ? '<span class="partner-shiny-aura" aria-hidden="true"></span>' : '')
+      +     (partnerShiny ? '<span class="partner-sparkles" aria-hidden="true"><i class="spark s1"></i><i class="spark s2"></i><i class="spark s3"></i><i class="spark s4"></i></span>' : '')
+      +     spriteHtml(sp.id, 'partner-sprite', '', '', partnerShiny)
       +   '</button>'
       + '</div>'
       + visitorHtml
@@ -5121,7 +5330,7 @@ function renderHome(){
     setTimeout(reveal, 60);
   }
   lastSceneBgFile = bg.file;
-  if (bfvSp) bfApplyTrimSprite(bfvSp);
+  if (bfvSp) bfApplyTrimSprite(bfvSp, bfvShiny);
 }
 
 /* ── 홈 배경 선택 팝업 ── */
@@ -5492,6 +5701,7 @@ function careCardHtml(item){
   const rel = releaseValue(sp, item.intimacy);
   const now = Date.now();
   const isPartner = !!item.partner;
+  const shiny = isShinyMon(item);
   const hunting = isHunting(item, now);
   const huntDone = isHuntDone(item, now);
   const huntBusy = hunting || huntDone;
@@ -5514,13 +5724,13 @@ function careCardHtml(item){
       + (!huntBusy && cdLeft > 0 ? '<span class="cd">' + cdLabel(cdLeft) + '</span>' : '')
       + '</button>';
   }).join('');
-  return '<div class="mon-frame care-item' + (isPartner ? ' is-partner' : '') + (item.locked ? ' is-locked' : '') + ' fx-anchor" data-care-card="' + item.uid + '" data-uid="' + item.uid + '">'
+  return '<div class="mon-frame care-item' + (isPartner ? ' is-partner' : '') + (item.locked ? ' is-locked' : '') + (shiny ? ' is-shiny' : '') + ' fx-anchor" data-care-card="' + item.uid + '" data-uid="' + item.uid + '">'
     + '<div class="mon-card">'
-    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + evoStoneSlotHtml(item) + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
+    +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite', '', '', shiny) + evoStoneSlotHtml(item) + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
     +   '<div class="mon-info">'
-    +     '<div class="c-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
+    +     '<div class="c-name">' + esc(sp.name) + (shiny ? ' <span class="shiny-mark" data-shiny-badge="care" aria-label="이로치" title="이로치">✨</span>' : '') + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
-    +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + '</div>'
+    +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + (shiny ? '<span class="chip shiny-chip c-shiny-chip" data-shiny-badge="care-chip">✨ 이로치</span>' : '') + '</div>'
     +     '<div class="c-stage" data-care-stage>' + si.stage.name + '</div>'
     +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
     +     '<div class="c-pts" data-care-pts>' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
@@ -5732,16 +5942,25 @@ function renderShop(){
   }).join('');
   // 어른 모드: 일반 알(100 G)·고급 알(2,000 G)을 4열 통합 표(등급 | 일반 알 | 고급 알 | 부화 시간)로 표시.
   // 기본 확률만 표시(오박사 5/5 보정 확률은 비공개), 고급 알에 없는 일반 등급은 '-'.
+  // 소수 둘째 자리까지 필요할 때만 보여 준다(0.0499 → 4.99% · 0.0001 → 0.01% · 0.50 → 50%).
+  const pctLabel = function(v){ return (Math.round(v * 10000) / 100) + '%'; };
   const mergedRows = GRADE_ORDER.map(function(g){
     const gr = GRADES[g];
     const pw = GACHA_PREMIUM.weights[g] || 0;
     return '<tr class="egg-prob-row g-' + g + '">'
       + '<td class="ep-grade"><span class="chip g-' + g + '">' + gr.name + '</span></td>'
       + '<td class="ep-pct">' + Math.round(GACHA.weights[g] * 100) + '%</td>'
-      + '<td class="ep-pct ep-pct-prem' + (pw > 0 ? '' : ' ep-none') + '">' + (pw > 0 ? Math.round(pw * 100) + '%' : '-') + '</td>'
+      + '<td class="ep-pct ep-pct-prem' + (pw > 0 ? '' : ' ep-none') + '">' + (pw > 0 ? pctLabel(pw) : '-') + '</td>'
       + '<td class="ep-time">' + hatchTimeLabel(gr.hatchMs) + '</td>'
       + '</tr>';
-  }).join('');
+  }).join('')
+  // v33d: 통합 표 최하단 히든 ??? 행 — 정체는 프리즘 알이지만 상점에는 ??? 로만 표시한다.
+    + '<tr class="egg-prob-row egg-prob-mystery" data-egg-mystery="1">'
+    +   '<td class="ep-grade"><span class="chip ep-mystery">???</span></td>'
+    +   '<td class="ep-pct ep-pct-none">-</td>'
+    +   '<td class="ep-pct ep-pct-prem">' + pctLabel(PRISM_WEIGHT) + '</td>'
+    +   '<td class="ep-time">' + hatchTimeLabel(GRADES.prism.hatchMs) + '</td>'
+    + '</tr>';
   const itemRows = ITEM_ORDER.map(function(k){
     const it = ITEMS[k];
     const own = S.inventory[k] || 0;
@@ -5857,9 +6076,9 @@ function placeInSlot(item){
 /* 알 등급 추첨(내부 전용 — 상점 확률표·썸네일에는 프리즘을 노출하지 않는다).
    · 랜덤 알(100 G · 아이·어른 공통): 55/25/12/6/2%. 프리즘은 0%(나오지 않음). 박사님 스택 5/5면 일반 0%로 정규화해
      최소 고급 이상 확정(프리즘은 여전히 0%).
-   · 고급 알(2,000 G · isPremium · 어른 모드 전용): 0/50/30/15/4.999% + 숨은 프리즘 0.001%. 스택 5/5면 일반·고급 0%로
-     정규화(rare/epic/legend 합 0.99999 · 프리즘 0.001% 유지).
-   · EGG_GRADE_ORDER 맨 끝(전설 다음)에 프리즘이 있어 r ≥ 0.99999일 때만 뽑힌다(가중치가 0인 등급은 건너뜄다). */
+   · 고급 알(2,000 G · isPremium · 어른 모드 전용): 0/50/30/15/4.99% + 숨은 프리즘 0.01%. 스택 5/5면 일반·고급 0%로
+     정규화(rare/epic/legend 합 0.9999 · 프리즘 0.01% 유지).
+   · EGG_GRADE_ORDER 맨 끝(전설 다음)에 프리즘이 있어 r ≥ 0.9999일 때만 뽑힌다(가중치가 0인 등급은 건너뜄다). */
 function rollGachaGrade(isPremium){
   const cfg = isPremium ? GACHA_PREMIUM : GACHA;
   const useProf = (S.professorStack || 0) >= PROF_STACK_MAX;
@@ -5869,7 +6088,7 @@ function rollGachaGrade(isPremium){
     const excluded = isPremium ? GACHA_PREMIUM_PROF_EXCLUDE : { normal:true };
     let total = 0;
     GRADE_ORDER.forEach(function(g){ if (!excluded[g]) total += cfg.weights[g] || 0; });
-    // 나머지 등급을 (1 - 프리즘 가중치)로 정규화: 고급 알은 0.99999(프리즘 0.001% 유지), 일반 알은 1.0(프리즘 0%)
+    // 나머지 등급을 (1 - 프리즘 가중치)로 정규화: 고급 알은 0.9999(프리즘 0.01% 유지), 일반 알은 1.0(프리즘 0%)
     GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfg.weights[g] || 0) / total * (1 - prismW); });
   } else {
     EGG_GRADE_ORDER.forEach(function(g){ weights[g] = cfg.weights[g] || 0; });
@@ -6067,24 +6286,35 @@ function buyItem(key, btn){
   showToast(it.name + ' 구매 완료! (보유 ×' + fmtNum(S.inventory[key]) + ')', 'good');
 }
 
-/* ───────────────────────── 업적 · 내 뱃지 (8종 + 포켓몬 마스터) ───────────────────────── */
+/* ───────────────────────── 업적 · 내 뱃지 (관동 8종 + 이로치 5종 + 포켓몬 마스터) ───────────────────────── */
 /* 점수: 도감 등록 1종 +5점 · 호감도 단계 누적(+1/+2/+3/+4/+5 → 0/1/3/6/10/15점) → 151종 최대 151 × 20 = 3,020점 */
-/* box = 빈 벨벳 케이스 이미지(badge-case-bg.jpg, 1344x756) 안에서 각 뱃지가 들어갈 홈의 정확한 위치 [x0%, y0%, x1%, y1%].
-   원본 이미지 픽셀 실측(make_badges_v4.py — 보석 누끼 bbox 를 4px 여백 정사각 캔버스로 잡음) → 390/360px 어디서든 비율 그대로 1px도 어긋나지 않는다.
-   이미지 경로의 ?v=4 는 새 고화질 스프라이트(256x256 RGBA · 빈 벨벳 케이스) 캐시 갱신용. */
+/* box = 새 14칸 레드 벨벳 뱃지 케이스 이미지(badge-case-bg.jpg, 1248×832) 안에서 각 뱃지가 자리한 정확한 위치 [x0%, y0%, x1%, y1%].
+   v33: 새 케이스·새 투명 14종 뱃지 시트에서 정밀 크롭한 256×256 RGBA PNG 를 템플릿 매칭으로 케이스 위치에 픽셀 단위 재매칭(make_badges_v5.py — audit: tmp/v33-verify/badge_boxes.json).
+   이미지 경로의 ?v=5 는 새 고화질 스프라이트(256×256 RGBA · 새 레드 벨벳 케이스) 캐시 갱신용. */
 const BADGES = [
-  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png?v=4', req:200,  box:[17.41, 17.33, 29.02, 37.96] },
-  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png?v=4', req:460,  box:[31.66, 16.40, 44.08, 38.49] },
-  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png?v=4', req:800,  box:[45.65, 16.40, 58.30, 38.89] },
-  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png?v=4', req:1200, box:[24.22, 39.55, 36.42, 61.24] },
-  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png?v=4', req:1600, box:[39.36, 40.67, 50.89, 61.18] },
-  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png?v=4', req:2050, box:[17.26, 62.57, 29.32, 83.99] },
-  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png?v=4', req:2530, box:[31.62, 62.04, 43.97, 83.99] },
-  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png?v=4', req:3020, box:[45.83, 62.43, 58.04, 84.13] }
+  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png?v=5', req:200,  box:[14.38, 19.11, 24.0, 33.53] },
+  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png?v=5', req:460,  box:[25.92, 18.63, 36.1, 33.89] },
+  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png?v=5', req:800,  box:[37.42, 18.51, 47.84, 34.13] },
+  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png?v=5', req:1200, box:[49.64, 18.99, 59.58, 33.89] },
+  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png?v=5', req:1600, box:[26.28, 39.96, 36.06, 54.63] },
+  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png?v=5', req:2050, box:[14.3, 39.78, 24.08, 54.45] },
+  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png?v=5', req:2530, box:[37.7, 39.54, 47.72, 54.57] },
+  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png?v=5', req:3020, box:[49.56, 39.9, 59.33, 54.57] }
 ];
+/* v33: 이로치 뱃지 5종 — 케이스 아랫줄 왼쪽 → 오른쪽. 조건은 모두 이로치 도감(S.dexShiny) 기준이다.
+   · kind:'shinyCount'  → 이로치 도감 def.req종 획득
+   · kind:'shinyLegend' → 전설 등급 이로치 def.req종 획득 */
+const SHINY_BADGES = [
+  { id:'shiny-badge-1', name:'스타 뱃지',   img:'sprites/shiny-badge-1.png?v=5', req:1,  kind:'shinyCount',  cond:'이로치 1종 획득',       box:[14.42, 62.02, 27.0, 80.89] },
+  { id:'shiny-badge-2', name:'프리즘 뱃지', img:'sprites/shiny-badge-2.png?v=5', req:10, kind:'shinyCount',  cond:'이로치 10종 획득',      box:[29.29, 62.26, 41.63, 80.77] },
+  { id:'shiny-badge-3', name:'문 뱃지',     img:'sprites/shiny-badge-3.png?v=5', req:30, kind:'shinyCount',  cond:'이로치 30종 획득',      box:[43.99, 62.74, 55.85, 80.53] },
+  { id:'shiny-badge-4', name:'루비 뱃지',   img:'sprites/shiny-badge-4.png?v=5', req:50, kind:'shinyCount',  cond:'이로치 50종 획득',      box:[58.37, 62.14, 70.79, 80.77] },
+  { id:'shiny-badge-5', name:'크라운 뱃지', img:'sprites/shiny-badge-5.png?v=5', req:1,  kind:'shinyLegend', cond:'전설 이로치 1종 획득',  box:[72.44, 61.18, 86.22, 81.85] }
+];
+const ALL_BADGES = BADGES.concat(SHINY_BADGES);   // 관동 8종 + 이로치 5종 = 13종 (+ 포켓몬 마스터)
 const BADGE_MAX_SCORE = SPECIES.length * 20;   // 3,020점 (도감 등록 +5 · 호감도 누적 최대 +15)
-const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png?v=4', req: BADGE_MAX_SCORE, box:[57.81, 26.39, 84.90, 74.54] };
-const BADGE_CASE_BG = 'sprites/badge-case-bg.jpg?v=4';
+const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png?v=5', req: BADGE_MAX_SCORE, box:[62.5, 17.37, 87.66, 55.11] };
+const BADGE_CASE_BG = 'sprites/badge-case-bg.jpg?v=5';
 const BADGE_INTIMACY_PTS = [0, 1, 3, 6, 10, 15];   // 호감도 0~5단계 누적 점수 (+1/+2/+3/+4/+5)
 const BADGE_SPARKS = '<span class="badge-spark s1" aria-hidden="true">✦</span><span class="badge-spark s2" aria-hidden="true">✦</span><span class="badge-spark s3" aria-hidden="true">✦</span>';
 const BADGE_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#3B220D" stroke-width="3.6"/><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#FFF8E0" stroke-width="1.8"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="#FFE9A8" stroke="#7A4A12" stroke-width="2"/><rect x="6.4" y="11.8" width="11.2" height="2" rx="1" fill="#FFFBE8" opacity=".85"/><circle cx="12" cy="15" r="1.7" fill="#4A2A12"/><rect x="11.15" y="15" width="1.7" height="3.6" fill="#4A2A12"/></svg>';
@@ -6094,7 +6324,26 @@ let badgeTipId = null;   // 클릭 툴팁을 열어 둔 뱃지 id (없으면 nul
 function badgeDef(id){
   if (id === 'master') return MASTER_BADGE;
   for (let i = 0; i < BADGES.length; i++) if (BADGES[i].id === id) return BADGES[i];
+  for (let i = 0; i < SHINY_BADGES.length; i++) if (SHINY_BADGES[i].id === id) return SHINY_BADGES[i];
   return null;
+}
+/* v33 이로치 뱃지 — 전설 등급 이로치 도감 종 수(크라운 뱃지 조건) */
+function shinyLegendDexCount(){
+  if (!S || !S.dexShiny) return 0;
+  return Object.keys(S.dexShiny).filter(function(k){ const n = Number(k); return n >= 1 && n <= BASE_SPECIES_MAX && SP[n] && SP[n].grade === 'legend'; }).length;
+}
+/* 뱃지 조건 달성 여부 — 관동 8종은 점수(badgeScore), 이로치 5종은 이로치 도감(S.dexShiny) 기준 */
+function badgeCondMet(def){
+  if (!def) return false;
+  if (def.kind === 'shinyCount') return shinyDexOwnedCount() >= def.req;
+  if (def.kind === 'shinyLegend') return shinyLegendDexCount() >= def.req;
+  return badgeScore() >= def.req;
+}
+function badgeCondCur(def){
+  if (!def) return 0;
+  if (def.kind === 'shinyCount') return shinyDexOwnedCount();
+  if (def.kind === 'shinyLegend') return shinyLegendDexCount();
+  return badgeScore();
 }
 function badgeClaimedMap(){
   if (!S) return {};
@@ -6126,18 +6375,18 @@ function badgeState(id){
   const cm = badgeClaimedMap();
   if (cm[id]) return 'claimed';
   if (id === 'master'){
-    // 포켓몬 마스터: 8개 뱃지를 모두 획득(수령)했을 때 획득 가능
-    const all8 = BADGES.every(function(b){ return !!cm[b.id]; });
-    return all8 ? 'claimable' : 'locked';
+    // v33 포켓몬 마스터: 관동 8종 + 이로치 5종 = 13개 뱃지를 모두 획득(수령)했을 때 해금
+    const all13 = ALL_BADGES.every(function(b){ return !!cm[b.id]; });
+    return all13 ? 'claimable' : 'locked';
   }
   const def = badgeDef(id);
   if (!def) return 'locked';
-  return badgeScore() >= def.req ? 'claimable' : 'locked';
+  return badgeCondMet(def) ? 'claimable' : 'locked';
 }
 function badgeClaimableIds(){
   if (!S) return [];
   const out = [];
-  BADGES.forEach(function(b){ if (badgeState(b.id) === 'claimable') out.push(b.id); });
+  ALL_BADGES.forEach(function(b){ if (badgeState(b.id) === 'claimable') out.push(b.id); });
   if (badgeState('master') === 'claimable') out.push('master');
   return out;
 }
@@ -6150,15 +6399,23 @@ function badgeTipHtml(id){
   const st = badgeState(id);
   let status = '', note = '';
   if (id === 'master'){
-    const owned = BADGES.filter(function(b){ return !!badgeClaimedMap()[b.id]; }).length;
+    const owned = ALL_BADGES.filter(function(b){ return !!badgeClaimedMap()[b.id]; }).length;
+    const total13 = ALL_BADGES.length;
     if (st === 'claimed'){
       status = '달성 완료!';
-      note = '모든 8개 뱃지 획득 시 (' + fmtNum(def.req) + '점)';
+      note = '모든 ' + total13 + '개 뱃지 획득 시 (' + fmtNum(def.req) + '점)';
     } else {
-      // 미달성: 한 줄 안내 — "모든 8개 뱃지 획득 시 · 앞으로 {N}개 남았어요!" (중복되는 아래 줄 없음)
+      // 미달성: 한 줄 안내 — "모든 13개 뱃지 획득 시 · 앞으로 {N}개 남았어요!"
       return '<div class="tip-name">' + esc(def.name) + '</div>'
-        + '<div class="tip-line">모든 <span class="tip-req"><b>8개</b></span> 뱃지 획득 시 · <span class="tip-status">앞으로 ' + fmtNum(Math.max(0, BADGES.length - owned)) + '개 남았어요!</span></div>';
+        + '<div class="tip-line">모든 <span class="tip-req"><b>' + total13 + '개</b></span> 뱃지 획득 시 · <span class="tip-status">앞으로 ' + fmtNum(Math.max(0, total13 - owned)) + '개 남았어요!</span></div>';
     }
+  } else if (def.kind === 'shinyCount' || def.kind === 'shinyLegend'){
+    // v33 이로치 뱃지 5종: 조건 문구 + 이로치 도감 진행도
+    const cur = badgeCondCur(def);
+    const stTxt = (st === 'claimed') ? '달성 완료!' : (st === 'claimable' ? '받을 수 있어요!' : ('앞으로 ' + fmtNum(Math.max(0, def.req - cur)) + '종 남았어요!'));
+    return '<div class="tip-name">' + esc(def.name) + '</div>'
+      + '<div class="tip-line"><span class="tip-req"><b>' + esc(def.cond) + '</b></span> · <span class="tip-status">' + stTxt + '</span></div>'
+      + '<div class="tip-note">이로치 도감 ' + fmtNum(cur) + ' / ' + fmtNum(def.req) + '종' + (st === 'claimed' ? ' · 획득 완료' : '') + '</div>';
   } else if (st === 'claimed'){
     status = '달성 완료!';
   } else {
@@ -6179,7 +6436,8 @@ function badgeHotStyle(def){
    · claimed  : 선명한 원본 보석이 벨벳 홈에 쏙 파묻힌 듯한 drop-shadow 착지 */
 function badgeHotHtml(def){
   const st = badgeState(def.id);
-  return '<button type="button" class="badge-hot ' + def.id + ' state-' + st + (badgeTipId === def.id ? ' tip-open' : '') + '" style="' + badgeHotStyle(def) + ';--badge-mask:url(\'' + def.img + '\')" data-act="badge-tap" data-badge="' + def.id + '" data-state="' + st + '" aria-label="' + esc(def.name) + ' 뱃지 · 필요 점수 ' + fmtNum(def.req) + '점">'
+  const aria = def.kind ? (esc(def.name) + ' 뱃지 · ' + esc(def.cond)) : (esc(def.name) + ' 뱃지 · 필요 점수 ' + fmtNum(def.req) + '점');
+  return '<button type="button" class="badge-hot ' + def.id + ' state-' + st + (badgeTipId === def.id ? ' tip-open' : '') + '" style="' + badgeHotStyle(def) + ';--badge-mask:url(\'' + def.img + '\')" data-act="badge-tap" data-badge="' + def.id + '" data-state="' + st + '" aria-label="' + aria + '">'
     + '<img class="badge-img" src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false">'
     + (st === 'claimable' || st === 'claimed' ? '<span class="badge-shine" aria-hidden="true"></span>' : '')
     + (st === 'locked' ? '<span class="badge-lock" aria-hidden="true">' + BADGE_LOCK_SVG + '</span>' : '')
@@ -6193,7 +6451,7 @@ function badgeCaseHtml(score){
   const tipId = (badgeTipId && badgeState(badgeTipId) !== 'claimed') ? badgeTipId : null;
   return '<div class="badge-panel" id="badgePanel">'
     + '<div class="badge-title">내 뱃지 <span class="sub">MY BADGES</span></div>'
-    + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +5점 · 호감도 Lv.1~5: +1/+2/+3/+4/+5점)</span></div>'
+    + '<div class="badge-desc">도감을 채우고 포켓몬과 친해져서 뱃지를 모아 보세요! <span class="bd-sub">(도감 등록 +5점 · 호감도 Lv.1~5: +1/+2/+3/+4/+5점)</span><span class="bd-sub bd-shiny">✨ 이로치 뱃지 5종은 이로치 도감으로 달성하고,<br>13개 뱃지를 모두 모으면 포켓몬 마스터!</span></div>'
     + '<div class="badge-top">'
     +   '<div class="badge-gauge-wrap">'
     +     '<div class="badge-gauge"><i id="badgeGaugeFill" style="width:' + scorePct.toFixed(1) + '%"></i></div>'
@@ -6203,6 +6461,7 @@ function badgeCaseHtml(score){
     + '<div class="badge-case" id="badgeCase">'
     +   '<img class="badge-case-bg" src="' + BADGE_CASE_BG + '" alt="내 뱃지 벨벳 케이스" draggable="false">'
     +   BADGES.map(badgeHotHtml).join('')
+    +   SHINY_BADGES.map(badgeHotHtml).join('')
     +   badgeHotHtml(MASTER_BADGE)
     + '</div>'
     + '<div class="badge-tip' + (tipId ? '' : ' hidden') + '" id="badgeTip"' + (tipId ? ' data-badge="' + esc(tipId) + '"' : '') + ' role="status" aria-live="polite">' + (tipId ? badgeTipHtml(tipId) : '') + '</div>'
@@ -6235,8 +6494,13 @@ function badgeFxHtml(isMaster){
 function openBadgeClaimModal(def, isMaster){
   const score = badgeScore();
   const scoreLine = isMaster
-    ? '모든 8개 뱃지를 모았어요!<br><b>' + fmtNum(BADGE_MAX_SCORE) + '점</b> 달성 · 포켓몬 마스터!'
-    : '<b>' + fmtNum(def.req) + '점</b> 달성! ' + esc(def.name) + josa(def.name, '을', '를') + ' 획득했어요!';
+    ? '모든 ' + ALL_BADGES.length + '개 뱃지를 모았어요!<br><b>' + fmtNum(BADGE_MAX_SCORE) + '점</b> 달성 · 포켓몬 마스터!'
+    : (def.kind
+        ? '<b>' + esc(def.cond) + '</b> 달성! ' + esc(def.name) + josa(def.name, '을', '를') + ' 획득했어요!'
+        : '<b>' + fmtNum(def.req) + '점</b> 달성! ' + esc(def.name) + josa(def.name, '을', '를') + ' 획득했어요!');
+  const subLine = def.kind
+    ? ('이로치 도감 ' + fmtNum(shinyDexOwnedCount()) + '종 획득' + (def.kind === 'shinyLegend' ? ' · 전설 이로치 ' + fmtNum(shinyLegendDexCount()) + '종' : ''))
+    : ('현재 점수 ' + fmtNum(score) + ' / ' + fmtNum(BADGE_MAX_SCORE) + '점');
   showModal({
     title: isMaster ? '포켓몬 마스터 달성!' : '뱃지 획득!',
     modalClass: 'badge-modal' + (isMaster ? ' master' : ''),
@@ -6247,7 +6511,7 @@ function openBadgeClaimModal(def, isMaster){
       + '</div>'
       + '<div class="badge-reward-name">' + esc(def.name) + '</div>'
       + '<div class="badge-reward-msg">' + scoreLine + '</div>'
-      + '<div class="badge-reward-sub">현재 점수 ' + fmtNum(score) + ' / ' + fmtNum(BADGE_MAX_SCORE) + '점</div>',
+      + '<div class="badge-reward-sub">' + subLine + '</div>',
     actions: [{ label:'확인', cls:'primary', fn:function(){ closeModal(); } }],
     onClose: function(){ if (currentTab === 'dex') renderDex(); updateHeader(); }
   });
@@ -6316,8 +6580,8 @@ function openBadgeShowcase(badge){
   closeBadgeShowcase(true);
   if (badgeTipId){ badgeTipId = null; if (currentTab === 'dex') renderDex(); }   // 획득한 뱃지는 툴팁을 표시하지 않는다
   const sub = isMaster
-    ? '모든 <b>' + fmtNum(BADGES.length) + '개</b> 뱃지 획득'
-    : '<b>' + fmtNum(def.req) + '점</b> 달성';
+    ? '모든 <b>' + fmtNum(ALL_BADGES.length) + '개</b> 뱃지 획득'
+    : (def.kind ? '<b>' + esc(def.cond) + '</b> 달성' : '<b>' + fmtNum(def.req) + '점</b> 달성');
   const el = document.createElement('div');
   el.className = 'badge-showcase-overlay' + (isMaster ? ' master' : '');
   el.id = 'badgeShowcaseOverlay';
@@ -6381,6 +6645,10 @@ function customDexCellHtml(sp){
     + spriteHtml(sp.id, 'dex-sprite')
     + '<span class="nm">???</span></button>';
 }
+/* v33 도감 일반 탭 획득 칸의 작은 금빛 ✨ 배지 — S.dexShiny[id] 보유 시에만 (하트가 있으면 그 아래 모서리) */
+function dexShinyBadgeHtml(id){
+  return isShinyDexOwned(id) ? '<span class="dex-shiny-badge" data-dex-shiny-badge="' + id + '" aria-label="이로치 보유" title="이로치 보유">✨</span>' : '';
+}
 function renderDex(){
   const el = $('#page-dex');
   const ownedIds = Object.keys(S.dex).map(Number).filter(id => id >= 1 && id <= BASE_SPECIES_MAX && SP[id]);
@@ -6390,38 +6658,73 @@ function renderDex(){
   const list = BASE_SPECIES.filter(s => dexFilter === 'all' || s.grade === dexFilter);
   const customList = customSpeciesList().filter(sp => dexFilter === 'all' || sp.grade === dexFilter);
   const customOwned = customSpeciesList().filter(sp => !!S.dex[sp.id]).length;
-  const cells = list.map(function(s){
-    const owned = !!S.dex[s.id];
-    if (owned){
-      // 등급 네모 표식 대신, 이 종으로 최대 호감도(MAX)를 달성한 종만 우상단 하트 표시
-      const dexMaxed = isDexMaxDone(s.id);
-      return '<button type="button" class="dex-cell g-' + s.grade + '" data-act="dex-info" data-id="' + s.id + '" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
+  const shinyTab = dexTab === 'shiny';
+  const shinyCount = shinyDexOwnedCount();
+  const shinyPct = shinyCount / total * 100;
+  let cells;
+  if (shinyTab){
+    // ✨ 이로치 탭: 공식 1~151종만(커스텀 제외). 미획득 = 어두운 실루엣 + ??? · 획득 = 금테 반짝이 카드 + 이로치 스프라이트
+    // v33c: 획득 카드 우상단 ✨ 배지 제거 → 일반 탭과 동일하게 최대 호감도(MAX) 달성 종만 우상단 하트(♥)
+    cells = list.map(function(s){
+      if (isShinyDexOwned(s.id)){
+        const dexMaxed = isDexMaxDone(s.id);
+        return '<button type="button" class="dex-cell shiny-cell g-' + s.grade + (dexMaxed ? ' with-heart' : '') + '" data-act="dex-info" data-id="' + s.id + '" data-mode="shiny" data-dex-max="' + (dexMaxed ? '1' : '0') + '" aria-label="' + esc(s.name) + ' 이로치 도감 정보">'
+          + '<span class="no">' + pad3(s.id) + '</span>'
+          + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
+          + spriteHtml(s.id, 'dex-sprite', '', '', true)
+          + '<span class="nm">' + esc(s.name) + '</span></button>';
+      }
+      return '<button type="button" class="dex-cell unknown shiny-unknown" data-act="dex-shiny-unknown" data-id="' + s.id + '" aria-label="아직 만나지 못한 이로치 포켓몬 ' + pad3(s.id) + '">'
         + '<span class="no">' + pad3(s.id) + '</span>'
-        + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
+        + spriteHtml(s.id, 'dex-sprite', '', '', true)
+        + '<span class="nm">???</span></button>';
+    }).join('');
+  } else {
+    cells = list.map(function(s){
+      const owned = !!S.dex[s.id];
+      if (owned){
+        // 등급 네모 표식 대신, 이 종으로 최대 호감도(MAX)를 달성한 종만 우상단 하트 표시
+        const dexMaxed = isDexMaxDone(s.id);
+        return '<button type="button" class="dex-cell g-' + s.grade + (dexMaxed ? ' with-heart' : '') + '" data-act="dex-info" data-id="' + s.id + '" data-mode="normal" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
+          + '<span class="no">' + pad3(s.id) + '</span>'
+          + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
+          + dexShinyBadgeHtml(s.id)
+          + spriteHtml(s.id, 'dex-sprite')
+          + '<span class="nm">' + esc(s.name) + '</span></button>';
+      }
+      return '<button type="button" class="dex-cell unknown" data-act="dex-unknown" data-id="' + s.id + '" aria-label="아직 만나지 못한 포켓몬 ' + pad3(s.id) + '">'
+        + '<span class="no">' + pad3(s.id) + '</span>'
         + spriteHtml(s.id, 'dex-sprite')
-        + '<span class="nm">' + esc(s.name) + '</span></button>';
-    }
-    return '<button type="button" class="dex-cell unknown" data-act="dex-unknown" data-id="' + s.id + '" aria-label="아직 만나지 못한 포켓몬 ' + pad3(s.id) + '">'
-      + '<span class="no">' + pad3(s.id) + '</span>'
-      + spriteHtml(s.id, 'dex-sprite')
-      + '<span class="nm">???</span></button>';
-  }).join('') + customList.map(customDexCellHtml).join('');
+        + '<span class="nm">???</span></button>';
+    }).join('') + customList.map(customDexCellHtml).join('');
+  }
 
   const dexComplete = ownedIds.length >= total;
-  const dexGuide = dexComplete
-    ? '<div class="dex-guide dex-guide-complete">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>'
-    : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>';
+  const dexGuide = shinyTab
+    ? (shinyCount >= total
+        ? '<div class="dex-guide dex-guide-shiny dex-guide-complete">✨ 이로치 포켓몬 ' + fmtNum(total) + '마리를 모두 만났어요!<br>정말 대단해요!</div>'
+        : '<div class="dex-guide dex-guide-shiny">✨ 이로치로 만난 특별한 친구들의 도감이에요.<br>벌써 <b>' + fmtNum(shinyCount) + '</b>마리를 만났어요!<br><span class="dex-guide-recall">알에서 아주 낮은 확률로 반짝이는 이로치를 만날 수 있어요!</span></div>')
+    : (dexComplete
+        ? '<div class="dex-guide dex-guide-complete">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>'
+        : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>');
+  const topHtml = shinyTab
+    ? '<div class="dex-top dex-top-shiny" id="dexTopShiny"><div class="bar shiny-bar"><i style="width:' + shinyPct + '%"></i></div><span class="num shiny-num" id="dexShinyCount">' + fmtNum(shinyCount) + ' / ' + fmtNum(total) + '</span></div>'
+    : '<div class="dex-top" id="dexTopNormal"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + (customOwned > 0 ? '<span class="dex-bonus" aria-label="보너스 히든 ' + customOwned + '종">+' + customOwned + '</span>' : '') + '</span></div>';
 
   el.innerHTML = badgeCaseHtml(badgeScore())
     + '<div class="panel">'
     + '<div class="panel-head">도감 <span class="sub">POKÉDEX</span></div>'
     + '<div class="paper dex-paper" style="padding:8px">'
+    +   '<div class="dex-tabs" id="dexTabs" role="tablist" aria-label="도감 종류">'
+    +     '<button type="button" role="tab" class="dex-tab normal' + (!shinyTab ? ' active' : '') + '" data-act="dex-tab" data-tab="normal" id="dexTabNormal" aria-selected="' + (!shinyTab ? 'true' : 'false') + '">일반</button>'
+    +     '<button type="button" role="tab" class="dex-tab shiny' + (shinyTab ? ' active' : '') + '" data-act="dex-tab" data-tab="shiny" id="dexTabShiny" aria-selected="' + (shinyTab ? 'true' : 'false') + '">✨ 이로치</button>'
+    +   '</div>'
     +   dexGuide
-    +   '<div class="dex-top"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + (customOwned > 0 ? '<span class="dex-bonus" aria-label="보너스 히든 ' + customOwned + '종">+' + customOwned + '</span>' : '') + '</span></div>'
+    +   topHtml
     +   '<div class="dex-filters" id="dexFilters">' + filters.map(function(f){
           return '<button type="button" class="filter-chip ' + (f[0] === 'all' ? 'all' : 'g-' + f[0]) + (dexFilter === f[0] ? ' active' : '') + '" data-act="dex-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
         }).join('') + '</div>'
-    +   '<div class="dex-grid" id="dexGrid">' + cells + '</div>'
+    +   '<div class="dex-grid' + (shinyTab ? ' dex-grid-shiny' : '') + '" id="dexGrid">' + cells + '</div>'
     + '</div>'
     + '</div>';
   renderNav();   // 받을 수 있는 뱃지 개수(하단 업적 탭 배지) 최신화
@@ -6462,13 +6765,45 @@ function recallBestFriend(id){
   renderAll();
   return true;
 }
-function openDexInfo(id){
+/* v33 도감 정보 팝업: 일반 탭에서 열면 일반 모습, ✨ 이로치 탭에서 열면 바로 이로치 모습 + ✨ 이로치 칩.
+   S.dexShiny[id] 보유 시 [일반 | ✨ 이로치] 세그먼트 전환 버튼을 shown (팝업을 닫지 않고 제자리 전환). */
+function dexFirstMeetDate(id){
+  try{ return S.dex[id] ? new Date(S.dex[id]).toLocaleDateString('ko-KR') : ''; }catch(e){ return ''; }
+}
+function dexShinyFirstMeetDate(id){
+  try{ return (S.dexShiny && S.dexShiny[id]) ? new Date(S.dexShiny[id].firstAt).toLocaleDateString('ko-KR') : ''; }catch(e){ return ''; }
+}
+function setDexInfoShinyMode(id, mode){
+  const sp = SP[id];
+  if (!sp || !isShinyDexOwned(id)) return;
+  const shiny = mode === 'shiny';
+  const modal = document.querySelector('#modalRoot .modal');
+  if (modal) modal.classList.toggle('is-shiny', shiny);
+  const spr = $('#dexInfoSprite');
+  if (spr){
+    spr.classList.toggle('is-shiny', shiny);
+    spr.innerHTML = spriteHtml(id, 'detail-poke', '', '', shiny);
+  }
+  const mark = $('#dexInfoShinyMark'); if (mark) mark.classList.toggle('hidden', !shiny);
+  const chip = $('#dexInfoShinyChip'); if (chip) chip.classList.toggle('hidden', !shiny);
+  const dt = $('#dexInfoDate');
+  if (dt) dt.textContent = shiny ? ('✨ 이로치 첫 만남 ' + dexShinyFirstMeetDate(id)) : ('첫 만남 ' + dexFirstMeetDate(id));
+  $$('#dexShinyToggle .dex-shiny-btn').forEach(function(b){
+    const on = (b.dataset.mode === 'shiny') === shiny;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+function openDexInfo(id, mode){
   const sp = SP[id];
   if (!sp) return;
+  const shinyOwned = isShinyDexOwned(id);
+  const curMode = (mode === 'shiny' && shinyOwned) ? 'shiny' : 'normal';
+  const isShiny = curMode === 'shiny';
   const best = dexBestIntimacy(id);
   const si = stageInfo(best, sp.grade);
-  let dateStr = '';
-  try{ dateStr = new Date(S.dex[id]).toLocaleDateString('ko-KR'); }catch(e){}
+  const dateStr = dexFirstMeetDate(id);
+  const shinyDateStr = dexShinyFirstMeetDate(id);
   const rc = dexRecallInfo(id);
   const actions = [];
   if (rc.maxed){
@@ -6480,15 +6815,23 @@ function openDexInfo(id){
       + '<span class="dex-recall-note" data-recall-note>' + (rc.ok ? '호감도 MAX(최고의 친구) 상태로 마을에 합류해요' : esc(rc.reason)) + '</span>'
       + '</div>'
     : '';
+  const toggleHtml = shinyOwned
+    ? '<div class="dex-shiny-toggle" id="dexShinyToggle" role="group" aria-label="일반 · 이로치 모습 전환">'
+      +   '<button type="button" class="dex-shiny-btn' + (!isShiny ? ' active' : '') + '" data-act="dex-shiny-mode" data-id="' + id + '" data-mode="normal" aria-pressed="' + (!isShiny ? 'true' : 'false') + '">일반</button>'
+      +   '<span class="dex-shiny-arrow" aria-hidden="true">↔</span>'
+      +   '<button type="button" class="dex-shiny-btn shiny' + (isShiny ? ' active' : '') + '" data-act="dex-shiny-mode" data-id="' + id + '" data-mode="shiny" aria-pressed="' + (isShiny ? 'true' : 'false') + '">✨ 이로치</button>'
+      + '</div>'
+    : '';
   showModal({
     title: '도감 정보',
-    modalClass: 'dex-info-modal' + (rc.maxed ? ' has-recall' : ''),
+    modalClass: 'dex-info-modal' + (rc.maxed ? ' has-recall' : '') + (isShiny ? ' is-shiny' : ''),
     body: '<div class="detail-top">'
-      + '<div class="detail-sprite">' + spriteHtml(id, 'detail-poke') + '</div>'
-      + '<div class="detail-info"><div class="detail-name">' + esc(sp.name) + '</div><div class="detail-no">No.' + pad3(id) + ' · ' + GRADES[sp.grade].name + '</div>'
-      + '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
+      + '<div class="detail-sprite' + (isShiny ? ' is-shiny' : '') + '" id="dexInfoSprite">' + spriteHtml(id, 'detail-poke', '', '', isShiny) + '</div>'
+      + '<div class="detail-info"><div class="detail-name">' + esc(sp.name) + '<span class="shiny-mark' + (isShiny ? '' : ' hidden') + '" id="dexInfoShinyMark" aria-label="이로치" title="이로치">✨</span></div><div class="detail-no">No.' + pad3(id) + ' · ' + GRADES[sp.grade].name + '</div>'
+      + '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '<span class="chip shiny-chip' + (isShiny ? '' : ' hidden') + '" id="dexInfoShinyChip">✨ 이로치</span></div>'
       + '<div class="dex-best"><span class="dex-best-lb">최고 호감도</span><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div><span class="dex-best-stage">' + si.stage.name + '</span></div>'
-      + '<div class="detail-pts" style="font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.55">첫 만남 ' + esc(dateStr) + '</div></div></div>'
+      + '<div class="detail-pts" id="dexInfoDate" style="font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.55">' + (isShiny ? '✨ 이로치 첫 만남 ' + esc(shinyDateStr) : '첫 만남 ' + esc(dateStr)) + '</div></div></div>'
+      + toggleHtml
       + recallBox,
     actions: actions
   });
@@ -6522,6 +6865,7 @@ function openDetail(uid){
   const ptsShow = Math.min(Math.max(0, item.intimacy || 0), maxPts);
   const rel = releaseValue(sp, item.intimacy);
   const isPartner = !!item.partner;
+  const shiny = isShinyMon(item);
   const now = Date.now();
   const actions = [];
   const locked = !!item.locked;
@@ -6541,14 +6885,14 @@ function openDetail(uid){
     detailUid: uid,
     body:
       '<div class="detail-top">'
-      + '<div class="detail-sprite">' + spriteHtml(sp.id, 'detail-poke') + evoStoneSlotHtml(item) + '</div>'
+      + '<div class="detail-sprite' + (shiny ? ' is-shiny' : '') + '">' + spriteHtml(sp.id, 'detail-poke', '', '', shiny) + evoStoneSlotHtml(item) + '</div>'
       + '<div class="detail-info">'
       +   '<div class="detail-name-row">'
-      +     '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
+      +     '<div class="detail-name">' + esc(sp.name) + (shiny ? ' <span class="shiny-mark" data-shiny-badge="detail" aria-label="이로치" title="이로치">✨</span>' : '') + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
       +     '<button type="button" class="detail-lock-btn' + (locked ? ' on' : '') + '" id="detailLockBtn" data-act="detail-lock" data-uid="' + uid + '" aria-label="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '" aria-pressed="' + (locked ? 'true' : 'false') + '" title="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '"><span class="detail-lock-knob">' + (locked ? LOCK_SVG_LOCKED : LOCK_SVG_OPEN) + '</span></button>'
       +   '</div>'
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
-      +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
+      +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + (shiny ? '<span class="chip shiny-chip" data-shiny-badge="detail">✨ 이로치</span>' : '') + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
       +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
       +   '<div class="detail-pts">' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
@@ -6832,7 +7176,7 @@ function openEvoPopup(uid){
     body: '<div class="evo-stage" id="evoStage">'
       +   '<span class="evo-rays-clip" aria-hidden="true"><span class="evo-rays"></span></span>'
       +   '<span class="evo-glow" aria-hidden="true"></span>'
-      +   spriteHtml(st.sp.id, 'evo-poke', '', 'evoSprite')
+      +   spriteHtml(st.sp.id, 'evo-poke', '', 'evoSprite', isShinyMon(item))
       + '</div>'
       + '<div class="evo-name-row" id="evoNameRow">' + evoNameRowHtml(st) + '</div>'
       + evoDexWarnHtml(st)
@@ -6890,6 +7234,7 @@ function runEvolution(uid){
   if (!st || !st.ok) return;                 // 재료·조건이 모자라면 실행하지 않는다
   const oldId = item.id, oldSp = SP[oldId], oldName = oldSp.name;
   const targetId = st.target, newSp = SP[targetId], newName = newSp.name;
+  const wasShiny = isShinyMon(item);        // v33: 이로치 개체는 진화해도 이로치를 계승한다
   const cost = st.cost;
   closeModal(false);                         // 재료 확인 모달은 즉시 닫고 풀스크린 연출로 넘어간다
   const prevFs = document.getElementById('evoFsOverlay');
@@ -6920,7 +7265,7 @@ function runEvolution(uid){
     +   '<span class="evo-fs-conv c1" aria-hidden="true"></span>'
     +   '<span class="evo-fs-conv c2" aria-hidden="true"></span>'
     +   '<span class="evo-fs-sparks" id="evoSparkLayer" aria-hidden="true"></span>'
-    +   spriteHtml(oldId, 'evo-fs-poke evo-pulse', '', 'evoSprite')
+    +   spriteHtml(oldId, 'evo-fs-poke evo-pulse', '', 'evoSprite', wasShiny)
     + '</div>'
     + '<div class="evo-fs-done" id="evoFsDone"></div>';
   document.body.appendChild(ov);
@@ -6962,7 +7307,7 @@ function runEvolution(uid){
     if (swapped) return; swapped = true;
     ov.classList.add('burst');
     const curSpr = document.getElementById('evoSprite');
-    if (curSpr) curSpr.outerHTML = spriteHtml(targetId, 'evo-fs-poke evo-whiten', '', 'evoSprite');
+    if (curSpr) curSpr.outerHTML = spriteHtml(targetId, 'evo-fs-poke evo-whiten', '', 'evoSprite', wasShiny);
     try{ SFX.play('hatch-rare'); }catch(e){}   // 진화체로 바뀐 직후에 한 번만 — 교체 전(0~2.1s)에는 조용
     spawnEvoSparks('evoSparkLayer', 1.55);
     spawnEvoSparks('evoSparkLayer', 1.3);
@@ -6977,7 +7322,9 @@ function runEvolution(uid){
     item.pokeToday = 0;
     item.pokeDay = '';
     item.evoStone = null;
+    item.shiny = wasShiny;                     // v33: 진화해도 shiny 계승 (공식 1~151종)
     S.dex[targetId] = S.dex[targetId] || Date.now();
+    if (wasShiny) registerDexShiny(targetId, Date.now(), true);   // 진화체도 이로치 도감에 등록
     if (!Number.isFinite(S.dexMax[targetId])) S.dexMax[targetId] = 0;
     scheduleSave(true);
     updateHeader(true);
@@ -6991,7 +7338,7 @@ function runEvolution(uid){
   }, 2460);
 
   // 5) 2.62s: 같은 오버레이 제자리에서 완료 문구·칩·황금 폭죽·좋아! 버튼이 빠르게 페이드인
-  setTimeout(function(){ finishEvoUi(oldId, oldName, targetId, newName); }, 2620);
+  setTimeout(function(){ finishEvoUi(oldId, oldName, targetId, newName, wasShiny); }, 2620);
 }
 /* 진화 완료 무대 뒤 후광·폭죽: 뱃지 감상 쇼케이스의 주황·금빛 파티클 폭죽(badgeShowcaseFxHtml)을
    무대 중앙에 그대로 얹고, 금빛 반짝이(gfxSparklesHtml)만 작게 더한다. */
@@ -7012,7 +7359,7 @@ function evoEnsureDoneFx(stage){
   }
   return fxEl;
 }
-function finishEvoUi(oldId, oldName, targetId, newName){
+function finishEvoUi(oldId, oldName, targetId, newName, wasShiny){
   const sp = SP[targetId];
   const ov = document.getElementById('evoFsOverlay');
   const stage = document.getElementById('evoStage');
@@ -7026,7 +7373,7 @@ function finishEvoUi(oldId, oldName, targetId, newName){
   doneEl.innerHTML =
     '<div class="evo-done-msg evo-fade" id="evoDoneMsg">축하해요! <b>' + esc(oldName) + '</b>' + josa(oldName, '이', '가') + ' <b class="evo-done-name">' + esc(newName) + '</b>' + josa(newName, '으로', '로') + ' 진화했어요!</div>'
     + '<div class="evo-done-sub evo-fade">새로운 친구와의 호감도는 \'처음 본 사이\'부터 <span class="evo-done-tail">다시 쌓아요 ♥</span></div>'
-    + '<div class="detail-chips evo-done-chips evo-fade">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
+    + '<div class="detail-chips evo-done-chips evo-fade">' + gradeChip(sp.grade) + typeChips(sp) + (wasShiny === true ? '<span class="chip shiny-chip" data-shiny-badge="evo">✨ 이로치</span>' : '') + '</div>'
     + '<button type="button" class="btn green evo-fade evo-fs-ok" id="evoFsOk">좋아!</button>'
     + '<div class="evo-fs-hint evo-fade">화면을 탭해도 닫혀요</div>';
   requestAnimationFrame(function(){
@@ -7065,7 +7412,7 @@ function rollSpeciesForEgg(egg){
     const unseen = allSp.filter(function(s){ return !dex[s.id]; });
     const pool = unseen.length ? unseen : allSp.slice();
     const s = pool[Math.floor(Math.random() * pool.length)];
-    return { id: s.id, grade: s.grade, upgraded: false, baseGrade: s.grade };
+    return { id: s.id, grade: s.grade, upgraded: false, baseGrade: s.grade, shiny: rollShinyForEgg('prism', s.id) };
   }
   const table = GRADES[egg.grade].hatch;
   let r = Math.random(), acc = 0, picked = 'normal';
@@ -7101,7 +7448,7 @@ function rollSpeciesForEgg(egg){
     // 아이 모드(기본): 기존 '미등록 우선 → 호감도 MAX 미달 우선 → 랜덤' 그대로
     id = pickEggSpeciesUnseenFirst(pool, dex);
   }
-  return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade };
+  return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade, shiny: rollShinyForEgg(egg.grade, id) };
 }
 function startHatch(uid){
   const egg = findEgg(uid);
@@ -7147,18 +7494,21 @@ function revealHatch(egg){
   if (!res) return;
   const sp = SP[res.id];
   const noPartner = !getPartner();
+  const isShiny = res.shiny === true && res.id >= 1 && res.id <= BASE_SPECIES_MAX;   // v33 이로치 부화 연출
   showModal({
-    title: '부화!',
-    modalClass: 'hatch-modal',
+    title: isShiny ? '✨ 이로치!' : '부화!',
+    modalClass: 'hatch-modal' + (isShiny ? ' hatch-shiny' : ''),
     dismissible: false,               // 배경 터치·Escape로 닫히지 않음 — 아래 확인 버튼으로만 닫힌다
     body: '<div class="hatch-stage" id="hatchStage">'
       + '<div class="stars"></div>'
       + '<div class="hatch-reveal"><div class="hatch-poke-wrap"><div class="rays"></div>'
       +   gradeFxHtml(sp.grade, 0.72)
-      +   spriteHtml(sp.id, 'hatch-poke')
+      +   (isShiny ? '<div class="hatch-shiny-aura" aria-hidden="true"></div>' : '')
+      +   spriteHtml(sp.id, 'hatch-poke', '', '', isShiny)
       + '</div>'
-      +   '<div class="hatch-name">' + esc(sp.name) + '</div>'
+      +   '<div class="hatch-name">' + esc(sp.name) + (isShiny ? ' <span class="shiny-chip">✨ 이로치</span>' : '') + '</div>'
       +   '<div class="detail-chips" style="justify-content:center">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
+      +   (isShiny ? '<div class="hatch-shiny-line">✨ 반짝반짝! 아주 특별한 이로치 포켓몬이 태어났어요!</div>' : '')
       +   '<div class="hatch-sub">알에서 태어났어요! 첫 만남은 \'처음 본 사이\' ♥</div>'
       +   (res.upgraded ? '<div class="hatch-note">✦ 영양제의 힘! 등급이 한 단계 올라갔어요!</div>' : '')
       +   (noPartner ? '<div class="hatch-note">대표 포켓몬으로 자동 지정했어요!</div>' : '')
@@ -7168,7 +7518,8 @@ function revealHatch(egg){
     actions: [{ label:'다정하게 맞이하기 ♥', cls:'green', fn:function(){ finalizeHatch(egg); } }],
     onClose: function(){ finalizeHatch(egg); }
   });
-  SFX.play(sfxForGrade('hatch', sp.grade));
+  // v33: 이로치는 기존 레어 효과음 재사용
+  SFX.play(isShiny ? 'hatch-rare' : sfxForGrade('hatch', sp.grade));
 }
 function finalizeHatch(egg){
   const idx = findSlotIndex(egg.uid);
@@ -7180,17 +7531,19 @@ function finalizeHatch(egg){
   const sp = SP[res.id];
   const now = Date.now();
   const noPartner = !getPartner();
-  S.slots[idx] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now };
+  const isShiny = res.shiny === true && res.id >= 1 && res.id <= BASE_SPECIES_MAX;   // v33 이로치 개체
+  S.slots[idx] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now, shiny:isShiny };
   if (noPartner) S.bgMode = 'auto';   // 호감도 0인 자동 대표 지정 → 수동 배경은 풀고 자동 배경으로
   // 어른 모드 숨은 중복 스택: 새로 도감에 등록되는 종이면(프리즘 알 지정 부화 포함) 스택을 0으로 초기화한다
   if (isAdultMode() && !S.dex[res.id]) S.dupStack = 0;
   S.dex[res.id] = S.dex[res.id] || now;
+  registerDexShiny(res.id, now, isShiny);   // v33: 이로치면 S.dexShiny[id] 등록 + S.dex[id]도 함께 등록(위 줄)
   if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
   if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
   S.stats.hatches += 1;
   scheduleSave(true);
   closeModal();
-  showToast('\'' + sp.name + '\'' + josa(sp.name, '이', '가') + ' 태어났어요! 축하해요 🎉', 'good');
+  showToast((isShiny ? '✨ 이로치 ' : '') + '\'' + sp.name + '\'' + josa(sp.name, '이', '가') + ' 태어났어요! 축하해요 🎉', 'good');
   currentTab = 'home';
   $$('.tab-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === 'home'); });
   renderAll();
@@ -7797,10 +8150,12 @@ function devHatchAllEggs(){
     const sp = res && SP[res.id];
     if (!sp) return;
     const noPartner = !getPartner();
-    S.slots[i] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now };
+    const isShiny = res.shiny === true && res.id >= 1 && res.id <= BASE_SPECIES_MAX;
+    S.slots[i] = { type:'pokemon', uid:uid(), id:res.id, intimacy:0, partner:noPartner, bornAt:now, shiny:isShiny };
     if (noPartner) S.bgMode = 'auto';
     if (isAdultMode() && !S.dex[res.id]) S.dupStack = 0;
     S.dex[res.id] = S.dex[res.id] || now;
+    registerDexShiny(res.id, now, isShiny);
     if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
     S.stats.hatches = (Number(S.stats.hatches) || 0) + 1;
     hatched += 1;
@@ -7903,18 +8258,20 @@ function speciesSearchList(q){
   if (num >= 0) list.sort(function(a, b){ return (a.id === num ? 0 : 1) - (b.id === num ? 0 : 1) || a.id - b.id; });
   return list;
 }
-function speciesPickGridHtml(list, act, verb, showDex){
+function speciesPickGridHtml(list, act, verb, showDex, shinyPreview){
   const dex = (S && S.dex) ? S.dex : {};
   return list.map(function(s){
     const owned = !!(showDex && dex[s.id]);
-    return '<button type="button" class="dev-spawn-cell' + (owned ? ' in-dex' : '') + '" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + (owned ? ' · 도감 등록' : '') + '">'
+    const sh = shinyPreview === true && Number(s.id) >= 1 && Number(s.id) <= BASE_SPECIES_MAX;
+    return '<button type="button" class="dev-spawn-cell' + (owned ? ' in-dex' : '') + (sh ? ' is-shiny' : '') + '" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + (owned ? ' · 도감 등록' : '') + (sh ? ' · 이로치' : '') + '">'
       + '<span class="no">#' + pad3(s.id) + '</span>'
+      + (sh ? '<span class="dev-shiny-mark" aria-hidden="true">✨</span>' : '')
       + (owned ? '<span class="dex-own-badge" aria-hidden="true">✓ 도감</span>' : '')
-      + spriteHtml(s.id, 'dev-spawn-sprite')
+      + spriteHtml(s.id, 'dev-spawn-sprite', '', '', sh)
       + '<span class="nm">' + esc(s.name) + '</span></button>';
   }).join('');
 }
-function devSpawnGridHtml(list){ return speciesPickGridHtml(list, 'dev-spawn-pick', '소환'); }
+function devSpawnGridHtml(list){ return speciesPickGridHtml(list, 'dev-spawn-pick', '소환', false, devSpawnShiny === true); }
 function devSpawnRenderResults(q){
   const grid = document.getElementById('devSpawnGrid');
   if (!grid) return;
@@ -7929,12 +8286,17 @@ function devSpawnRenderResults(q){
 }
 function openDevSpawnModal(){
   if (!devMode) return;
+  devSpawnShiny = false;   // v33: 모달을 열 때마다 기본은 일반 소환
   showModal({
     title: '특정 몬스터 소환',
     modalClass: 'dev-modal dev-spawn-modal',
     body: '<div class="dev-spawn">'
       + '<div class="dev-spawn-head">'
       +   '<input id="devSpawnSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 93, 고우스트)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
+      +   '<div class="dev-spawn-shiny-row">'
+      +     '<button type="button" class="dev-shiny-toggle" id="devShinyToggle" data-act="dev-shiny-toggle" aria-pressed="false"><span class="ds-star" aria-hidden="true">✨</span> 이로치로 소환</button>'
+      +     '<span class="dev-shiny-hint" id="devShinyHint">꺼짐 · 누르면 1~151종을 이로치로 소환해요</span>'
+      +   '</div>'
       +   '<div class="dev-spawn-info" id="devSpawnInfo">' + devSpawnInfoText() + '</div>'
       + '</div>'
       + '<div class="dev-spawn-grid" id="devSpawnGrid">' + devSpawnGridHtml(allSpeciesList()) + '</div>'
@@ -7957,9 +8319,12 @@ function devSpawnSpecies(id){
   if (!S.dex || typeof S.dex !== 'object') S.dex = {};
   if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
   const noPartner = !getPartner();
-  S.slots[slot] = { type:'pokemon', uid:uid(), id:id, intimacy:0, partner:noPartner, bornAt:now };
+  // v33: ✨ 이로치로 소환 ON + 공식 1~151종이면 shiny:true (커스텀 몬스터는 자동 일반)
+  const shiny = devSpawnShiny === true && id >= 1 && id <= BASE_SPECIES_MAX;
+  S.slots[slot] = { type:'pokemon', uid:uid(), id:id, intimacy:0, partner:noPartner, bornAt:now, shiny:shiny };
   if (noPartner) S.bgMode = 'auto';
   S.dex[id] = S.dex[id] || now;
+  registerDexShiny(id, now, shiny);   // 이로치면 S.dexShiny[id] 등록 + S.dex[id]도 함께 등록(위 줄)
   if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0;
   scheduleSave(true);
   updateHeader(true);
@@ -7968,7 +8333,7 @@ function devSpawnSpecies(id){
   if (info) info.textContent = devSpawnInfoText();
   const cell = document.querySelector('#devSpawnGrid .dev-spawn-cell[data-id="' + id + '"]');
   if (cell){ cell.classList.remove('spawned'); void cell.offsetWidth; cell.classList.add('spawned'); }
-  showToast('#' + pad3(id) + ' ' + sp.name + josa(sp.name, '을', '를') + ' 마을에 데려왔어요!', 'good');
+  showToast((shiny ? '✨ 이로치 ' : '') + '#' + pad3(id) + ' ' + sp.name + josa(sp.name, '을', '를') + ' 마을에 데려왔어요!', 'good');
 }
 /* ── 프리즘 알 지정 부화: 원하는 포켓몬 1마리를 151종 그리드에서 골라 부화 ──
    부화기의 '부화하기!' → openPrismPickModal(알 uid) → 종 선택 → 짧은 확인 → openHatchModal(기존 부화 연출).
@@ -8024,7 +8389,7 @@ function prismPickChoose(id){
     + '</div>', '부화하기!', function(){
       const cur = findEgg(egg.uid);
       if (!cur || cur.grade !== 'prism'){ closeModal(); return; }
-      cur.result = { id: id, grade: sp.grade, upgraded: false, baseGrade: sp.grade };
+      cur.result = { id: id, grade: sp.grade, upgraded: false, baseGrade: sp.grade, shiny: rollShinyForEgg('prism', id) };
       scheduleSave(true);
       closeModal();
       openHatchModal(cur);
@@ -8070,9 +8435,10 @@ function syncSummary(){
   const dex = (S && S.dex && typeof S.dex === 'object') ? S.dex : {};
   let dexCount = 0;
   Object.keys(dex).forEach(function(k){ const id = Number(k); if (id >= 1 && id <= BASE_SPECIES_MAX && SP[id]) dexCount += 1; });   // 151종 기준
+  const shinyDexCount = shinyDexOwnedCount();
   const cm = (S && S.badgesClaimed && typeof S.badgesClaimed === 'object') ? S.badgesClaimed : {};
   let badgeCount = 0;
-  BADGES.forEach(function(b){ if (cm[b.id]) badgeCount += 1; });
+  ALL_BADGES.forEach(function(b){ if (cm[b.id]) badgeCount += 1; });
   if (cm.master) badgeCount += 1;
   const missions = (S && Array.isArray(S.missions)) ? S.missions : [];
   return {
@@ -8082,6 +8448,7 @@ function syncSummary(){
     partnerId: (partner && psp) ? psp.id : null,
     partnerName: psp ? psp.name : '',
     dexCount: dexCount,
+    shinyDexCount: shinyDexCount,
     badgeCount: badgeCount,
     badgeScore: badgeScore(),
     missionsDoneCount: (S && Array.isArray(S.missionLog)) ? S.missionLog.length : missions.filter(function(m){ return m && m.status === 'done'; }).length,
@@ -8212,12 +8579,33 @@ function applyExternalCommand(command){
     return { ok:true, message:'호감도 전체 MAX' };
   }
   if (type === 'unlockNextBadge'){
-    // 아직 못 얻은 가장 낮은 기준점의 뱃지 1개가 딱 claimable 이 되도록 도감/호감도를 채운다
+    // 아직 못 얻은 가장 낮은 기준점의 뱃지 1개가 딱 claimable 이 되도록 도감/호감도(또는 이로치 도감)를 채운다
     let target = null;
-    for (let i = 0; i < BADGES.length; i++){ if (badgeState(BADGES[i].id) === 'locked'){ target = BADGES[i]; break; } }
-    if (!target){ return { ok:true, message:'8종 뱃지를 이미 모두 달성했어요' }; }
+    for (let i = 0; i < ALL_BADGES.length; i++){ if (badgeState(ALL_BADGES[i].id) === 'locked'){ target = ALL_BADGES[i]; break; } }
+    if (!target){ return { ok:true, message:'13종 뱃지를 이미 모두 달성했어요' }; }
     const now = Date.now();
     if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
+    if (target.kind === 'shinyCount' || target.kind === 'shinyLegend'){
+      // v33 이로치 뱃지: 이로치 도감(S.dexShiny)을 조건까지 채운다
+      if (!S.dexShiny || typeof S.dexShiny !== 'object' || Array.isArray(S.dexShiny)) S.dexShiny = {};
+      if (target.kind === 'shinyLegend'){
+        const legend = SPECIES.find(function(sp){ return sp.grade === 'legend' && !S.dexShiny[sp.id]; }) || SPECIES.find(function(sp){ return sp.grade === 'legend'; });
+        if (legend){ S.dexShiny[legend.id] = S.dexShiny[legend.id] || { firstAt: now }; S.dex[legend.id] = S.dex[legend.id] || now; }
+      } else {
+        for (let i = 0; i < SPECIES.length && shinyDexOwnedCount() < target.req; i++){
+          const sp = SPECIES[i];
+          if (!sp || S.dexShiny[sp.id]) continue;
+          S.dexShiny[sp.id] = { firstAt: now };
+          S.dex[sp.id] = S.dex[sp.id] || now;
+        }
+      }
+      badgeTipId = null;
+      scheduleSave(true); renderAll();
+      const okShiny = badgeState(target.id) === 'claimable';
+      if (okShiny) say('관리자 선물! ' + target.name + ' 수령 가능! (' + target.cond + ')', 'good');
+      else say('이로치 도감을 더 채우지 못했어요');
+      return { ok: okShiny, message: okShiny ? '다음 뱃지 수령 가능 상태' : '이로치 도감 부족' };
+    }
     const ensure = function(id){ if (!S.dex[id]) S.dex[id] = now; if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0; };
     const raiseStep = function(id){
       const sp = SP[id]; if (!sp) return false;
@@ -8260,14 +8648,14 @@ function applyExternalCommand(command){
     return { ok:okNow, message: okNow ? '다음 뱃지 수령 가능 상태' : '점수 부족' };
   }
   if (type === 'claimAllBadges'){
-    // 점수 조건과 무관하게 뱃지 8종 + 포켓몬 마스터까지 한 번에 수령 완료
+    // 점수 조건과 무관하게 뱃지 13종(관동 8종 + 이로치 5종) + 포켓몬 마스터까지 한 번에 수령 완료
     const now = Date.now();
     if (!S.badgesClaimed || typeof S.badgesClaimed !== 'object' || Array.isArray(S.badgesClaimed)) S.badgesClaimed = {};
-    BADGES.forEach(function(b, i){ if (!S.badgesClaimed[b.id]) S.badgesClaimed[b.id] = now + i; });
-    if (!S.badgesClaimed.master) S.badgesClaimed.master = now + BADGES.length;
+    ALL_BADGES.forEach(function(b, i){ if (!S.badgesClaimed[b.id]) S.badgesClaimed[b.id] = now + i; });
+    if (!S.badgesClaimed.master) S.badgesClaimed.master = now + ALL_BADGES.length;
     badgeTipId = null;
     scheduleSave(true); renderAll();
-    say('관리자 선물! 뱃지 9종(포켓몬 마스터 포함) 전체 수령 완료', 'good');
+    say('관리자 선물! 뱃지 14종(이로치 5종 · 포켓몬 마스터 포함) 전체 수령 완료', 'good');
     return { ok:true, message:'뱃지 전체 수령' };
   }
   if (type === 'resetBadges'){
@@ -8582,6 +8970,19 @@ function onDocClick(ev){
         return;
       }
       if (mactAct === 'detail-lock'){ toggleDetailLock(mact.dataset.uid || ''); return; }
+      if (mactAct === 'dex-shiny-mode'){ setDexInfoShinyMode(Number(mact.dataset.id), mact.dataset.mode === 'shiny' ? 'shiny' : 'normal'); return; }
+      if (mactAct === 'dev-shiny-toggle'){
+        if (devMode){
+          devSpawnShiny = !devSpawnShiny;
+          mact.classList.toggle('on', devSpawnShiny);
+          mact.setAttribute('aria-pressed', devSpawnShiny ? 'true' : 'false');
+          const hint = $('#devShinyHint');
+          if (hint) hint.textContent = devSpawnShiny ? '켜짐 · 1~151종이 이로치로 소환돼요 (커스텀은 일반)' : '꺼짐 · 누르면 1~151종을 이로치로 소환해요';
+          const inp = $('#devSpawnSearch');
+          devSpawnRenderResults(inp ? inp.value : '');
+        }
+        return;
+      }
       if (mactAct === 'dev-oak'){ if (devMode){ closeModal(); startIntro('preview'); } return; }
       if (mactAct === 'dev-hatch-all'){ if (devMode){ closeModal(); devHatchAllEggs(); } return; }
       if (mactAct === 'dev-aff-max'){ if (devMode){ closeModal(); devMaxAllAffinity(); } return; }
@@ -8650,9 +9051,11 @@ function onDocClick(ev){
     case 'release-poke': confirmRelease(findSlotIndex(t.dataset.uid), 'release'); break;
     case 'prof-send': confirmRelease(findSlotIndex(t.dataset.uid), 'prof'); break;
     case 'dex-filter': dexFilter = t.dataset.filter; renderDex(); break;
+    case 'dex-tab': dexTab = t.dataset.tab === 'shiny' ? 'shiny' : 'normal'; renderDex(); break;
     case 'badge-tap': onBadgeTap(t.dataset.badge || ''); break;
-    case 'dex-info': openDexInfo(Number(t.dataset.id)); break;
+    case 'dex-info': openDexInfo(Number(t.dataset.id), t.dataset.mode === 'shiny' ? 'shiny' : 'normal'); break;
     case 'dex-unknown': showToast('아직 만나지 못한 포켓몬이에요! 알을 부화시켜 만나 보세요'); break;
+    case 'dex-shiny-unknown': showToast('아직 만나지 못한 이로치 포켓몬이에요! 알에서 아주 낮은 확률로 만날 수 있어요'); break;
     case 'm-complete': completeMission(t.dataset.id); break;
     case 'quest-claim': claimAdultQuest(t.dataset.id || ''); break;
     case 'm-approve': adminApprove(t.dataset.id); break;
