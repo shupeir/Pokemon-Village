@@ -241,6 +241,18 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 .pc-gold{ font-family:var(--font-num); font-size:17px; font-weight:800; color:var(--gold); line-height:1; letter-spacing:.01em; font-variant-numeric:tabular-nums; }
 .pc-foot{ display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:11px; color:var(--muted); }
 .pc-time{ font-family:var(--font-mono); font-size:10.5px; color:var(--muted2); white-space:nowrap; }
+/* v35: 목록 카드 뱃지 획득 수·마스터 칩 / 이로치 도감 수 */
+.pc-shiny{ color:#E2D2FF; }
+.pc-shiny b{ color:#E6D6FF; }
+.pc-chips{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.pc-bchip{
+  display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:999px;
+  font-size:10.5px; font-weight:700; white-space:nowrap; line-height:1.55;
+  background:rgba(255,200,61,.12); color:#FFE27A; border:1px solid rgba(255,200,61,.42);
+}
+.pc-bchip b{ font-family:var(--font-num); font-size:13px; font-weight:800; letter-spacing:.02em; }
+.pc-bchip.master{ background:rgba(255,200,61,.22); border-color:var(--gold); color:#FFF3C4; box-shadow:0 0 10px rgba(255,200,61,.22); }
+.pc-bchip.master.off{ background:rgba(0,0,0,.2); border-color:var(--line); color:var(--muted2); box-shadow:none; }
 .empty-list{
   padding:36px 16px; text-align:center; font-size:13px; color:var(--muted); line-height:1.7;
   background:rgba(21,44,40,.45); border:1.5px dashed var(--line2); border-radius:18px;
@@ -452,6 +464,86 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .ts-summary .ts-row b{ color:var(--cream); font-weight:700; text-align:right; word-break:break-all; }
 .ts-summary .ts-row b.num{ font-family:var(--font-num); font-size:16px; font-weight:800; color:var(--gold2); letter-spacing:.01em; }
 
+/* ── v35: 획득한 뱃지 · 이로치 도감 현황 ── */
+.bx-top{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.bx-scoreline{ display:flex; align-items:baseline; gap:5px; font-size:12px; color:var(--muted); }
+.bx-scoreline b{ font-family:var(--font-num); font-size:20px; font-weight:800; color:var(--gold2); letter-spacing:.01em; line-height:1; }
+.bx-scoreline .bx-max{ font-family:var(--font-num); font-size:13px; font-weight:700; color:var(--muted); }
+.bx-counts{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+.bx-bar{ height:8px; margin:7px 0 10px; border-radius:99px; background:rgba(0,0,0,.32); border:1px solid var(--line); overflow:hidden; }
+.bx-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#D99412,#FFE27A); }
+.bx-unknown-note{ margin:0 0 8px; padding:7px 9px; border-radius:9px; font-size:11.5px; line-height:1.5; color:#FFD784; background:rgba(242,179,61,.12); border:1px dashed rgba(242,179,61,.45); word-break:keep-all; }
+.bx-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:6px; }
+.bx-grid.bx-g5{ grid-template-columns:repeat(5, minmax(0,1fr)); }
+.bx-card{
+  position:relative; display:flex; flex-direction:column; align-items:center; gap:2px; padding:8px 4px 7px;
+  background:linear-gradient(180deg,#1D3D37 0%, #16302C 100%); border:1.5px solid var(--line); border-radius:12px;
+  color:inherit; cursor:pointer; text-align:center; font-family:inherit;
+  transition:border-color .15s, filter .15s, transform .08s;
+}
+.bx-card:hover{ border-color:var(--line2); filter:brightness(1.08); }
+.bx-card:active{ transform:scale(.97); }
+.bx-ico{ position:relative; width:50px; height:50px; display:flex; align-items:center; justify-content:center; }
+.bx-ico img{ width:100%; height:100%; object-fit:contain; display:block; filter:drop-shadow(0 3px 0 rgba(0,0,0,.28)); }
+.bx-card.state-locked .bx-ico img, .bx-card.state-unknown .bx-ico img{ filter:grayscale(1) brightness(.48); opacity:.55; }
+.bx-card.state-claimed{ border-color:rgba(255,200,61,.62); background:linear-gradient(180deg,#274A41 0%, #1A3832 100%); }
+.bx-card.state-claimable{ border-color:rgba(93,187,71,.75); }
+.bx-card.state-claimable .bx-ico img{ filter:drop-shadow(0 0 7px rgba(255,200,61,.6)); }
+.bx-card.master-card{ flex-direction:row; align-items:center; gap:10px; padding:9px 11px; text-align:left; }
+.bx-card.master-card .bx-ico{ flex:0 0 54px; width:54px; height:54px; }
+.bx-card.master-card.state-claimed{ border-color:var(--gold); box-shadow:0 0 16px rgba(255,200,61,.24); }
+.bx-mtext{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.bx-mtext .bx-flag{ align-self:flex-start; }
+.bx-mname{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-family:var(--font-title); font-size:15px; font-weight:400; color:var(--cream); line-height:1.25; }
+.bx-mname small{ font-family:var(--font-mono); font-size:9.5px; font-weight:700; letter-spacing:.13em; color:var(--gold); opacity:.85; }
+.bx-card.state-locked .bx-mname, .bx-card.state-unknown .bx-mname{ color:var(--muted2); }
+.bx-flag{
+  display:inline-flex; align-items:center; justify-content:center; min-height:13px; padding:0 5px; border-radius:999px;
+  font-size:9px; font-weight:800; white-space:nowrap; line-height:13px; letter-spacing:-.01em; visibility:hidden;
+}
+.bx-card.state-claimable .bx-flag{ visibility:visible; background:linear-gradient(180deg,#FFD65A,#E8A51A); color:#3A2307; border:1px solid #FFF3C4; }
+.bx-card.state-claimed .bx-flag{ visibility:visible; background:rgba(93,187,71,.92); color:#0D2209; border:1px solid #A9E99A; }
+.bx-name{ max-width:100%; font-size:11px; font-weight:700; color:var(--cream); line-height:1.25; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bx-card.state-locked .bx-name, .bx-card.state-unknown .bx-name{ color:var(--muted2); }
+.bx-prog{ max-width:100%; overflow:hidden; text-overflow:ellipsis; font-size:10px; color:var(--muted); line-height:1.3; white-space:nowrap; }
+.bx-card.state-locked .bx-prog, .bx-card.state-unknown .bx-prog{ color:var(--muted2); }
+.bx-card.state-claimed .bx-prog{ color:#FFE9A8; }
+.bx-master-wrap{ margin-top:6px; }
+.bx-master-wrap .bx-card{ width:100%; }
+.bx-master-wrap .bx-prog{ white-space:normal; word-break:keep-all; }
+.bx-note{ margin:9px 0 0; font-size:11.5px; line-height:1.55; color:var(--muted2); word-break:keep-all; }
+.bx-note b{ color:var(--muted); font-weight:700; }
+.sh-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
+.sh-stat{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; padding:8px 10px; border-radius:11px; background:rgba(0,0,0,.2); border:1px solid var(--line); font-size:11.5px; color:var(--muted); }
+.sh-stat b{ margin-left:auto; font-family:var(--font-num); font-size:20px; font-weight:800; color:#E6D6FF; letter-spacing:.01em; line-height:1; }
+.sh-stat b small{ font-size:12px; font-weight:700; color:var(--muted2); }
+.sh-flag{ font-style:normal; font-size:10px; font-weight:800; padding:1px 6px; border-radius:999px; border:1px solid var(--line); color:var(--muted2); background:rgba(0,0,0,.2); line-height:1.5; }
+.sh-flag.yes{ color:#FFE27A; border-color:rgba(255,200,61,.55); background:rgba(255,200,61,.14); }
+.sh-bar{ height:8px; margin:8px 0 9px; border-radius:99px; background:rgba(0,0,0,.32); border:1px solid var(--line); overflow:hidden; }
+.sh-bar i{ display:block; height:100%; border-radius:99px; background:linear-gradient(90deg,#8E6CF0,#D9C2FF); }
+.sh-owned{ display:flex; flex-wrap:wrap; gap:4px; max-height:146px; overflow-y:auto; padding:2px; }
+.sh-owned::-webkit-scrollbar{ width:8px; }
+.sh-owned::-webkit-scrollbar-thumb{ background:#31584F; border-radius:99px; }
+.sh-empty{ font-size:11.5px; color:var(--muted2); padding:3px 0; }
+.sh-chip{ display:inline-flex; align-items:center; gap:3px; padding:2px 6px 2px 2px; border-radius:999px; background:rgba(178,132,255,.1); border:1px solid rgba(178,132,255,.35); color:#E6D6FF; font-size:10px; font-weight:700; line-height:1.2; white-space:nowrap; }
+.sh-chip.legend{ background:rgba(255,200,61,.15); border-color:rgba(255,200,61,.6); color:#FFF3C4; }
+.sh-sprite{ flex:0 0 26px; width:26px; height:26px; }
+/* 뱃지 상세 모달 */
+.bm-top{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
+.bm-img{ flex:0 0 112px; width:112px; height:112px; object-fit:contain; filter:drop-shadow(0 5px 0 rgba(0,0,0,.3)); }
+.bm-img.master{ flex-basis:124px; width:124px; height:124px; }
+.bm-img.dim{ filter:grayscale(1) brightness(.5); opacity:.6; }
+.bm-info{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
+.bm-name{ font-family:var(--font-title); font-size:22px; color:var(--cream); line-height:1.2; }
+.bm-state{ align-self:flex-start; display:inline-flex; align-items:center; padding:2px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid var(--line); color:var(--muted); background:rgba(0,0,0,.2); }
+.bm-state.claimed{ color:#0D2209; background:linear-gradient(180deg,#8BE074,#3FA34D); border-color:#A9E99A; }
+.bm-state.claimable{ color:#3A2307; background:linear-gradient(180deg,#FFD65A,#E8A51A); border-color:#FFF3C4; }
+.bm-cond{ font-size:12.5px; color:var(--muted); line-height:1.5; }
+.bm-cond b{ color:var(--cream); }
+.bm-prog{ font-size:12.5px; color:var(--muted); }
+.bm-prog b{ color:var(--gold2); font-weight:700; }
+.bm-at{ font-family:var(--font-mono); font-size:10.5px; color:var(--muted2); }
+
 /* ── 모달 / 토스트 ── */
 .modal-root{
   position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:18px;
@@ -520,6 +612,16 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
   .egg-btn{ font-size:10px; }
   .pc-name{ font-size:16px; }
   .cm-row{ grid-template-columns:1fr; }
+  .bx-ico{ width:44px; height:44px; }
+  .bx-name{ font-size:10.5px; }
+  .bx-grid.bx-g5 .bx-card{ padding:7px 2px 6px; }
+  .bx-grid.bx-g5 .bx-ico{ width:40px; height:40px; }
+  .bx-grid.bx-g5 .bx-name{ font-size:10px; }
+  .bx-grid.bx-g5 .bx-prog{ font-size:9px; }
+}
+@media (min-width: 1100px){
+  .bx-grid.bx-g8{ grid-template-columns:repeat(8, minmax(0,1fr)); }
+  .bx-grid.bx-g5{ grid-template-columns:repeat(5, minmax(0,1fr)); }
 }
 </style>
 </head>
@@ -598,13 +700,42 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
             <div class="dev-quick">
               <span>골드 <b id="selCoins">0</b> G</span>
               <span>도감 <b id="selDex">0/151</b></span>
-              <span>뱃지 <b id="selBadge">0점 · 0개</b></span>
+              <span class="pc-shiny">✨ 이로치 <b id="selShiny">0/151</b></span>
+              <span>뱃지 <b id="selBadge">0점 · 0/13</b></span>
               <span>숙제 완료 <b id="selMissions">0</b></span>
             </div>
             <label class="silent-toggle" title="켜면 아이 화면에 토스트 없이 조용히 반영돼요"><input type="checkbox" id="silentToggle" /> 조용히 반영 (토스트 숨김)</label>
           </div>
 
           <div class="dev-sections">
+            <section class="dev-sec" id="badgeSec" aria-label="획득한 뱃지">
+              <h3>획득한 뱃지 <small>BADGES</small> <span class="sec-count" id="bxSecCount">0 / 13</span></h3>
+              <div class="bx-top">
+                <div class="bx-scoreline"><span>도감 점수</span><b id="bxScore">0</b><span class="bx-max">/ <span id="bxMax">3,020</span>점</span></div>
+                <div class="bx-counts">
+                  <span class="pc-bchip" id="bxClaimed13">🏅 <b>0</b>/13</span>
+                  <span class="pc-bchip master off" id="bxMasterChip">👑 마스터</span>
+                </div>
+              </div>
+              <div class="bx-bar"><i id="bxBar" style="width:0%"></i></div>
+              <div class="bx-unknown-note hidden" id="bxUnknownNote">세이브 스냅샷이 없어 뱃지별 획득 상태는 계산할 수 없어요. 문서 요약값(획득 수·점수)만 표시해요.</div>
+              <div class="bx-grid bx-g8" id="bxKantoGrid"></div>
+              <div class="bx-grid bx-g5" id="bxShinyGrid" style="margin-top:6px"></div>
+              <div class="bx-master-wrap" id="bxMasterWrap"></div>
+              <p class="bx-note">관동 뱃지 8종(도감 점수) · ✨ 이로치 뱃지 5종(이로치 도감) · 👑 포켓몬 마스터(13종 모두 획득) — 총 14종. 획득한 뱃지는 선명하게, 조건은 달성했지만 아직 안 받은 뱃지는 <b>받기 가능</b>, 미달성은 흑백으로 보여요. 뱃지를 누르면 자세히 볼 수 있어요.</p>
+            </section>
+
+            <section class="dev-sec" id="shinyDexSec" aria-label="이로치 도감 현황">
+              <h3>이로치 도감 <small>SHINY DEX</small> <span class="sec-count" id="shSecCount">0 / 151</span></h3>
+              <div class="sh-stats">
+                <div class="sh-stat"><span>이로치 도감</span><b><span id="shCount">0</span><small> / 151</small></b></div>
+                <div class="sh-stat"><span>전설 이로치</span><b><span id="shLegend">0</span><small> / <span id="shLegendTotal">5</span></small></b><em class="sh-flag" id="shLegendFlag">없음</em></div>
+              </div>
+              <div class="sh-bar"><i id="shBar" style="width:0%"></i></div>
+              <div class="sh-owned" id="shOwned"><span class="sh-empty">아직 보유한 이로치가 없어요.</span></div>
+              <p class="cm-note">공식 1세대 #1~151종 기준(커스텀 #152+ 제외). 이로치 뱃지 5종은 이 수치로 열려요 — 스타 1 · 프리즘 10 · 문 30 · 루비 50 · 크라운(전설 이로치) 1.</p>
+            </section>
+
             <section class="dev-sec">
               <h3>골드 <small>GOLD</small></h3>
               <div class="btn-grid">
@@ -790,7 +921,9 @@ var playerList = $('playerList'), emptyList = $('emptyList');
 var panelEmpty = $('panelEmpty'), devPanel = $('devPanel');
 var selSprite = $('selSprite'), selName = $('selName'), selGender = $('selGender');
 var selDevice = $('selDevice'), selUpdated = $('selUpdated'), selUid = $('selUid');
-var selCoins = $('selCoins'), selDex = $('selDex'), selBadge = $('selBadge'), selMissions = $('selMissions');
+var selCoins = $('selCoins'), selDex = $('selDex'), selShiny = $('selShiny'), selBadge = $('selBadge'), selMissions = $('selMissions');
+var bxSecCount = $('bxSecCount'), bxScore = $('bxScore'), bxMax = $('bxMax'), bxClaimed13 = $('bxClaimed13'), bxMasterChip = $('bxMasterChip'), bxBar = $('bxBar'), bxUnknownNote = $('bxUnknownNote'), bxKantoGrid = $('bxKantoGrid'), bxShinyGrid = $('bxShinyGrid'), bxMasterWrap = $('bxMasterWrap');
+var shSecCount = $('shSecCount'), shCount = $('shCount'), shLegend = $('shLegend'), shLegendTotal = $('shLegendTotal'), shLegendFlag = $('shLegendFlag'), shBar = $('shBar'), shOwned = $('shOwned');
 var affPartnerLabel = $('affPartnerLabel'), silentToggle = $('silentToggle');
 var goldInput = $('goldInput'), goldApply = $('goldApply');
 var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $('spawnSprite'), spawnName = $('spawnName');
@@ -819,13 +952,15 @@ var cmSpriteDataUrl = '', cmSpriteName = '', cmSpriteBytes = 0;
 function spName(id){ var sp = SP[Number(id)]; return sp ? sp.name : ''; }
 /* v33: app.js와 같은 10열×8행(80칸) 2장 시트(sheet1·sheet2) 공식 — 1~80번 sheet1, 81~151번 sheet2 */
 var SHEET_COLS = 10, SHEET_ROWS = 8, PER_SHEET = SHEET_COLS * SHEET_ROWS;
-function spriteStyle(id){
+function spriteCellStyle(id, prefix){
   var n = Number(id);
   if (!Number.isInteger(n) || n < 1 || n > 151) return '';
   var k = (n - 1) % PER_SHEET, sheet = Math.floor((n - 1) / PER_SHEET) + 1;
   var px = (k % SHEET_COLS) * (100 / (SHEET_COLS - 1)), py = Math.floor(k / SHEET_COLS) * (100 / (SHEET_ROWS - 1));
-  return 'background-image:url(sprites/sheet' + sheet + '.png);background-position:' + px + '% ' + py.toFixed(4) + '%';
+  return 'background-image:url(sprites/' + prefix + sheet + '.png);background-position:' + px + '% ' + py.toFixed(4) + '%';
 }
+function spriteStyle(id){ return spriteCellStyle(id, 'sheet'); }
+function shinyStyle(id){ return spriteCellStyle(id, 'shiny'); }
 function toDate(v){
   if (!v) return null;
   if (typeof v.toDate === 'function'){ try{ return v.toDate(); }catch(e){ return null; } }
@@ -856,9 +991,167 @@ function updateRelativeTimes(){
     if (isFinite(ms)) el.textContent = relTime(new Date(ms));
   });
 }
+/* ── v35: 뱃지 · 이로치 도감 상태 (게임 app.js 공식과 동일) ────────────
+   · 도감 점수 = S.dex 의 공식 1~151종마다 +5점 + 최고 호감도 단계(Lv.1~5) +1/+2/+3/+4/+5점 → 151종 만점 3,020점
+   · 이로치 도감 = S.dexShiny 의 공식 1~151종 수 · 전설 이로치는 species.js grade === 'legend' 종 수
+   · 획득(수령) = S.badgesClaimed[id] 가 있는 뱃지 · 조건만 달성 = claimable · 미달성 = locked
+   · 요약 필드가 없는 구버전 문서도 saveSnapshot(세이브 JSON)을 파싱해 즉시 계산한다. */
+var BASE_MAX_ID = 151;
+var BADGE_INTIMACY_PTS = [0, 1, 3, 6, 10, 15];
+var STAGE_MINS = [0, 30, 100, 250, 500];
+var GRADE_INTIMACY_PCT = { normal: 0.6, advanced: 0.8, rare: 1.0, epic: 1.5, legend: 2.0 };
+var KANTO_BADGES = [
+  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png?v=5', req:200 },
+  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png?v=5', req:460 },
+  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png?v=5', req:800 },
+  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png?v=5', req:1200 },
+  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png?v=5', req:1600 },
+  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png?v=5', req:2050 },
+  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png?v=5', req:2530 },
+  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png?v=5', req:3020 }
+];
+var SHINY_BADGES = [
+  { id:'shiny-badge-1', name:'스타 뱃지',   img:'sprites/shiny-badge-1.png?v=5', req:1,  kind:'shinyCount',  cond:'이로치 1종 획득' },
+  { id:'shiny-badge-2', name:'프리즘 뱃지', img:'sprites/shiny-badge-2.png?v=5', req:10, kind:'shinyCount',  cond:'이로치 10종 획득' },
+  { id:'shiny-badge-3', name:'문 뱃지',     img:'sprites/shiny-badge-3.png?v=5', req:30, kind:'shinyCount',  cond:'이로치 30종 획득' },
+  { id:'shiny-badge-4', name:'루비 뱃지',   img:'sprites/shiny-badge-4.png?v=5', req:50, kind:'shinyCount',  cond:'이로치 50종 획득' },
+  { id:'shiny-badge-5', name:'크라운 뱃지', img:'sprites/shiny-badge-5.png?v=5', req:1,  kind:'shinyLegend', cond:'전설 이로치 1종 획득' }
+];
+var BADGE13_DEFS = KANTO_BADGES.concat(SHINY_BADGES);
+var MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png?v=5', req:13 };
+var ALL_BADGE_DEFS = BADGE13_DEFS.concat([MASTER_BADGE]);
+var BADGE_MAX_SCORE = (SPECIES.length || BASE_MAX_ID) * 20;
+var LEGEND_TOTAL = SPECIES.filter(function(s){ return s.grade === 'legend'; }).length || 5;
+
+function badgeDefById(id){
+  for (var i = 0; i < ALL_BADGE_DEFS.length; i++) if (ALL_BADGE_DEFS[i].id === id) return ALL_BADGE_DEFS[i];
+  return null;
+}
+function gradeLoveMax(grade){ return Math.round(500 * (GRADE_INTIMACY_PCT[grade] || 1)); }
+function loveStageIdx(points, grade){
+  var sc = GRADE_INTIMACY_PCT[grade] || 1, p = Math.max(0, Number(points) || 0), idx = 0;
+  for (var i = 0; i < STAGE_MINS.length; i++) if (p >= Math.round(STAGE_MINS[i] * sc)) idx = i;
+  return idx;
+}
+function assembleBadgeInfo(ok, score, dexCount, shinyIds, legendShinyIds, claimedMap){
+  var shinyCount = shinyIds ? shinyIds.length : null;
+  var legendCount = legendShinyIds ? legendShinyIds.length : null;
+  var states = {}, claimed13 = 0;
+  BADGE13_DEFS.forEach(function(def){
+    var cur, met;
+    if (def.kind === 'shinyCount'){ cur = shinyCount == null ? 0 : shinyCount; met = shinyCount != null && shinyCount >= def.req; }
+    else if (def.kind === 'shinyLegend'){ cur = legendCount == null ? 0 : legendCount; met = legendCount != null && legendCount >= def.req; }
+    else { cur = score; met = score >= def.req; }
+    var st = 'unknown';
+    if (claimedMap){ st = claimedMap[def.id] ? 'claimed' : (met ? 'claimable' : 'locked'); }
+    if (st === 'claimed') claimed13 += 1;
+    states[def.id] = { state: st, cur: cur, req: def.req, at: (claimedMap && claimedMap[def.id]) ? claimedMap[def.id] : null };
+  });
+  var masterState = 'unknown';
+  if (claimedMap){ masterState = claimedMap.master ? 'claimed' : (claimed13 >= BADGE13_DEFS.length ? 'claimable' : 'locked'); }
+  states.master = { state: masterState, cur: claimed13, req: BADGE13_DEFS.length, at: (claimedMap && claimedMap.master) ? claimedMap.master : null };
+  return {
+    ok: !!ok, score: score, dexCount: dexCount,
+    shinyIds: shinyIds || null, legendShinyIds: legendShinyIds || null,
+    shinyCount: shinyCount, legendCount: legendCount,
+    claimedMap: claimedMap || null, states: states,
+    claimed13: claimed13, master: masterState === 'claimed', masterState: masterState
+  };
+}
+function badgeInfoFromSave(save){
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+  if (!('dex' in save) && !('slots' in save) && !('coins' in save) && !('badgesClaimed' in save) && !('dexShiny' in save)) return null;
+  var dex = (save.dex && typeof save.dex === 'object' && !Array.isArray(save.dex)) ? save.dex : {};
+  var dexMax = (save.dexMax && typeof save.dexMax === 'object' && !Array.isArray(save.dexMax)) ? save.dexMax : {};
+  var dexShiny = (save.dexShiny && typeof save.dexShiny === 'object' && !Array.isArray(save.dexShiny)) ? save.dexShiny : {};
+  var slots = Array.isArray(save.slots) ? save.slots : [];
+
+  var slotBest = {};
+  slots.forEach(function(x){
+    if (!x || x.type !== 'pokemon') return;
+    if (x.shiny === true) return;   // v35: 이로치 개체의 호감도는 일반 도감 점수(S.dexMax)에 반영되지 않는다
+    var id = Number(x.id);
+    if (!(id >= 1 && id <= BASE_MAX_ID) || !SP[id]) return;
+    var v = Number(x.intimacy) || 0;
+    if (!(slotBest[id] >= v)) slotBest[id] = v;
+  });
+
+  var dexCount = 0, score = 0;
+  Object.keys(dex).forEach(function(k){
+    var id = Number(k);
+    if (!(id >= 1 && id <= BASE_MAX_ID) || !SP[id]) return;   // #152+ 커스텀 포켓몬은 점수·뱃지 계산에서 제외
+    dexCount += 1;
+    var sp = SP[id], best = 0;
+    if (Number.isFinite(dexMax[id])) best = dexMax[id];
+    if (slotBest[id] > best) best = slotBest[id];
+    best = Math.max(0, Math.min(gradeLoveMax(sp.grade), best));
+    var steps = best > 0 ? Math.max(1, Math.min(5, loveStageIdx(best, sp.grade) + 1)) : 0;
+    score += 5 + BADGE_INTIMACY_PTS[steps];
+  });
+  score = Math.max(0, Math.min(BADGE_MAX_SCORE, score));
+
+  var seenShiny = {}, shinyIds = [];
+  Object.keys(dexShiny).forEach(function(k){
+    var id = Number(k);
+    if (!(id >= 1 && id <= BASE_MAX_ID) || !SP[id] || seenShiny[id]) return;
+    seenShiny[id] = true; shinyIds.push(id);
+  });
+  shinyIds.sort(function(a, b){ return a - b; });
+  var legendShinyIds = shinyIds.filter(function(id){ return SP[id] && SP[id].grade === 'legend'; });
+
+  var claimedMap = {};
+  var cm = save.badgesClaimed;
+  if (Array.isArray(cm)){ cm.forEach(function(id){ if (typeof id === 'string' && id) claimedMap[id] = 1; }); }
+  else if (cm && typeof cm === 'object'){ Object.keys(cm).forEach(function(id){ if (cm[id]) claimedMap[id] = cm[id]; }); }
+
+  return assembleBadgeInfo(true, score, dexCount, shinyIds, legendShinyIds, claimedMap);
+}
+function badgeInfoFromSummary(p){
+  var score = Math.max(0, Math.min(BADGE_MAX_SCORE, Math.round(Number(p.badgeScore) || 0)));
+  var bc = Math.max(0, Math.min(14, Math.round(Number(p.badgeCount) || 0)));
+  var master = bc >= 14;
+  var claimed13 = Math.min(13, bc);
+  var shinyCount = (typeof p.shinyDexCount === 'number' && isFinite(p.shinyDexCount)) ? Math.max(0, Math.min(BASE_MAX_ID, Math.round(p.shinyDexCount))) : null;
+  var states = {};
+  ALL_BADGE_DEFS.forEach(function(def){ states[def.id] = { state: 'unknown', cur: 0, req: def.id === 'master' ? BADGE13_DEFS.length : def.req, at: null }; });
+  if (master) states.master.state = 'claimed';
+  return {
+    ok: false, fromSummary: true, score: score, dexCount: p.dexCount,
+    shinyIds: null, legendShinyIds: null, shinyCount: shinyCount, legendCount: null,
+    claimedMap: null, states: states, claimed13: claimed13, master: master, masterState: states.master.state
+  };
+}
+var saveParseCache = new Map();
+function parseSaveInfo(raw){
+  if (typeof raw !== 'string' || !raw) return null;
+  if (saveParseCache.has(raw)) return saveParseCache.get(raw);
+  var info = null;
+  try{ info = badgeInfoFromSave(JSON.parse(raw)); }catch(e){ info = null; }
+  if (saveParseCache.size >= 150) saveParseCache.clear();
+  saveParseCache.set(raw, info);
+  return info;
+}
+function resolveBadgeInfo(p){
+  var fromSave = parseSaveInfo(p.saveSnapshot) || parseSaveInfo(p.save);
+  if (fromSave) return fromSave;
+  return badgeInfoFromSummary(p);
+}
+function badgeStateLabel(st){ return st === 'claimed' ? '획득 완료' : (st === 'claimable' ? '받기 가능' : (st === 'locked' ? '미달성' : '알 수 없음')); }
+function badgeCondText(def){
+  if (def.id === 'master') return '관동 8종 + 이로치 5종 = 13개 뱃지 모두 획득';
+  if (def.kind === 'shinyCount' || def.kind === 'shinyLegend') return def.cond;
+  return '도감 점수 ' + fmtNum(def.req) + '점 달성';
+}
+function badgeProgText(def, st, full){
+  if (def.id === 'master') return '뱃지 ' + fmtNum(st.cur) + '/' + fmtNum(st.req) + '개';
+  if (def.kind === 'shinyCount') return '이로치 ' + fmtNum(st.cur) + '/' + fmtNum(st.req) + '종';
+  if (def.kind === 'shinyLegend') return (full ? '전설 이로치 ' : '전설 ') + fmtNum(st.cur) + '/' + fmtNum(st.req) + '종';
+  return '도감 ' + fmtNum(st.cur) + '/' + fmtNum(st.req) + '점';
+}
+
 function normalizePlayer(docId, d){
   d = d || {};
-  return {
+  var p = {
     docId: docId,
     uid: d.uid || docId,
     name: (typeof d.name === 'string' && d.name) ? d.name : '트레이너',
@@ -867,6 +1160,7 @@ function normalizePlayer(docId, d){
     partnerId: (d.partnerId != null) ? Number(d.partnerId) : null,
     partnerName: (typeof d.partnerName === 'string') ? d.partnerName : '',
     dexCount: Number(d.dexCount) || 0,
+    shinyDexCount: (typeof d.shinyDexCount === 'number' && isFinite(d.shinyDexCount)) ? d.shinyDexCount : null,
     badgeCount: Number(d.badgeCount) || 0,
     badgeScore: Number(d.badgeScore) || 0,
     missionsDoneCount: Number(d.missionsDoneCount) || 0,
@@ -877,6 +1171,8 @@ function normalizePlayer(docId, d){
     save: (typeof d.save === 'string') ? d.save : '',
     updatedAt: toDate(d.updatedAt)
   };
+  p.badge = resolveBadgeInfo(p);
+  return p;
 }
 function normalizeCommand(id, d){
   d = d || {};
@@ -978,6 +1274,7 @@ function cleanupSubscriptions(){
 }
 function resetViewState(){
   players = []; playersLoaded = false; selectedKey = null; commands = []; cmdError = null;
+  try{ saveParseCache.clear(); }catch(e){}
   playerList.innerHTML = '';
   emptyList.textContent = '플레이어를 불러오는 중…';
   emptyList.classList.remove('hidden');
@@ -1094,6 +1391,16 @@ function renderPlayerList(){
       ? ' data-rel-ms="' + p.updatedAt.getTime() + '" title="' + esc(p.updatedAt.toLocaleString('ko-KR')) + '"'
       : '';
     var sel = p.docId === selectedKey;
+    var bi = p.badge;
+    var dexShown = bi.ok ? bi.dexCount : p.dexCount;
+    var shinyShown = bi.shinyCount;
+    var badgesTitle = '아직 획득한 뱃지가 없어요 (0/13)';
+    if (!bi.ok) badgesTitle = '문서 요약값 기준 · 세이브 스냅샷 없음';
+    else {
+      var names = [];
+      ALL_BADGE_DEFS.forEach(function(def){ if (bi.states[def.id] && bi.states[def.id].state === 'claimed') names.push(def.name); });
+      if (names.length) badgesTitle = '획득: ' + names.join(', ');
+    }
     return '<button type="button" class="player-card' + (sel ? ' selected' : '') + '" data-uid="' + esc(p.docId) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
       + '<span class="pc-avatar">' + sprite + '<span class="pc-sprite-name">' + esc(pname) + '</span></span>'
       + '<span class="pc-main">'
@@ -1103,8 +1410,13 @@ function renderPlayerList(){
       +   '</span>'
       +   '<span class="pc-stats">'
       +     '<span class="pc-gold">' + fmtNum(p.coins) + ' G</span>'
-      +     '<span>도감 <b>' + fmtNum(p.dexCount) + '/151</b></span>'
-      +     '<span>뱃지 <b>' + fmtNum(p.badgeScore) + '점</b> · ' + fmtNum(p.badgeCount) + '개</span>'
+      +     '<span>도감 <b>' + fmtNum(dexShown) + '/151</b></span>'
+      +     '<span class="pc-shiny" title="이로치 도감">✨ <b>' + (shinyShown == null ? '–' : fmtNum(shinyShown)) + '/151</b></span>'
+      +     '<span>뱃지 <b>' + fmtNum(bi.score) + '점</b></span>'
+      +   '</span>'
+      +   '<span class="pc-chips">'
+      +     '<span class="pc-bchip" title="' + esc(badgesTitle) + '" aria-label="획득한 뱃지 ' + fmtNum(bi.claimed13) + ' / 13">🏅 <b>' + fmtNum(bi.claimed13) + '</b>/13</span>'
+      +     '<span class="pc-bchip master' + (bi.master ? '' : ' off') + '" title="' + (bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13종 모두 획득)' : '포켓몬 마스터 미획득')) + '">👑 마스터</span>'
       +   '</span>'
       +   '<span class="pc-foot"><span>완료 숙제 ' + fmtNum(p.missionsDoneCount) + (p.missionsTodoCount ? ' · 진행 ' + fmtNum(p.missionsTodoCount) : '') + '</span>'
       +     '<span class="pc-time"' + relAttr + '>' + rel + '</span></span>'
@@ -1130,9 +1442,14 @@ function updatePanel(){
   selDevice.textContent = p.userAgent;
   selUid.textContent = 'UID ' + p.uid;
   selCoins.textContent = fmtNum(p.coins);
-  selDex.textContent = fmtNum(p.dexCount) + '/151';
-  selBadge.textContent = fmtNum(p.badgeScore) + '점 · ' + fmtNum(p.badgeCount) + '개';
+  var bi = p.badge;
+  var dexShown = bi.ok ? bi.dexCount : p.dexCount;
+  selDex.textContent = fmtNum(dexShown) + '/151';
+  selShiny.textContent = (bi.shinyCount == null ? '–' : fmtNum(bi.shinyCount)) + '/151';
+  selBadge.textContent = fmtNum(bi.score) + '점 · ' + fmtNum(bi.claimed13) + '/13' + (bi.master ? ' · 👑 마스터' : '');
   selMissions.textContent = fmtNum(p.missionsDoneCount);
+  renderBadgeSection(p);
+  renderShinySection(p);
   affPartnerLabel.textContent = '대표 ' + (p.partnerName || (has ? spName(p.partnerId) : '없음'));
   cmRenderOwned(p);
   tsRenderSources(p);
@@ -1144,6 +1461,94 @@ function updatePanel(){
     selUpdated.textContent = '기록 없음';
     selUpdated.removeAttribute('data-rel-ms');
   }
+}
+/* ── v35: 획득한 뱃지 · 이로치 도감 섹션 렌더링 ───────────────────── */
+function badgeCardHtml(def, p){
+  var bi = p.badge;
+  var st = (bi && bi.states && bi.states[def.id]) ? bi.states[def.id] : { state:'unknown', cur:0, req:def.req, at:null };
+  var isMaster = def.id === 'master';
+  var cls = 'bx-card state-' + st.state + (isMaster ? ' master-card' : '');
+  var flagTxt = st.state === 'claimed' ? '획득' : (st.state === 'claimable' ? '받기 가능' : '');
+  var flag = '<span class="bx-flag">' + flagTxt + '</span>';
+  var label = def.name + ' · ' + badgeStateLabel(st.state) + ' · ' + badgeProgText(def, st);
+  if (isMaster){
+    return '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+      + '<span class="bx-ico"><img src="' + def.img + '" alt="" draggable="false"></span>'
+      + '<span class="bx-mtext"><span class="bx-mname">👑 ' + esc(def.name) + ' <small>MASTER</small></span>'
+      + '<span class="bx-prog">' + esc(badgeCondText(def)) + ' · ' + esc(badgeProgText(def, st)) + '</span>'
+      + flag + '</span></button>';
+  }
+  return '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+    + '<span class="bx-ico"><img src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false"></span>'
+    + flag
+    + '<span class="bx-name">' + esc(def.name) + '</span>'
+    + '<span class="bx-prog">' + esc(badgeProgText(def, st)) + '</span></button>';
+}
+function renderBadgeSection(p){
+  var bi = p.badge;
+  bxMax.textContent = fmtNum(BADGE_MAX_SCORE);
+  bxSecCount.textContent = fmtNum(bi.claimed13) + ' / 13' + (bi.master ? ' · 👑' : '');
+  bxScore.textContent = fmtNum(bi.score);
+  bxBar.style.width = Math.max(0, Math.min(100, bi.score / BADGE_MAX_SCORE * 100)).toFixed(1) + '%';
+  bxClaimed13.innerHTML = '🏅 <b>' + fmtNum(bi.claimed13) + '</b>/13';
+  bxClaimed13.title = bi.ok ? ('획득(수령)한 뱃지 ' + bi.claimed13 + ' / 13') : '문서 요약값 기준 (세이브 스냅샷 없음)';
+  bxMasterChip.className = 'pc-bchip master' + (bi.master ? '' : ' off');
+  bxMasterChip.title = bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13개 모두 획득)' : '포켓몬 마스터 미획득');
+  bxUnknownNote.classList.toggle('hidden', !!bi.ok);
+  bxKantoGrid.innerHTML = KANTO_BADGES.map(function(def){ return badgeCardHtml(def, p); }).join('');
+  bxShinyGrid.innerHTML = SHINY_BADGES.map(function(def){ return badgeCardHtml(def, p); }).join('');
+  bxMasterWrap.innerHTML = badgeCardHtml(MASTER_BADGE, p);
+}
+function renderShinySection(p){
+  var bi = p.badge;
+  var n = bi.shinyCount;
+  shLegendTotal.textContent = fmtNum(LEGEND_TOTAL);
+  shCount.textContent = n == null ? '–' : fmtNum(n);
+  shSecCount.textContent = (n == null ? '–' : fmtNum(n)) + ' / 151';
+  shBar.style.width = (n == null ? 0 : Math.max(0, Math.min(100, n / BASE_MAX_ID * 100))).toFixed(1) + '%';
+  var lg = bi.legendCount;
+  shLegend.textContent = lg == null ? '–' : fmtNum(lg);
+  if (lg == null){ shLegendFlag.textContent = '정보 없음'; shLegendFlag.className = 'sh-flag'; }
+  else if (lg > 0){ shLegendFlag.textContent = '보유: ' + bi.legendShinyIds.map(function(id){ return spName(id) || ('#' + id); }).join(', '); shLegendFlag.className = 'sh-flag yes'; }
+  else { shLegendFlag.textContent = '없음'; shLegendFlag.className = 'sh-flag'; }
+  if (!bi.shinyIds){
+    shOwned.innerHTML = '<span class="sh-empty">' + (n == null ? '세이브 스냅샷이 없어 보유 이로치 목록을 불러올 수 없어요.' : '요약 수치만 표시 중이에요 (스냅샷 없음).') + '</span>';
+    return;
+  }
+  if (!bi.shinyIds.length){ shOwned.innerHTML = '<span class="sh-empty">아직 보유한 이로치가 없어요.</span>'; return; }
+  shOwned.innerHTML = bi.shinyIds.map(function(id){
+    var sp = SP[id], legend = !!(sp && sp.grade === 'legend');
+    var t = '#' + id + ' ' + (sp ? sp.name : '') + (legend ? ' · 전설 이로치' : ' · 이로치');
+    return '<span class="sh-chip' + (legend ? ' legend' : '') + '" title="' + esc(t) + '"><span class="px-sprite sh-sprite" style="' + shinyStyle(id) + '" aria-hidden="true"></span>' + esc(sp ? sp.name : ('#' + id)) + '</span>';
+  }).join('');
+}
+function openBadgeModal(id){
+  var p = getSelectedPlayer();
+  if (!p) return;
+  var def = badgeDefById(id);
+  if (!def) return;
+  var st = (p.badge && p.badge.states && p.badge.states[id]) ? p.badge.states[id] : { state:'unknown', cur:0, req:def.req, at:null };
+  var pct = st.req ? Math.max(0, Math.min(100, st.cur / st.req * 100)) : 0;
+  var at = '';
+  if (st.at && typeof st.at === 'number' && st.at > 1e11){
+    var d = new Date(st.at);
+    if (!isNaN(d.getTime())) at = '<div class="bm-at">' + esc(d.toLocaleString('ko-KR')) + ' 획득</div>';
+  }
+  var dim = st.state === 'claimed' ? '' : (st.state === 'claimable' ? ' claimable' : ' dim');
+  openModal('<h2>뱃지 상세 <small class="modal-sub">' + esc(p.name) + '</small></h2>'
+    + '<div class="bm-top">'
+    +   '<img class="bm-img' + dim + (def.id === 'master' ? ' master' : '') + '" src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false">'
+    +   '<div class="bm-info">'
+    +     '<div class="bm-name">' + (def.id === 'master' ? '👑 ' : (def.kind ? '✨ ' : '')) + esc(def.name) + '</div>'
+    +     '<span class="bm-state ' + st.state + '">' + esc(badgeStateLabel(st.state)) + '</span>'
+    +     '<div class="bm-cond">조건 <b>' + esc(badgeCondText(def)) + '</b></div>'
+    +     '<div class="bm-prog">진행도 <b>' + esc(badgeProgText(def, st, true)) + '</b></div>'
+    +     at
+    +   '</div>'
+    + '</div>'
+    + '<div class="bx-bar"><i style="width:' + pct.toFixed(1) + '%"></i></div>'
+    + '<div class="modal-actions"><button type="button" class="btn" id="mClose">닫기</button></div>');
+  $('mClose').onclick = closeModal;
 }
 function renderAll(){
   renderStats();
@@ -1284,6 +1689,8 @@ cmdHistory.addEventListener('click', function(ev){
 
 /* 패널 버튼 (이벤트 위임) */
 devPanel.addEventListener('click', function(ev){
+  var bcard = ev.target.closest('.bx-card');
+  if (bcard){ openBadgeModal(bcard.getAttribute('data-badge')); return; }
   var btn = ev.target.closest('button[data-cmd]');
   if (!btn || btn.disabled) return;
   var cmd = btn.getAttribute('data-cmd');
@@ -1423,12 +1830,16 @@ function tsParseSummary(obj, compact){
   var dex = (obj.dex && typeof obj.dex === 'object' && !Array.isArray(obj.dex)) ? obj.dex : {};
   var dexCount = 0;
   Object.keys(dex).forEach(function(k){ var n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= 151) dexCount += 1; });
+  var dexShiny = (obj.dexShiny && typeof obj.dexShiny === 'object' && !Array.isArray(obj.dexShiny)) ? obj.dexShiny : {};
+  var shinyCount = 0;
+  Object.keys(dexShiny).forEach(function(k){ var n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= 151 && SP[n]) shinyCount += 1; });
   var cm = (obj.customMons && typeof obj.customMons === 'object' && !Array.isArray(obj.customMons)) ? obj.customMons : {};
   var bytes = 0;
   try{ bytes = new Blob([compact]).size; }catch(e){ bytes = compact.length; }
   return {
     coins: Math.max(0, Math.round(Number(obj.coins) || 0)),
     dex: dexCount,
+    shiny: shinyCount,
     slotsFilled: filled,
     slotsTotal: slots.length || 9,
     custom: Object.keys(cm).length,
@@ -1438,7 +1849,7 @@ function tsParseSummary(obj, compact){
   };
 }
 function tsSummaryLine(s){
-  return fmtNum(s.coins) + ' G · 도감 ' + fmtNum(s.dex) + '/151 · 슬롯 ' + fmtNum(s.slotsFilled) + '/' + fmtNum(s.slotsTotal) + '칸 · 커스텀 ' + fmtNum(s.custom) + '종 · ' + s.kb + ' KB';
+  return fmtNum(s.coins) + ' G · 도감 ' + fmtNum(s.dex) + '/151 · ✨ ' + fmtNum(s.shiny) + '/151 · 슬롯 ' + fmtNum(s.slotsFilled) + '/' + fmtNum(s.slotsTotal) + '칸 · 커스텀 ' + fmtNum(s.custom) + '종 · ' + s.kb + ' KB';
 }
 function tsAnalyze(text){
   var raw = String(text == null ? '' : text).trim();
@@ -1479,6 +1890,7 @@ function tsRenderSummary(res){
   tsSummary.innerHTML = '<span class="ts-title">✓ 유효한 세이브 JSON</span>'
     + '<div class="ts-row"><span>골드</span><b class="num">' + fmtNum(s.coins) + ' G</b></div>'
     + '<div class="ts-row"><span>도감 수</span><b>' + fmtNum(s.dex) + ' / 151종</b></div>'
+    + '<div class="ts-row"><span>이로치 도감</span><b>✨ ' + fmtNum(s.shiny) + ' / 151종</b></div>'
     + '<div class="ts-row"><span>슬롯 수</span><b>' + fmtNum(s.slotsFilled) + ' / ' + fmtNum(s.slotsTotal) + '칸</b></div>'
     + '<div class="ts-row"><span>커스텀 종 수</span><b>' + fmtNum(s.custom) + '종</b></div>'
     + '<div class="ts-row"><span>크기</span><b>' + esc(s.kb) + ' KB</b></div>'
@@ -1664,8 +2076,9 @@ function openDeletePlayerModal(p){
     ['이름', esc(p.name) + (p.gender && GENDER_KO[p.gender] ? ' · ' + GENDER_KO[p.gender] : '')],
     ['기기', esc(p.userAgent)],
     ['골드', '<b class="num">' + fmtNum(p.coins) + ' G</b>'],
-    ['도감', fmtNum(p.dexCount) + '/151'],
-    ['뱃지', fmtNum(p.badgeScore) + '점 · ' + fmtNum(p.badgeCount) + '개'],
+    ['도감', fmtNum(p.badge.ok ? p.badge.dexCount : p.dexCount) + '/151'],
+    ['이로치 도감', (p.badge.shinyCount == null ? '–' : fmtNum(p.badge.shinyCount)) + '/151'],
+    ['뱃지', fmtNum(p.badge.score) + '점 · ' + fmtNum(p.badge.claimed13) + '/13' + (p.badge.master ? ' · 👑 마스터' : '')],
     ['완료 숙제', fmtNum(p.missionsDoneCount)],
     ['UID', esc(p.uid)]
   ];

@@ -78,6 +78,7 @@ function buildDoc(detail){
     partnerId: (s.partnerId != null) ? s.partnerId : null,
     partnerName: (typeof s.partnerName === 'string') ? s.partnerName : '',
     dexCount: Math.max(0, Math.round(Number(s.dexCount) || 0)),
+    shinyDexCount: Math.max(0, Math.round(Number(s.shinyDexCount) || 0)),
     badgeCount: Math.max(0, Math.round(Number(s.badgeCount) || 0)),
     badgeScore: Math.max(0, Math.round(Number(s.badgeScore) || 0)),
     missionsDoneCount: Math.max(0, Math.round(Number(s.missionsDoneCount) || 0)),

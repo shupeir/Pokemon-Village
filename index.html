@@ -4397,6 +4397,7 @@ function baseState(){
     dex: {},
     dexMax: {},
     dexShiny: {},             // v33 공식 1세대 이로치 도감: id → { firstAt } (기존 151종 S.dex·dexMax·점수와 완전히 분리)
+    dexShinyMax: {},          // v35 이로치 전용 최고 호감도: id → pts (일반 S.dexMax 와 분리 · 서로 복사하지 않는다)
     badgesClaimed: {},        // 수령 완료한 업적 뱃지 id → 수령 시각 (없으면 loadState에서 자동 초기화)
     cooldowns: {},
     professorStack: 0,          // 박사님께 보내기 스택 (0~5)
@@ -4473,6 +4474,15 @@ function loadState(){
       if (!v || typeof v !== 'object' || !Number.isFinite(Number(v.firstAt))) s.dexShiny[k] = { firstAt: Number.isFinite(Number(v)) ? Number(v) : 0 };
       else s.dexShiny[k] = { firstAt: Number(v.firstAt) };
     });
+    // v35 이로치 전용 최고 호감도 S.dexShinyMax: 예전 세이브에는 없어 {} 로 자동 초기화 (일반 S.dexMax 와 분리 · 서로 복사하지 않는다)
+    s.dexShinyMax = (s.dexShinyMax && typeof s.dexShinyMax === 'object' && !Array.isArray(s.dexShinyMax)) ? s.dexShinyMax : {};
+    Object.keys(s.dexShinyMax).forEach(function(k){
+      const sid = Number(k);
+      if (!(sid >= 1 && sid <= BASE_SPECIES_MAX) || !SP[sid]){ delete s.dexShinyMax[k]; return; }
+      const v = Number(s.dexShinyMax[k]);
+      if (!Number.isFinite(v)){ delete s.dexShinyMax[k]; return; }
+      s.dexShinyMax[k] = Math.max(0, Math.min(gradeMaxPts(SP[sid].grade), v));
+    });
     // 업적 뱃지 수령 기록: 기존 세이브에는 없어도 {}로 자동 초기화해 기존 데이터를 그대로 보호한다
     if (Array.isArray(s.badgesClaimed)){
       const bcTmp = {};
@@ -4482,12 +4492,18 @@ function loadState(){
       s.badgesClaimed = {};
     }
     // 도감 최고 호감도 마이그레이션: 등록된 종이 보관소에 있으면 현재 호감도 최댓값으로 초기화
+    // v35: 일반 개체는 S.dexMax, 이로치 개체(isShinyMon)는 S.dexShinyMax 에만 반영한다 (한쪽을 다른 쪽으로 복사하지 않는다)
     Object.keys(s.dex).forEach(function(k){ if (!Number.isFinite(s.dexMax[k])) s.dexMax[k] = 0; });
     s.slots.forEach(function(x){
       if (x && x.type === 'pokemon' && SP[x.id] && s.dex[x.id]){
-        const cur = Number.isFinite(s.dexMax[x.id]) ? s.dexMax[x.id] : 0;
         const v = Math.max(0, Math.min(gradeMaxPts(SP[x.id].grade), x.intimacy || 0));
-        if (v > cur) s.dexMax[x.id] = v;
+        if (isShinyMon(x)){
+          const curS = Number.isFinite(s.dexShinyMax[x.id]) ? s.dexShinyMax[x.id] : 0;
+          if (v > curS) s.dexShinyMax[x.id] = v;
+        } else {
+          const cur = Number.isFinite(s.dexMax[x.id]) ? s.dexMax[x.id] : 0;
+          if (v > cur) s.dexMax[x.id] = v;
+        }
       }
     });
     s.cooldowns = (s.cooldowns && typeof s.cooldowns === 'object') ? s.cooldowns : {};
@@ -4534,28 +4550,53 @@ function scheduleSave(immediate){
   if (saveTimer) return;
   saveTimer = setTimeout(function(){ saveTimer = null; doSave(); }, 450);
 }
-/* 해당 포켓몬 종으로 달성한 최고 호감도(등급별 최대치까지)를 도감에 기록·유지한다. */
+/* 해당 포켓몬 종으로 달성한 최고 호감도(등급별 최대치까지)를 도감에 기록·유지한다.
+   v35: 일반 개체는 S.dexMax, 이로치 개체(isShinyMon)는 이로치 전용 S.dexShinyMax 에만 기록한다. */
+function ensureDexShinyMax(id){
+  if (!S) return;
+  if (!S.dexShinyMax || typeof S.dexShinyMax !== 'object' || Array.isArray(S.dexShinyMax)) S.dexShinyMax = {};
+  if (!Number.isFinite(S.dexShinyMax[id])) S.dexShinyMax[id] = 0;
+}
 function bumpDexMax(item){
   if (!S || !item || item.type !== 'pokemon' || !SP[item.id]) return;
+  const sp = SP[item.id];
+  const v = Math.max(0, Math.min(gradeMaxPts(sp.grade), item.intimacy || 0));
+  if (isShinyMon(item)){
+    if (!S.dexShinyMax || typeof S.dexShinyMax !== 'object' || Array.isArray(S.dexShinyMax)) S.dexShinyMax = {};
+    const curS = Number.isFinite(S.dexShinyMax[item.id]) ? S.dexShinyMax[item.id] : 0;
+    if (v > curS) S.dexShinyMax[item.id] = v;
+    return;
+  }
   if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
   const cur = Number.isFinite(S.dexMax[item.id]) ? S.dexMax[item.id] : 0;
-  const v = Math.max(0, Math.min(gradeMaxPts(SP[item.id].grade), item.intimacy || 0));
   if (v > cur) S.dexMax[item.id] = v;
 }
-function dexBestIntimacy(id){
-  let best = (S && S.dexMax && Number.isFinite(S.dexMax[id])) ? S.dexMax[id] : 0;
+/* 해당 종의 최고 호감도(등급별 최대치까지).
+   v35: isShiny === true 면 이로치 전용 S.dexShinyMax 와 현재 슬롯의 이로치 개체만 비교하고,
+   false/미지정이면 일반 S.dexMax 와 현재 슬롯의 일반 개체만 비교한다. (일반 도감 점수·관동 뱃지는 기본값 false) */
+function dexBestIntimacy(id, isShiny){
+  const wantShiny = isShiny === true;
+  const numId = Number(id);
+  let best = 0;
+  if (wantShiny) best = (S && S.dexShinyMax && Number.isFinite(S.dexShinyMax[id])) ? S.dexShinyMax[id] : 0;
+  else best = (S && S.dexMax && Number.isFinite(S.dexMax[id])) ? S.dexMax[id] : 0;
   if (S && Array.isArray(S.slots)){
-    S.slots.forEach(function(x){ if (x && x.type === 'pokemon' && x.id === id && (x.intimacy || 0) > best) best = x.intimacy; });
+    S.slots.forEach(function(x){
+      if (!x || x.type !== 'pokemon' || Number(x.id) !== numId) return;
+      if (isShinyMon(x) !== wantShiny) return;
+      if ((x.intimacy || 0) > best) best = x.intimacy;
+    });
   }
   const mx = SP[id] ? gradeMaxPts(SP[id].grade) : MAX_PTS;
   return Math.max(0, Math.min(mx, best));
 }
 /* 도감 카드 우상단 ♥ 와 같은 조건 — 이 종으로 등급별 최대 호감도(MAX)를 이미 달성했는지.
-   부화 완료 화면 · 홈 슬롯 좌상단 정사각 하트 칩 · 내 포켓몬 카드 하트 게이지 옆 '♡ 완료' 칩이 모두 이 헬퍼를 쓴다. */
-function isDexMaxDone(id){
+   부화 완료 화면 · 홈 슬롯 좌상단 정사각 하트 칩 · 내 포켓몬 카드 하트 게이지 옆 '♡ 완료' 칩이 모두 이 헬퍼를 쓴다.
+   v35: isShiny === true 면 이로치 도감(이로치 개체) 기준, 아니면 일반 도감(일반 개체) 기준. */
+function isDexMaxDone(id, isShiny){
   const sp = SP[id];
   if (!sp) return false;
-  return dexBestIntimacy(id) >= gradeMaxPts(sp.grade);
+  return dexBestIntimacy(id, isShiny) >= gradeMaxPts(sp.grade);
 }
 
 /* ───────────────────────── 최고의 친구(MAX) 방문 선물 ─────────────────────────
@@ -5219,8 +5260,8 @@ function slotHtml(item){
   // pokemon — 레벨 대신 5칸 하트 게이지 중 채워진 칸 수를 보여준다
   const sp = SP[item.id];
   const si = stageInfo(item.intimacy, sp.grade);
-  const maxDone = isDexMaxDone(item.id);
   const shiny = isShinyMon(item);
+  const maxDone = isDexMaxDone(item.id, shiny);
   return '<button type="button" class="slot g-' + sp.grade + (shiny ? ' is-shiny' : '') + '" data-act="slot" data-uid="' + item.uid + '" aria-label="' + esc(sp.name) + (shiny ? ' 이로치' : '') + ' 하트 ' + (si.idx + 1) + '/5 · 상세 보기' + (maxDone ? ' · 호감도 MAX 완료' : '') + '">'
     + ((item.partner || maxDone)
         ? '<span class="slot-tags">'
@@ -5536,7 +5577,7 @@ function updateHomeSlotCard(partner, si){
   const h = slotEl.querySelector('.slot-hearts');
   if (h) h.outerHTML = heartsCompactHtml(si.idx + 1);
   // 클리커로 이 종이 처음 MAX에 도달하면 슬롯 좌상단 태그 그룹(★ 대표 오른쪽)에 하트 칩을 그 자리에서 붙인다
-  const maxDone = isDexMaxDone(partner.id);
+  const maxDone = isDexMaxDone(partner.id, isShinyMon(partner));
   if (maxDone && !slotEl.querySelector('.slot-maxdone')){
     let tags = slotEl.querySelector('.slot-tags');
     if (!tags){
@@ -5750,7 +5791,7 @@ function careCardHtml(item){
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
     +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + (shiny ? '<span class="chip shiny-chip c-shiny-chip" data-shiny-badge="care-chip">✨ 이로치</span>' : '') + '</div>'
     +     '<div class="c-stage" data-care-stage>' + si.stage.name + '</div>'
-    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
+    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id, shiny) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
     +     '<div class="c-pts" data-care-pts>' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
     +     '<div class="c-next">' + nextStageText(item, si) + '</div>'
     +     '<div class="intimacy-bar" style="width:100%"><i class="c-bar-fill" data-care-fill style="width:' + si.pct + '%"></i></div>'
@@ -6651,7 +6692,7 @@ function onBadgeTap(id){
 function customDexCellHtml(sp){
   const owned = !!S.dex[sp.id];
   if (owned){
-    const dexMaxed = isDexMaxDone(sp.id);
+    const dexMaxed = isDexMaxDone(sp.id, false);
     return '<button type="button" class="dex-cell custom-cell g-' + sp.grade + '" data-act="dex-info" data-id="' + sp.id + '" data-custom="1" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
       + '<span class="no">' + pad3(sp.id) + '</span>'
       + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
@@ -6685,7 +6726,7 @@ function renderDex(){
     // v33c: 획득 카드 우상단 ✨ 배지 제거 → 일반 탭과 동일하게 최대 호감도(MAX) 달성 종만 우상단 하트(♥)
     cells = list.map(function(s){
       if (isShinyDexOwned(s.id)){
-        const dexMaxed = isDexMaxDone(s.id);
+        const dexMaxed = isDexMaxDone(s.id, true);
         return '<button type="button" class="dex-cell shiny-cell g-' + s.grade + (dexMaxed ? ' with-heart' : '') + '" data-act="dex-info" data-id="' + s.id + '" data-mode="shiny" data-dex-max="' + (dexMaxed ? '1' : '0') + '" aria-label="' + esc(s.name) + ' 이로치 도감 정보">'
           + '<span class="no">' + pad3(s.id) + '</span>'
           + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
@@ -6702,7 +6743,7 @@ function renderDex(){
       const owned = !!S.dex[s.id];
       if (owned){
         // 등급 네모 표식 대신, 이 종으로 최대 호감도(MAX)를 달성한 종만 우상단 하트 표시
-        const dexMaxed = isDexMaxDone(s.id);
+        const dexMaxed = isDexMaxDone(s.id, false);
         return '<button type="button" class="dex-cell g-' + s.grade + (dexMaxed ? ' with-heart' : '') + '" data-act="dex-info" data-id="' + s.id + '" data-mode="normal" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
           + '<span class="no">' + pad3(s.id) + '</span>'
           + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
@@ -6752,7 +6793,7 @@ function renderDex(){
    호감도 MAX 상태의 새 개체로 S.slots 에 추가된다. 이미 보유·만석·골드 부족이면 비활성. */
 function dexRecallInfo(id){
   const sp = SP[id];
-  const maxed = !!sp && isDexMaxDone(id);
+  const maxed = !!sp && isDexMaxDone(id, false);   // 최고의 친구 다시 부르기는 일반 도감(MAX) 기준
   const cost = sp ? releaseValue(sp, gradeMaxPts(sp.grade)) : 0;
   const owned = !!sp && (S.slots || []).some(function(x){ return x && x.type === 'pokemon' && x.id === sp.id; });
   const full = firstEmptySlot() < 0;
@@ -6804,6 +6845,14 @@ function setDexInfoShinyMode(id, mode){
   }
   const mark = $('#dexInfoShinyMark'); if (mark) mark.classList.toggle('hidden', !shiny);
   const chip = $('#dexInfoShinyChip'); if (chip) chip.classList.toggle('hidden', !shiny);
+  // v35: 최고 호감도 하트·단계 문구도 지금 선택한 모드(일반 / 이로치)의 실제 기록으로 즉시 바꾼다
+  const best = dexBestIntimacy(id, shiny);
+  const si = stageInfo(best, sp.grade);
+  const bestBox = document.querySelector('#modalRoot .dex-best');
+  const heartsEl = bestBox ? bestBox.querySelector('.detail-hearts') : null;
+  if (heartsEl) heartsEl.innerHTML = heartsHtml(si.idx + 1);
+  const stageEl = bestBox ? bestBox.querySelector('.dex-best-stage') : null;
+  if (stageEl) stageEl.textContent = si.stage.name;
   const dt = $('#dexInfoDate');
   if (dt) dt.textContent = shiny ? ('✨ 이로치 첫 만남 ' + dexShinyFirstMeetDate(id)) : ('첫 만남 ' + dexFirstMeetDate(id));
   $$('#dexShinyToggle .dex-shiny-btn').forEach(function(b){
@@ -6818,7 +6867,7 @@ function openDexInfo(id, mode){
   const shinyOwned = isShinyDexOwned(id);
   const curMode = (mode === 'shiny' && shinyOwned) ? 'shiny' : 'normal';
   const isShiny = curMode === 'shiny';
-  const best = dexBestIntimacy(id);
+  const best = dexBestIntimacy(id, isShiny);   // v35: 일반 탭은 일반 기록, ✨ 이로치 탭은 이로치 기록
   const si = stageInfo(best, sp.grade);
   const dateStr = dexFirstMeetDate(id);
   const shinyDateStr = dexShinyFirstMeetDate(id);
@@ -6912,7 +6961,7 @@ function openDetail(uid){
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
       +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + (shiny ? '<span class="chip shiny-chip" data-shiny-badge="detail">✨ 이로치</span>' : '') + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
-      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
+      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id, shiny) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
       +   '<div class="detail-pts">' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
       +   '<div class="detail-next">' + nextStageText(item, si) + '</div>'
       +   '<div class="intimacy-bar detail-bar" style="width:100%"><i style="width:' + si.pct + '%"></i></div>'
@@ -7344,6 +7393,7 @@ function runEvolution(uid){
     S.dex[targetId] = S.dex[targetId] || Date.now();
     if (wasShiny) registerDexShiny(targetId, Date.now(), true);   // 진화체도 이로치 도감에 등록
     if (!Number.isFinite(S.dexMax[targetId])) S.dexMax[targetId] = 0;
+    if (wasShiny) ensureDexShinyMax(targetId);                     // v35: 이로치 진화체의 이로치 최고 호감도 칸 초기화
     scheduleSave(true);
     updateHeader(true);
   }
@@ -7530,7 +7580,7 @@ function revealHatch(egg){
       +   '<div class="hatch-sub">알에서 태어났어요! 첫 만남은 \'처음 본 사이\' ♥</div>'
       +   (res.upgraded ? '<div class="hatch-note">✦ 영양제의 힘! 등급이 한 단계 올라갔어요!</div>' : '')
       +   (noPartner ? '<div class="hatch-note">대표 포켓몬으로 자동 지정했어요!</div>' : '')
-      +   (isDexMaxDone(res.id) ? '<div class="hatch-maxdone" data-maxdone="hatch"><span class="hm-heart">♥</span> 이미 호감도 MAX 완료!</div>' : '')
+      +   (isDexMaxDone(res.id, isShiny) ? '<div class="hatch-maxdone" data-maxdone="hatch"><span class="hm-heart">♥</span> 이미 호감도 MAX 완료!</div>' : '')
       + '</div>'
       + '</div>',
     actions: [{ label:'다정하게 맞이하기 ♥', cls:'green', fn:function(){ finalizeHatch(egg); } }],
@@ -7558,6 +7608,7 @@ function finalizeHatch(egg){
   registerDexShiny(res.id, now, isShiny);   // v33: 이로치면 S.dexShiny[id] 등록 + S.dex[id]도 함께 등록(위 줄)
   if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
   if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
+  if (isShiny) ensureDexShinyMax(res.id);   // v35: 이로치 개체면 이로치 전용 최고 호감도 칸 초기화
   S.stats.hatches += 1;
   scheduleSave(true);
   closeModal();
@@ -8177,6 +8228,7 @@ function devHatchAllEggs(){
     S.dex[res.id] = S.dex[res.id] || now;
     registerDexShiny(res.id, now, isShiny);
     if (!Number.isFinite(S.dexMax[res.id])) S.dexMax[res.id] = 0;
+    if (isShiny) ensureDexShinyMax(res.id);
     S.stats.hatches = (Number(S.stats.hatches) || 0) + 1;
     hatched += 1;
   });
@@ -8356,6 +8408,7 @@ function devSpawnSpecies(id){
   S.dex[id] = S.dex[id] || now;
   registerDexShiny(id, now, shiny);   // 이로치면 S.dexShiny[id] 등록 + S.dex[id]도 함께 등록(위 줄)
   if (!Number.isFinite(S.dexMax[id])) S.dexMax[id] = 0;
+  if (shiny) ensureDexShinyMax(id);
   scheduleSave(true);
   updateHeader(true);
   renderAll();
@@ -8576,7 +8629,7 @@ function applyExternalCommand(command){
     return { ok:true, message:'도감 랜덤 해금' };
   }
   if (type === 'resetDex'){
-    S.dex = {}; S.dexMax = {};
+    S.dex = {}; S.dexMax = {}; S.dexShinyMax = {};
     scheduleSave(true); renderAll();
     say('관리자가 도감을 초기화했어요');
     return { ok:true, message:'도감 초기화' };
@@ -8645,7 +8698,7 @@ function applyExternalCommand(command){
       const scale = gradeIntimacyPct(sp.grade);
       const v = Math.min(gradeMaxPts(sp.grade), Math.max(1, Math.round(STAGES[steps].min * scale)));
       if (v > (Number(S.dexMax[id]) || 0)) S.dexMax[id] = v;
-      (S.slots || []).forEach(function(x){ if (x && x.type === 'pokemon' && x.id === id && (x.intimacy || 0) < v) x.intimacy = v; });
+      (S.slots || []).forEach(function(x){ if (x && x.type === 'pokemon' && x.id === id && (x.intimacy || 0) < v){ x.intimacy = v; if (isShinyMon(x)) bumpDexMax(x); } });
       return true;
     };
     let guard = 0;
