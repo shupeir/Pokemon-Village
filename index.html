@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
@@ -29,6 +30,7 @@
 <style>
 /* ── 포켓몬 빌리지 : pixel wood-framed UI (concept-matched) ── */
 :root{
+  color-scheme: light only; -webkit-color-scheme: light only; forced-color-adjust: none;
   --wood-1:#D9A061; --wood-2:#B97F45; --wood-3:#8E5A2C; --wood-4:#4A2A12; --wood-5:#2E1A08;
   --teal:#2F6A67; --teal-2:#275A57;
   --paper:#F8E8C4; --paper-2:#EFD9AC; --paper-line:#C9A46B;
@@ -45,7 +47,7 @@
 }
 
 *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-html,body{ margin:0; padding:0; touch-action:manipulation; }
+html,body{ margin:0; padding:0; touch-action:manipulation; color-scheme: light only; -webkit-color-scheme: light only; forced-color-adjust: none; }
 html{ background:var(--bg-2); }
 body{
   min-height:100vh; min-height:100dvh;
@@ -462,10 +464,16 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 }
 @keyframes readyPulse{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.08) } }
 .slot-ribbon{
-  position:absolute; top:3px; left:3px; display:inline-flex; align-items:center; gap:2px;
-  font-family:'Jua','Pretendard',sans-serif; font-size:11px; font-weight:400; padding:1px 5px; border-radius:3px; color:#fff;
-  border:1.5px solid rgba(40,20,5,.6); line-height:1.3; z-index:3;
+  position:absolute; top:3px; left:3px; display:inline-flex; align-items:center; justify-content:center; gap:2px;
+  font-family:'Jua','Pretendard',sans-serif; font-size:11px; font-weight:400; padding:2px 5px; border-radius:3px; color:#fff;
+  border:1.5px solid rgba(40,20,5,.6); line-height:1; z-index:3;
 }
+/* ★ 대표 · ♥ 완료 칩 글자: line-height 1 기준으로 글리프 잉크가 칩 정중앙에 오도록 미세 보정 (dpr4 픽셀 실측)
+   · 10px 글자(내 포켓몬 카드·상세 팝업 ★ 대표, ♥ 완료): translateY 0.75px
+   · v30b: ★ 대표 칩 폭을 ♥ 완료 칩(40px)과 같게 줄이면서(별 10px·패딩 4px) 글자 좌우 보정을 -0.75px 로 통일 */
+.slot-ribbon .ribbon-tx{ display:block; line-height:1; flex:0 0 auto; transform:translateY(0.75px); }
+.mon-info .c-name .slot-ribbon.partner .ribbon-tx{ transform:translate(-0.75px, 0.75px); }
+.detail-name .slot-ribbon.partner .ribbon-tx{ transform:translate(-0.75px, 0.75px); }
 .slot-ribbon.partner{ background:linear-gradient(180deg,#FFD75A,#E8A400); color:#4A2A12; }
 /* 홈 3×3 슬롯 좌상단 태그 그룹 — 대표(★)·호감도 MAX 완료(♥) 정사각형 칩을 나란히.
    모양(크기·테두리·radius·폰트)은 ★ 대표 카드(ribbon)와 같게 두고 색만 골드/로즈로 구분한다 */
@@ -475,8 +483,9 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
   width:18px; height:18px; padding:0; gap:0; font-size:11px; line-height:1;
 }
 .slot-tags .slot-ribbon > svg{ display:block; width:12px; height:12px; flex:0 0 auto; }
-/* ♥ MAX 완료 칩 하트는 홈 [★] 글리프보다 30% 작게(12px→8px = 67%, 정수 px로 깔끔하게) */
-.slot-tags .slot-ribbon.slot-maxdone > svg{ width:8px; height:8px; }
+/* ♥ MAX 완료 칩 하트: v30에서 8px→9.25px(박스 10px · viewBox 0.4 0.4 11.2 11.2)로 아주 살짝 확대.
+   박스를 짝수 10px로 두어 18px 칩 안에서 정수 오프셋(4px)로 중앙 스냅된다 */
+.slot-tags .slot-ribbon.slot-maxdone > svg{ width:10px; height:10px; }
 /* 호감도 MAX 완료 정사각 하트 칩 — 맑은 핑크 칠 + 위→아래 딸기우유 그라데이션 (★ 대표 골드 칩과 같은 입체감) */
 .slot-ribbon.slot-maxdone{
   background:linear-gradient(180deg, #FFF5F9 0%, #FFD4E6 100%); color:#B01E54; border-color:#E04880;
@@ -592,15 +601,22 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .mon-sprite .px-sprite{ width:100%; height:auto; display:block; filter: drop-shadow(0 3px 0 rgba(60,35,12,.25)); animation: idleBob 2.6s ease-in-out infinite; }
 .mon-info{ flex:1 1 auto; min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:2px; text-align:left; }
 .mon-info .c-name{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; font-family:'Jua','Pretendard',sans-serif; font-size:19px; font-weight:400; color:#4A2A12; line-height:1.15; }
-.mon-info .c-name .slot-ribbon.partner{ position:static; font-size:10px; padding:1px 5px; }
+.mon-info .c-name .slot-ribbon.partner{ position:static; font-size:10px; padding:2px 4px; min-height:18px; }
+/* v30b: ★ 대표 칩 폭을 ♥ 완료 칩(.c-maxdone, 40px×18px)과 같게 — 별 SVG 12px → 10px · 좌우 패딩 5px → 4px · 최소높이 18px
+   (별 9px·패딩 4.5px 도 폭 40px 이지만, 별 잉크가 작아져 글자 간격이 ♥ 완료보다 좁아지고 9px 홀수 박스가 ±0.5px 스냅되므로 10px·4px 채택) */
+.mon-info .c-name .slot-ribbon.partner > svg,
+.detail-name .slot-ribbon.partner > svg{ display:block; width:10px; height:10px; flex:0 0 auto; }
+.detail-name .slot-ribbon.partner{ font-size:10px; padding:2px 4px; min-height:18px; }
 /* 호감도 MAX 완료 칩(.c-maxdone) — 내 포켓몬 카드 · 포켓몬 상세 팝업 공통.
-   모양(폰트·패딩·radius·테두리)은 ★ 대표 칩과 같고, 색은 밝은 핑크 칩 + 핑크 하트/글자로 통일한다 */
+   모양(폰트·패딩·radius·테두리·gap)은 ★ 대표 칩과 같고, 색은 밝은 핑크 칩 + 핑크 하트/글자로 통일한다.
+   v30: gap 2px(★ 대표와 동일) · 하트 8px · inline-flex 중앙 정렬 */
 .slot-ribbon.c-maxdone{
-  position:static; flex:0 0 auto; gap:1px; white-space:nowrap;
-  font-size:10px; padding:1px 5px;
+  position:static; flex:0 0 auto; display:inline-flex; align-items:center; justify-content:center; gap:2px; white-space:nowrap; line-height:1;
+  min-height:18px;
+  font-size:10px; padding:2px 5px;
   background:linear-gradient(180deg, #FFF5F9 0%, #FFD4E6 100%); color:#B01E54; border-color:#E04880;
 }
-.slot-ribbon.c-maxdone > svg{ display:block; width:7px; height:7px; flex:0 0 auto; }
+.slot-ribbon.c-maxdone > svg{ display:block; width:8px; height:8px; flex:0 0 auto; }
 .mon-info .c-hearts-row{ display:flex; align-items:center; gap:4px; width:100%; min-width:0; flex-wrap:nowrap; }
 .mon-info .c-hearts-row .detail-hearts{ display:flex; align-items:center; gap:1px; margin-top:1px; flex:0 1 auto; min-width:0; }
 .mon-info .c-hearts-row .detail-hearts svg{ width:14px; height:14px; display:block; flex:0 1 auto; min-width:0; }
@@ -1611,7 +1627,7 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 /* 방목·박사님께 보내기 확인 팝업: 한글 본문은 게임 타이틀 폰트(Jua), 금액(G) 숫자만 Barlow Condensed 유지 */
 .modal-msg.release-msg{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
 .modal-msg.release-msg .gold{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
-/* 아이템 상세·효과 문구(부화 시간 -45분 · 상위 등급 확률 +15% 등): 타이틀 폰트(Jua), 가격 G 숫자만 Barlow Condensed 유지 */
+/* 아이템 상세·효과 문구(부화 시간 -90분 · 상위 등급 확률 +20% 등): 타이틀 폰트(Jua), 가격 G 숫자만 Barlow Condensed 유지 */
 .shop-row .r-desc,
 .item-btn .ef,
 .preview-row .pt span{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
@@ -2828,6 +2844,102 @@ body.mode-adult #btnAdminKey{ display:none; }
   .care-foot .cf-btns .btn.xs.prof-btn{ padding:5px 5px; font-size:11px; }
 }
 
+/* ── v30b: 최고의 친구(MAX) 방문 선물 — 홈 대표 포켓몬 영역 우하단 플로팅 (스프라이트 108px = 기존 54px의 2배) ── */
+.bf-visitor{ position:absolute; right:8px; bottom:10px; z-index:5; display:flex; flex-direction:column; align-items:flex-end; gap:4px; pointer-events:none; }
+.bf-bubble{ position:relative; display:grid; align-items:end; justify-items:end; animation:bfBubbleIn .25s ease-out; }
+.bf-bub{
+  grid-area:1 / 1; position:relative; display:flex; align-items:center; justify-content:center;
+  background:rgba(255,249,232,.97); border:2px solid #6B4423; color:#4A2A12;
+  box-shadow:0 2px 0 rgba(40,20,5,.35), inset 0 1px 0 #fff;
+  font-family:'Jua','Pretendard',sans-serif; text-align:center;
+}
+/* v30c: 날렵한 삼각형 꼬리 — 뭉뚝한 10×10 회전 사각형 대신 외곽선(#6B4423) + 내부 채움(#FFF9E8)을 겹친 가는 삼각형(밑변 12 · 높이 10,
+   안쪽 삼각형이 말풍선 테두리 안쪽 1px까지 올라와 밑변 이음새를 가린다). ::before=외곽선, ::after=채움. */
+.bf-bub{ --tail-w:12px; --tail-h:10px; --tail-in-w:8px; --tail-in-h:7px; }
+.bf-bub::before, .bf-bub::after{
+  content:''; position:absolute; width:0; height:0; border-style:solid; border-color:transparent; pointer-events:none;
+}
+.bf-bub::before{
+  bottom:calc(-1 * var(--tail-h));
+  border-width:var(--tail-h) calc(var(--tail-w) / 2) 0; border-top-color:#6B4423;
+}
+.bf-bub::after{
+  bottom:calc(1px - var(--tail-in-h));
+  border-width:var(--tail-in-h) calc(var(--tail-in-w) / 2) 0; border-top-color:rgba(255,249,232,.97);
+}
+/* 텍스트 말풍선: 정확히 3줄 · 상하좌우 대칭 패딩(6px 8px) · 문구 잉크는 .bf-say-tx 로 상하 정중앙 보정
+   꼬리는 스프라이트(108px) 정중앙(오른쪽에서 57px: 패딩박스 기준 right 49px + 밑변 12/2)을 가리킨다 */
+.bf-say{
+  padding:6px 8px; border-radius:11px;
+  font-size:11px; line-height:1.22; letter-spacing:-.1px; white-space:nowrap;
+  animation:bfSay 5s ease-in-out infinite;
+}
+.bf-say .bf-say-tx{ display:block; transform:translateY(2px); }
+.bf-say::before{ right:49px; }
+.bf-say::after{ right:51px; }
+/* ♥ 미니 말풍선: 텍스트 폭에 고정되지 않고 작은 정사각 라운드 박스로 싹 줄어들며 부드럽게 전환 */
+.bf-heart{
+  justify-self:end; margin-right:43px; width:28px; height:28px; padding:1.5px 0 0; border-radius:9px;
+  font-size:16px; line-height:1; color:#E84078; text-shadow:0 1px 0 #FFD4E6;
+  animation:bfHeart 5s ease-in-out infinite;
+}
+.bf-heart::before{ left:50%; margin-left:-6px; }
+.bf-heart::after{ left:50%; margin-left:-4px; }
+@keyframes bfSay{ 0%,44%{ opacity:1 } 50%,94%{ opacity:0 } 100%{ opacity:1 } }
+@keyframes bfHeart{ 0%,44%{ opacity:0; transform:scale(.72) } 50%,94%{ opacity:1; transform:scale(1) } 100%{ opacity:0; transform:scale(.72) } }
+@keyframes bfBubbleIn{ 0%{ transform:scale(.8); opacity:0 } 100%{ transform:scale(1); opacity:1 } }
+.bf-visit-btn{
+  position:relative; pointer-events:auto; padding:3px; margin:0; border:0; background:transparent; cursor:pointer;
+  border-radius:50%; display:flex; align-items:center; justify-content:center;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  filter: drop-shadow(0 3px 0 rgba(40,70,25,.32));
+  animation:bfBob 1.9s ease-in-out infinite;
+}
+.bf-visit-btn:active{ filter: drop-shadow(0 1px 0 rgba(40,70,25,.32)) brightness(1.06); }
+.bf-visit-btn .px-sprite{ width:108px; height:108px; display:block; pointer-events:none; }
+/* v30c: 투명 여백을 잘라낸 방문자 스프라이트(Canvas → dataURL <img>)를 108×108 박스에 꽉 채워 그린다 */
+img.bf-sprite{ object-fit:contain; object-position:center; image-rendering:pixelated; background:none; }
+@keyframes bfBob{ 0%,100%{ transform:translateY(0) } 50%{ transform:translateY(-5px) } }
+
+/* 최고의 친구 선물 획득 오버레이(.bf-get-overlay) — 돌 획득 오버레이와 같은 빛살·구조.
+   가운데 메인은 몬스터가 아니라 획득한 아이템 아이콘(큰 도트)을 나란히 배치.
+   v30c: 아이콘 우하단 ×N 배지 삭제 → 각 아이콘 바로 아래에 [이름 ×N] 라벨을 수직으로 붙인다. */
+.bf-get-wrap .bf-get-items{
+  position:relative; z-index:1; display:flex; align-items:flex-start; justify-content:center; gap:clamp(8px, 3vw, 14px);
+}
+.bf-get-item{ position:relative; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.egg-get-wrap .bf-get-item .ico.item-ico{
+  width:clamp(58px, 17vw, 70px); height:auto; display:block;
+  filter: drop-shadow(0 0 16px rgba(255,230,140,.9)) drop-shadow(0 3px 0 rgba(10,5,40,.5));
+  animation: eggGetPop .5s cubic-bezier(.2,1.5,.4,1) backwards;
+}
+.bf-get-item:nth-child(2) .ico.item-ico{ animation-delay:.07s; }
+.bf-get-item:nth-child(3) .ico.item-ico{ animation-delay:.14s; }
+.bf-get-label{
+  display:inline-flex; align-items:baseline; justify-content:center; gap:4px; white-space:nowrap;
+  padding:2px 9px 3px; border-radius:999px;
+  background:rgba(26,16,56,.72); border:1.5px solid rgba(255,226,122,.5);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; line-height:1.2; color:#FFF3D0; text-shadow:0 1px 0 #1A1038;
+}
+.bf-get-label .bf-get-cnt{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:15px; line-height:1.2; color:#FFE27A; }
+.bf-get-info{
+  position:absolute; left:50%; top:calc(50% + 132px); transform:translateX(-50%);
+  width:min(86vw, 336px); display:flex; flex-direction:column; align-items:center; gap:7px;
+  text-align:center; pointer-events:none;
+}
+.bf-get-title{
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:clamp(17px, 4.9vw, 21px); line-height:1.26;
+  color:#FFF6D6; text-shadow:0 2px 0 #1A1038, 0 0 12px rgba(255,230,140,.45); word-break:keep-all; text-wrap:balance;
+}
+.bf-get-friend{ color:#FFE27A; text-shadow:0 2px 0 #1A1038, 0 0 12px rgba(255,214,110,.75); }
+.bf-get-hint{ font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:13px; line-height:1.4; color:#CFC4FF; }
+
+/* v30: 도감 최고의 친구 다시 부르기 안내 */
+.dex-guide-recall{ display:inline-block; margin-top:2px; color:#B0354F; font-weight:700; }
+.dex-recall-box{ margin-top:9px; text-align:center; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; color:#4A2A12; }
+.dex-recall-note{ display:inline-block; padding:4px 10px; border-radius:8px; background:rgba(255,236,244,.85); border:1.5px solid #E04880; color:#B01E54; }
+.dex-recall-box.is-off .dex-recall-note{ background:rgba(120,120,120,.22); border-color:rgba(80,80,80,.45); color:#6B4A26; }
+
 </style>
 </head>
 <body>
@@ -3069,7 +3181,7 @@ const GRADES = {
      상점 확률표와 랜덤 알 썸네일 어디에도 노출하지 않는다. */
   prism:    { name:'프리즘', color:'#C9A8FF', base:5000, hatchMs: 12 * 3600 * 1000, hatch:{}, desc:'원하는 포켓몬 1마리를 골라 부화시키는 무지개빛 알!' }
 };
-/* 등급 순서(일반~전설 5단계). 프리즘은 여기 넣지 않는다 — rollSpeciesForEgg의 영양제(+15%) 1단계 업그레이드가
+/* 등급 순서(일반~전설 5단계). 프리즘은 여기 넣지 않는다 — rollSpeciesForEgg의 영양제(+20%) 1단계 업그레이드가
    GRADE_ORDER[gi + 1]로 오르는데, 넣으면 전설→프리즘이 15% 확률로 떠 버리기 때문이다. */
 const GRADE_ORDER = ['normal','advanced','rare','epic','legend'];
 /* 내부 알 추첨 전용 순서: 전설 다음 맨 끝에 숨은 프리즘 알 */
@@ -3085,8 +3197,8 @@ const GACHA_PREMIUM = { price:2000, weights:{ normal:0, advanced:0.50, rare:0.30
 const GACHA_PREMIUM_PROF_EXCLUDE = { normal:true, advanced:true };
 
 const ITEMS = {
-  booster: { name:'촉진제',     reduce:90, luck:0,    price:150, desc:'부화 시간 -90분' },
-  vitamin: { name:'영양제',     reduce:45, luck:0.15, price:200, desc:'부화 시간 -45분 · 상위 등급 확률 +15%' },
+  booster: { name:'촉진제',     reduce:90, luck:0,    price:250, desc:'부화 시간 -90분' },
+  vitamin: { name:'영양제',     reduce:0,  luck:0.20, price:200, desc:'상위 등급 확률 +20%' },
   blanket: { name:'포근한 이불', reduce:30, luck:0,    price:100, desc:'부화 시간 -30분' },
   feed:    { name:'먹이',       reduce:15, luck:0,    price:50,  desc:'부화 시간 -15분' }
 };
@@ -3833,8 +3945,8 @@ function heartsCompactHtml(filledCount){
    Jua 글리프의 위쪽 치우침 없이 도형 잉크 바운딩박스 중심을 viewBox(12×12) 중심에 정확히 맞췄다.
    ♥ 완료 칩도 홈 정사각 [♥] 칩과 같은 채워진 핑크 하트(#E84078)를 작게(7×7) 줄여 쓴다. */
 const CHIP_STAR_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><polygon points="6,1.25 7.38,4.6 10.99,4.88 8.23,7.23 9.09,10.75 6,8.85 2.91,10.75 3.77,7.23 1.01,4.88 4.62,4.6" fill="#4A2A12"/></svg>';
-const CHIP_HEART_SVG = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
-const CHIP_HEART_CHIP_SVG = '<svg viewBox="0 0 12 12" width="7" height="7" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
+const CHIP_HEART_SVG = '<svg viewBox="-0.25 -0.25 12.5 12.5" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
+const CHIP_HEART_CHIP_SVG = '<svg viewBox="0 0 12 12" width="8" height="8" aria-hidden="true" focusable="false"><path d="M6 11.02 C6 11.02 0.82 7.67 0.82 3.79 C0.82 2.06 2.11 0.98 3.52 0.98 C4.6 0.98 5.57 1.63 6 2.71 C6.43 1.63 7.4 0.98 8.48 0.98 C9.89 0.98 11.18 2.06 11.18 3.79 C11.18 7.67 6 11.02 6 11.02 Z" fill="#E84078"/></svg>';
 function clockSvg(){ return pixSvg(PIX_CLOCK, { O:'#4A2A12', Y:'#FFF3D6', K:'#4A2A12' }, 'clk-svg'); }
 function nestSvg(cls){
   const rows = [
@@ -3910,6 +4022,94 @@ function spriteHtml(id, cls, extraStyle, elId){
   return '<span class="px-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' style="--bg:url(sprites/sheet' + sheet + '.png);--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
 }
 
+/* ── v30c: 방문자 스프라이트 투명 여백(alpha==0) 자동 trim ──
+   원본 PNG(시트 셀 96×96 · 커스텀 #152 dataURL)는 건드리지 않고, 방문자 표시용으로만 Canvas에서
+   알파 bbox를 잘라 dataURL을 만든다(151종 + 커스텀 #152 모두 자동). 그 dataURL을 108×108 박스에
+   object-fit:contain + image-rendering:pixelated 로 꼭 채워 그린다. */
+const BF_TRIM_CELL = 96;
+const BF_TRIM_CACHE = {};     // key -> { url, w, h }
+const BF_TRIM_PENDING = {};   // key -> true (같은 종 중복 로드 방지)
+function bfTrimKey(sp){
+  if (!sp) return '';
+  const n = Number(sp.id);
+  if (n > BASE_SPECIES_MAX) return 'c' + n + ':' + String(sp.spriteDataUrl || '').length + ':' + String(sp.spriteDataUrl || '').slice(-12);
+  return 's' + n;
+}
+function bfTrimSourceUrl(sp){
+  const n = Number(sp.id);
+  if (n > BASE_SPECIES_MAX) return sp.spriteDataUrl || '';
+  return 'sprites/sheet' + (Math.floor((n - 1) / 20) + 1) + '.png';
+}
+function bfTrimImage(sp, cb){
+  const n = Number(sp.id);
+  const custom = n > BASE_SPECIES_MAX;
+  const img = new Image();
+  img.onload = function(){
+    try{
+      const sw = custom ? img.naturalWidth : BF_TRIM_CELL;
+      const sh = custom ? img.naturalHeight : BF_TRIM_CELL;
+      const sx = custom ? 0 : ((n - 1) % 5) * BF_TRIM_CELL;
+      const sy = custom ? 0 : (Math.floor(((n - 1) % 20) / 5)) * BF_TRIM_CELL;
+      if (!sw || !sh){ cb(null); return; }
+      const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+      const x = c.getContext('2d', { willReadFrequently:true });
+      x.imageSmoothingEnabled = false;
+      x.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+      const d = x.getImageData(0, 0, sw, sh).data;
+      let l = sw, t = sh, r = -1, b = -1;
+      for (let yy = 0; yy < sh; yy++){
+        const base = yy * sw * 4;
+        for (let xx = 0; xx < sw; xx++){
+          if (d[base + xx * 4 + 3] === 0) continue;
+          if (xx < l) l = xx;
+          if (xx > r) r = xx;
+          if (yy < t) t = yy;
+          if (yy > b) b = yy;
+        }
+      }
+      if (r < l || b < t){ cb(null); return; }
+      const w = r - l + 1, h = b - t + 1;
+      const out = document.createElement('canvas'); out.width = w; out.height = h;
+      const ox = out.getContext('2d'); ox.imageSmoothingEnabled = false;
+      ox.drawImage(c, l, t, w, h, 0, 0, w, h);
+      cb({ url: out.toDataURL('image/png'), w: w, h: h });
+    }catch(e){ cb(null); }
+  };
+  img.onerror = function(){ cb(null); };
+  img.src = bfTrimSourceUrl(sp);
+}
+function bfApplyTrimSprite(sp){
+  const imgEl = document.getElementById('bfSprite');
+  if (!imgEl || !sp) return;
+  const key = bfTrimKey(sp);
+  if (!key) return;
+  const setDone = function(res){
+    const cur = document.getElementById('bfSprite');
+    if (!cur || cur.getAttribute('data-trimkey') !== key) return;
+    cur.src = res.url;
+    cur.setAttribute('data-trimmed', '1');
+    cur.setAttribute('data-trim-size', res.w + 'x' + res.h);
+  };
+  if (BF_TRIM_CACHE[key]){ setDone(BF_TRIM_CACHE[key]); return; }
+  if (BF_TRIM_PENDING[key]) return;
+  BF_TRIM_PENDING[key] = true;
+  bfTrimImage(sp, function(res){
+    delete BF_TRIM_PENDING[key];
+    if (res){
+      BF_TRIM_CACHE[key] = res;
+      setDone(res);
+      return;
+    }
+    // 캔버스 픽셀을 읽을 수 없는 환경(교차 출처 등): 원본 셀 스프라이트로 대체(trim 없음 · 기존 표시 그대로)
+    const cur = document.getElementById('bfSprite');
+    if (cur && cur.getAttribute('data-trimkey') === key && cur.parentNode){
+      const box = document.createElement('span');
+      box.innerHTML = spriteHtml(sp.id, 'bf-sprite');
+      if (box.firstChild) cur.parentNode.replaceChild(box.firstChild, cur);
+    }
+  });
+}
+
 /* ───────────────────────── 상태 ───────────────────────── */
 let S = null;
 let currentTab = 'home';
@@ -3961,7 +4161,8 @@ function baseState(){
     introDone: false,
     mode: 'kid',                // 'kid'(기본 · 부모님과 함께) | 'adult'(혼자 · 어른 모드)
     adultQuests: [],            // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
-    customMons: {}              // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
+    customMons: {},             // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
+    bestFriendVisit: null       // 최고의 친구(MAX) 방문 선물 — 최대 1개만 유지 { date:'YYYY-MM-DD', slotIdx:0..4, speciesId, claimed }
   };
 }
 
@@ -4030,6 +4231,17 @@ function loadState(){
       }
     });
     s.cooldowns = (s.cooldowns && typeof s.cooldowns === 'object') ? s.cooldowns : {};
+    // 최고의 친구 방문 선물(기존 세이브에는 없음 → null로 자동 초기화 · 형식이 깨졌으면 버림)
+    (function(){
+      const v = s.bestFriendVisit;
+      if (!v || typeof v !== 'object' || typeof v.date !== 'string' || !Number.isFinite(v.slotIdx) || !Number.isFinite(v.speciesId) || typeof v.claimed !== 'boolean'){
+        s.bestFriendVisit = null;
+        return;
+      }
+      v.slotIdx = Math.max(0, Math.min(4, Math.round(v.slotIdx)));
+      v.speciesId = Number(v.speciesId);
+      if (!SP[v.speciesId]) s.bestFriendVisit = null;
+    })();
     s.professorStack = Number.isFinite(s.professorStack) ? Math.max(0, Math.min(PROF_STACK_MAX, Math.round(s.professorStack))) : 0;
     // 어른 모드 숨은 중복 스택: 예전 세이브에는 없어도 0으로 자동 초기화한다(누락·비숫자 값 방어)
     s.dupStack = Number.isFinite(s.dupStack) ? Math.max(0, Math.min(DUP_STACK_MAX, Math.round(s.dupStack))) : 0;
@@ -4079,6 +4291,112 @@ function isDexMaxDone(id){
   const sp = SP[id];
   if (!sp) return false;
   return dexBestIntimacy(id) >= gradeMaxPts(sp.grade);
+}
+
+/* ───────────────────────── 최고의 친구(MAX) 방문 선물 ─────────────────────────
+   매일 09:00 / 12:00 / 15:00 / 18:00 / 21:00 (로컬 3시간 슬롯 5회) 중 지금 슬롯에
+   S.dexMax 로 최고의 친구를 달성했지만 지금 보관소(S.slots)에 없는 종 1마리가 랜덤으로 찾아온다.
+   안 받은 선물이 있으면 교체하지 않고 그대로 두어 항상 최대 1개만 유지한다. */
+const BF_VISIT_START_H = 9;                       // 오전 9시
+const BF_VISIT_SLOTS = 5;                         // 09 / 12 / 15 / 18 / 21시
+function bfVisitSlotOf(now){
+  const d = new Date(now == null ? Date.now() : now);
+  const h = d.getHours();
+  if (h < BF_VISIT_START_H) return { date: localDateKey(d), slotIdx: -1 };
+  return { date: localDateKey(d), slotIdx: Math.min(BF_VISIT_SLOTS - 1, Math.floor((h - BF_VISIT_START_H) / 3)) };
+}
+/* 방문 후보: 최고의 친구(MAX) 달성 종 중 현재 S.slots 에 없는 종 */
+function bfVisitCandidates(){
+  if (!S || !Array.isArray(S.slots)) return [];
+  return allSpeciesList().filter(function(sp){
+    if (!sp || !isDexMaxDone(sp.id)) return false;
+    return !S.slots.some(function(x){ return x && x.type === 'pokemon' && x.id === sp.id; });
+  });
+}
+function bfVisitIsValid(v){
+  if (!v || typeof v !== 'object') return false;
+  if (!SP[v.speciesId] || !isDexMaxDone(v.speciesId)) return false;
+  return !(S.slots || []).some(function(x){ return x && x.type === 'pokemon' && x.id === v.speciesId; });
+}
+/* 게임 오픈 · tick() 마다 호출: 새 슬롯이면 방문자 1마리를 배치한다. 변화가 있으면 true */
+function bfVisitSync(now){
+  if (!S) return false;
+  const cur = bfVisitSlotOf(now);
+  let v = S.bestFriendVisit;
+  let changed = false;
+  if (v && !bfVisitIsValid(v)){ S.bestFriendVisit = v = null; changed = true; }
+  if (v && !v.claimed) return changed;                        // 아직 안 받은 선물이 있으면 교체하지 않는다 (최대 1개)
+  if (cur.slotIdx < 0) return changed;                        // 09:00 이전
+  if (v && v.date === cur.date && v.slotIdx === cur.slotIdx) return changed;   // 이번 슬롯 선물은 이미 받음
+  const pool = bfVisitCandidates();
+  if (!pool.length) return changed;                           // 후보 없음 → 방문하지 않음
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  S.bestFriendVisit = { date: cur.date, slotIdx: cur.slotIdx, speciesId: pick.id, claimed: false };
+  return true;
+}
+/* 방문 선물: 먹이·이불·영양제·촉진제 중 랜덤으로 총 1~3개 */
+const BF_GIFT_KEYS = ['feed', 'blanket', 'vitamin', 'booster'];
+function rollBestFriendGift(){
+  const total = 1 + Math.floor(Math.random() * 3);            // 1 ~ 3개
+  const got = {};
+  for (let i = 0; i < total; i++){
+    const k = BF_GIFT_KEYS[Math.floor(Math.random() * BF_GIFT_KEYS.length)];
+    got[k] = (got[k] || 0) + 1;
+  }
+  return got;
+}
+let bfGetEl = null;
+function closeBestFriendGetOverlay(){
+  if (bfGetEl){ try{ bfGetEl.remove(); }catch(e){} bfGetEl = null; }
+}
+/* 진화의 돌 획득 오버레이(openStoneGetOverlay)와 같은 풀스크린 연출 — 빛살 후광 + 가운데 메인은
+   몬스터가 아니라 획득한 아이템 아이콘(들)(큰 도트). 문구: "내 최고의 친구 {이름}의 선물을 받았어요!"
+   v30c: 아이콘 우하단 ×N 배지를 없애고, 아이템 이름×수량 칩을 각 아이콘 바로 아래에 세로로 붙인다. */
+function openBestFriendGetOverlay(speciesId, got){
+  closeBestFriendGetOverlay();
+  closeStoneGetOverlay();
+  closeEggGetOverlay();
+  const sp = SP[speciesId];
+  if (!sp) return;
+  const keys = BF_GIFT_KEYS.filter(function(k){ return got[k] > 0; });
+  const itemsHtml = keys.map(function(k){
+    return '<div class="bf-get-item" data-gift-item="' + k + '">' + ITEM_ICON[k]
+      + '<div class="bf-get-label"><span class="bf-get-name">' + ITEMS[k].name + '</span><b class="bf-get-cnt">×' + fmtNum(got[k]) + '</b></div></div>';
+  }).join('');
+  const titleText = '내 최고의 친구 ' + sp.name + '의 선물을 받았어요!';
+  const el = document.createElement('div');
+  el.className = 'egg-get-overlay bf-get-overlay';
+  el.id = 'bfGetOverlay';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('aria-label', titleText + ' 화면을 터치해 닫아요.');
+  el.innerHTML =
+    '<div class="egg-get-wrap bf-get-wrap">'
+    +   '<div class="rays"></div>'
+    +   '<div class="bf-get-items bf-get-n' + keys.length + '">' + itemsHtml + '</div>'
+    + '</div>'
+    + '<div class="bf-get-info">'
+    +   '<div class="bf-get-title" id="bfGetTitle">내 최고의 친구 <span class="bf-get-friend">' + esc(sp.name) + '</span>의 선물을 받았어요!</div>'
+    +   '<div class="bf-get-hint">화면을 터치해 닫아요.</div>'
+    + '</div>';
+  document.body.appendChild(el);
+  bfGetEl = el;
+  SFX.play('egg-normal');
+  el.addEventListener('click', function(ev){ ev.preventDefault(); closeBestFriendGetOverlay(); });
+}
+/* 홈 우하단 찾아온 최고의 친구 클릭 → 랜덤 아이템 1~3개 지급 + claimed 처리 + 오버레이 */
+function claimBestFriendVisit(){
+  const v = S && S.bestFriendVisit;
+  if (!v || v.claimed) return false;
+  const sp = SP[v.speciesId];
+  if (!sp || !bfVisitIsValid(v)){ S.bestFriendVisit = null; scheduleSave(true); renderPage(); return false; }
+  const got = rollBestFriendGift();
+  Object.keys(got).forEach(function(k){ S.inventory[k] = (S.inventory[k] || 0) + got[k]; });
+  v.claimed = true;
+  scheduleSave(true);
+  openBestFriendGetOverlay(v.speciesId, got);
+  if (currentTab === 'home' && !isModalOpen()) renderHome();
+  return true;
 }
 
 /* ───────────────────────── 사냥 상태 / 보상 ───────────────────────── */
@@ -4179,21 +4497,42 @@ function claimHunt(item){
   if (stoneDrop) openStoneGetOverlay(stoneDrop);
   return reward;
 }
-/* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤 1~6개.
-   등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아지고, 최소 개수도 단계별로 보장된다.
-   단계(0~4): 처음 본 사이 1개 · 어색한 사이 2개 · 그럭저럭 아는 사이 2개 · 친한 사이 3개 · 최고의 친구(MAX) 4개. */
+/* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤.
+   등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아지고, 개수는 단계별 확률표(v30)로 정한다.
+   단계 0·1은 1~3개, 단계 2·3·4는 2~4개. */
 const PROF_ITEM_ORDER = ['feed','blanket','vitamin','booster'];
-const PROF_REWARD_MIN = [1, 2, 2, 3, 4];
-function profRewardMinCount(stageIdx){
-  const lv = Math.min(PROF_REWARD_MIN.length - 1, Math.max(0, Math.floor(Number(stageIdx)) || 0));
-  return PROF_REWARD_MIN[lv];
+/* [1개, 2개, 3개] 는 min=1 / [2개, 3개, 4개] 는 min=2 의 가중치(확률, 합 100%) */
+const PROF_REWARD_TABLE = [
+  { min:1, max:3, probs:[0.45, 0.30, 0.25] },           // 0 처음 본 사이: 1개 45% · 2개 30% · 3개 25%
+  { min:1, max:3, probs:[1/3, 1/3, 1/3] },              // 1 어색한 사이: 1·2·3개 균등 (33.3%)
+  { min:2, max:4, probs:[0.45, 0.30, 0.25] },           // 2 그럭저럭 아는 사이: 2개 45% · 3개 30% · 4개 25%
+  { min:2, max:4, probs:[1/3, 1/3, 1/3] },              // 3 친한 사이: 2·3·4개 균등 (33.3%)
+  { min:2, max:4, probs:[0.25, 0.30, 0.45] }            // 4 최고의 친구(MAX): 2개 25% · 3개 30% · 4개 45%
+];
+function profRewardStage(stageIdx){
+  return Math.min(PROF_REWARD_TABLE.length - 1, Math.max(0, Math.floor(Number(stageIdx)) || 0));
+}
+function profRewardRange(stageIdx){
+  const t = PROF_REWARD_TABLE[profRewardStage(stageIdx)];
+  return { min: t.min, max: t.max };
+}
+function profRewardMinCount(stageIdx){ return profRewardRange(stageIdx).min; }
+function profRewardMaxCount(stageIdx){ return profRewardRange(stageIdx).max; }
+function rollProfessorRewardCount(stageIdx){
+  const t = PROF_REWARD_TABLE[profRewardStage(stageIdx)];
+  const r = Math.random();
+  let acc = 0;
+  for (let i = 0; i < t.probs.length; i++){
+    acc += t.probs[i];
+    if (r < acc) return t.min + i;
+  }
+  return t.max;
 }
 function rollProfessorReward(sp, stageIdx){
   const gIdx = Math.max(0, GRADE_ORDER.indexOf(sp.grade));
   const lv = Math.max(0, stageIdx);
   const power = gIdx + lv;
-  const minCount = profRewardMinCount(stageIdx);
-  const count = randInt(minCount, 6);        // 단계별 최소~6개
+  const count = rollProfessorRewardCount(stageIdx);   // 단계별 확률표(1~3개 / 2~4개)
   const weights = [
     Math.max(6, 44 - power * 4),
     24 + power,
@@ -4647,6 +4986,20 @@ function renderHome(){
   const veils = '<div class="scene-shade" aria-hidden="true"></div>';
   const bgBtn = '<button type="button" class="scene-pick-btn" id="scenePickBtn" data-act="bg-pick" aria-label="홈 배경 선택" title="홈 배경 선택"><span class="scene-pick-ico">' + ICON.frame + '</span></button>';
   const sceneOpen = '<div class="scene home-hero" id="scene" data-bg-key="' + bg.key + '" data-bg-type="' + esc(bg.type) + '" data-bg-auto="' + (bg.auto ? '1' : '0') + '"' + (bgChanged ? ' style="background-image:url(\'' + prevFile + '\')"' : '') + '>';
+  // 최고의 친구(MAX) 방문 선물: 홈 대표 포켓몬 영역 우하단에 작게 플로팅 + 말풍선(안내문 ↔ ♥ 교대)
+  const bfv = (S.bestFriendVisit && !S.bestFriendVisit.claimed && bfVisitIsValid(S.bestFriendVisit)) ? S.bestFriendVisit : null;
+  const bfvSp = bfv ? SP[bfv.speciesId] : null;
+  const visitorHtml = bfvSp
+    ? '<div class="bf-visitor" id="bfVisitor" data-species="' + bfv.speciesId + '">'
+      +   '<div class="bf-bubble" id="bfBubble">'
+      +     '<span class="bf-bub bf-say"><span class="bf-say-tx">내 최고의 친구가<br>선물을 들고<br>찾아왔어요!</span></span>'
+      +     '<span class="bf-bub bf-heart" aria-hidden="true">♥</span>'
+      +   '</div>'
+      +   '<button type="button" class="bf-visit-btn" id="bfVisitBtn" data-act="bf-visit" aria-label="최고의 친구 ' + esc(bfvSp.name) + '가 선물을 들고 찾아왔어요. 선물 받기">'
+      +     '<img class="px-sprite bf-sprite" id="bfSprite" data-trimkey="' + esc(bfTrimKey(bfvSp)) + '" alt="" aria-hidden="true" draggable="false">'
+      +   '</button>'
+      + '</div>'
+    : '';
   let scene = '';
   if (partner){
     const si = stageInfo(partner.intimacy, sp.grade);
@@ -4662,10 +5015,12 @@ function renderHome(){
       +     spriteHtml(sp.id, 'partner-sprite')
       +   '</button>'
       + '</div>'
+      + visitorHtml
       + '</div>';
   } else {
     scene = sceneOpen + bgImg + veils + bgBtn
       + '<div class="empty-partner"><div class="msg">아직 대표 포켓몬이 없어요!</div><div class="msg">보관소의 포켓몬을 눌러 대표로 지정할 수 있어요</div></div>'
+      + visitorHtml
       + '</div>';
   }
 
@@ -4686,6 +5041,7 @@ function renderHome(){
     setTimeout(reveal, 60);
   }
   lastSceneBgFile = bg.file;
+  if (bfvSp) bfApplyTrimSprite(bfvSp);
 }
 
 /* ── 홈 배경 선택 팝업 ── */
@@ -5003,11 +5359,11 @@ function careCardHtml(item){
     + '<div class="mon-card">'
     +   '<div class="mon-sprite">' + spriteHtml(sp.id, 'care-sprite') + evoStoneSlotHtml(item) + (item.locked ? '<span class="mon-lock-badge" aria-label="잠김" title="잠김">' + LOCK_SVG_LOCKED + '</span>' : '') + '</div>'
     +   '<div class="mon-info">'
-    +     '<div class="c-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
+    +     '<div class="c-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
     +     '<div class="c-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
     +     '<div class="detail-chips c-chips"><span class="c-grade">' + gradeChip(sp.grade) + '</span>' + typeChips(sp) + '</div>'
     +     '<div class="c-stage" data-care-stage>' + si.stage.name + '</div>'
-    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '완료</span>' : '') + '</div>'
+    +     '<div class="c-hearts-row"><div class="detail-hearts" data-care-hearts>' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="care">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
     +     '<div class="c-pts" data-care-pts>' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
     +     '<div class="c-next">' + nextStageText(item, si) + '</div>'
     +     '<div class="intimacy-bar" style="width:100%"><i class="c-bar-fill" data-care-fill style="width:' + si.pct + '%"></i></div>'
@@ -5088,7 +5444,7 @@ function renderCare(){
     return '<button type="button" class="item-btn' + (n ? '' : ' zero') + '" data-act="use-item" data-item="' + k + '" aria-label="' + it.name + ' 사용 (보유 ' + fmtNum(n) + '개)">'
       + ITEM_ICON[k]
       + '<span class="nm">' + it.name + '</span>'
-      + '<span class="ef">-' + fmtNum(it.reduce) + '분' + (it.luck ? ' · 행운+15%' : '') + '</span>'
+      + '<span class="ef">' + (it.reduce > 0 ? '-' + fmtNum(it.reduce) + '분' : '') + (it.reduce > 0 && it.luck ? ' · ' : '') + (it.luck ? '행운+' + Math.round(it.luck * 100) + '%' : '') + '</span>'
       + '<span class="cnt">×' + fmtNum(n) + '</span></button>';
   }).join('');
 
@@ -5136,15 +5492,18 @@ function applyItemToEgg(key, egg){
   const it = ITEMS[key];
   S.inventory[key] = Math.max(0, (S.inventory[key] || 0) - 1);
   const now = Date.now();
-  egg.endsAt = Math.max(now, egg.endsAt - it.reduce * 60000);
+  if (it.reduce > 0) egg.endsAt = Math.max(now, egg.endsAt - it.reduce * 60000);
   if (it.luck) egg.luck = Math.min(0.60, (egg.luck || 0) + it.luck);
   const rem = egg.endsAt - now;
   if (rem <= 0) readyNotified.add(egg.uid);
   scheduleSave(true);
   if (currentTab === 'care') renderCare(); else renderAll();
-  showToast(it.name + ' 사용! 부화 시간 -' + fmtNum(it.reduce) + '분' + (it.luck ? ' · 상위 등급 확률 +15%' : '') + ' · 남은 ' + fmtTime(rem), 'good');
+  const eff = [];
+  if (it.reduce > 0) eff.push('부화 시간 -' + fmtNum(it.reduce) + '분');
+  if (it.luck) eff.push('상위 등급 확률 +' + Math.round(it.luck * 100) + '%');
+  showToast(it.name + ' 사용! ' + eff.join(' · ') + ' · 남은 ' + fmtTime(rem), 'good');
   const inc = document.getElementById('incubator');
-  if (inc){ const r = inc.getBoundingClientRect(); spawnFloat(inc, r.width / 2, r.height * 0.32, '-' + fmtNum(it.reduce) + '분'); }
+  if (inc && it.reduce > 0){ const r = inc.getBoundingClientRect(); spawnFloat(inc, r.width / 2, r.height * 0.32, '-' + fmtNum(it.reduce) + '분'); }
 }
 
 function doCare(kind, uid){
@@ -5891,8 +6250,8 @@ function renderDex(){
 
   const dexComplete = ownedIds.length >= total;
   const dexGuide = dexComplete
-    ? '<div class="dex-guide dex-guide-complete">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!</div>'
-    : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!</div>';
+    ? '<div class="dex-guide dex-guide-complete">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>' + fmtNum(total) + '마리 모든 포켓몬과 만났어요! 대단해요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>'
+    : '<div class="dex-guide">지금까지 만난 포켓몬 친구들의 도감 목록이에요.<br>벌써 <b>' + fmtNum(ownedIds.length) + '</b>마리를 만났어요!<br><span class="dex-guide-recall">최고의 친구는 언제든 다시 부를 수 있어요!</span></div>';
 
   el.innerHTML = badgeCaseHtml(badgeScore())
     + '<div class="panel">'
@@ -5908,6 +6267,42 @@ function renderDex(){
     + '</div>';
   renderNav();   // 받을 수 있는 뱃지 개수(하단 업적 탭 배지) 최신화
 }
+/* 최고의 친구(MAX) 다시 부르기 — 도감 상세 팝업 하단 버튼.
+   비용은 그 포켓몬의 최고의 친구(MAX) 단계 방목 비용(releaseValue(등급 최대 호감도))과 같고,
+   호감도 MAX 상태의 새 개체로 S.slots 에 추가된다. 이미 보유·만석·골드 부족이면 비활성. */
+function dexRecallInfo(id){
+  const sp = SP[id];
+  const maxed = !!sp && isDexMaxDone(id);
+  const cost = sp ? releaseValue(sp, gradeMaxPts(sp.grade)) : 0;
+  const owned = !!sp && (S.slots || []).some(function(x){ return x && x.type === 'pokemon' && x.id === sp.id; });
+  const full = firstEmptySlot() < 0;
+  const poor = S.coins < cost;
+  let reason = '';
+  if (!maxed) reason = '';
+  else if (owned) reason = '이미 마을에 있어요';
+  else if (full) reason = '빈자리가 없어요';
+  else if (poor) reason = '골드가 부족해요';
+  return { maxed: maxed, cost: cost, owned: owned, full: full, poor: poor, ok: maxed && !reason, reason: reason };
+}
+function recallBestFriend(id){
+  const sp = SP[id];
+  if (!sp) return false;
+  const info = dexRecallInfo(id);
+  if (!info.ok) return false;
+  if (!spend(info.cost)) return false;
+  const item = { type:'pokemon', uid: uid(), id: sp.id, intimacy: gradeMaxPts(sp.grade), partner:false, bornAt: Date.now(), locked:false, pokeDay:'', pokeToday:0 };
+  if (!placeInSlot(item)){
+    S.coins += info.cost; updateHeader(true);
+    showToast('빈자리가 없어요', 'bad');
+    return false;
+  }
+  bumpDexMax(item);
+  scheduleSave(true);
+  closeModal();
+  showToast('최고의 친구 ' + sp.name + josa(sp.name, '을', '를') + ' 다시 불렀어요! 호감도 MAX', 'good');
+  renderAll();
+  return true;
+}
 function openDexInfo(id){
   const sp = SP[id];
   if (!sp) return;
@@ -5915,16 +6310,28 @@ function openDexInfo(id){
   const si = stageInfo(best, sp.grade);
   let dateStr = '';
   try{ dateStr = new Date(S.dex[id]).toLocaleDateString('ko-KR'); }catch(e){}
+  const rc = dexRecallInfo(id);
+  const actions = [];
+  if (rc.maxed){
+    actions.push({ label:'부르기 (' + fmtNum(rc.cost) + ' G)', cls:'primary dex-recall-btn', fn:function(){ recallBestFriend(id); }, disabled: !rc.ok });
+  }
+  actions.push({ label:'닫기', cls:'', fn:function(){ closeModal(); } });
+  const recallBox = rc.maxed
+    ? '<div class="dex-recall-box' + (rc.ok ? '' : ' is-off') + '" data-recall-box data-recall-reason="' + esc(rc.reason) + '">'
+      + '<span class="dex-recall-note" data-recall-note>' + (rc.ok ? '호감도 MAX(최고의 친구) 상태로 마을에 합류해요' : esc(rc.reason)) + '</span>'
+      + '</div>'
+    : '';
   showModal({
     title: '도감 정보',
-    modalClass: 'dex-info-modal',
+    modalClass: 'dex-info-modal' + (rc.maxed ? ' has-recall' : ''),
     body: '<div class="detail-top">'
       + '<div class="detail-sprite">' + spriteHtml(id, 'detail-poke') + '</div>'
       + '<div class="detail-info"><div class="detail-name">' + esc(sp.name) + '</div><div class="detail-no">No.' + pad3(id) + ' · ' + GRADES[sp.grade].name + '</div>'
       + '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       + '<div class="dex-best"><span class="dex-best-lb">최고 호감도</span><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div><span class="dex-best-stage">' + si.stage.name + '</span></div>'
-      + '<div class="detail-pts" style="font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.55">첫 만남 ' + esc(dateStr) + '</div></div></div>',
-    actions: [{ label:'닫기', cls:'', fn:function(){ closeModal(); } }]
+      + '<div class="detail-pts" style="font-family:Pretendard,sans-serif;font-size:11.5px;line-height:1.55">첫 만남 ' + esc(dateStr) + '</div></div></div>'
+      + recallBox,
+    actions: actions
   });
 }
 
@@ -5978,13 +6385,13 @@ function openDetail(uid){
       + '<div class="detail-sprite">' + spriteHtml(sp.id, 'detail-poke') + evoStoneSlotHtml(item) + '</div>'
       + '<div class="detail-info">'
       +   '<div class="detail-name-row">'
-      +     '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">★ 대표</span>' : '') + '</div>'
+      +     '<div class="detail-name">' + esc(sp.name) + (isPartner ? ' <span class="slot-ribbon partner" style="position:static">' + CHIP_STAR_SVG + '<span class="ribbon-tx">대표</span></span>' : '') + '</div>'
       +     '<button type="button" class="detail-lock-btn' + (locked ? ' on' : '') + '" id="detailLockBtn" data-act="detail-lock" data-uid="' + uid + '" aria-label="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '" aria-pressed="' + (locked ? 'true' : 'false') + '" title="' + (locked ? '자물쇠 풀기' : '자물쇠 잠그기') + '"><span class="detail-lock-knob">' + (locked ? LOCK_SVG_LOCKED : LOCK_SVG_OPEN) + '</span></button>'
       +   '</div>'
       +   '<div class="detail-no">No.' + pad3(sp.id) + ' · ' + GRADES[sp.grade].name + ' · Lv.' + (si.idx + 1) + '</div>'
       +   '<div class="detail-chips">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       +   '<div class="detail-stage">' + si.stage.name + '</div>'
-      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '완료</span>' : '') + '</div>'
+      +   '<div class="detail-hearts-row"><div class="detail-hearts">' + heartsHtml(si.idx + 1) + '</div>' + (isDexMaxDone(item.id) ? '<span class="slot-ribbon c-maxdone" data-maxdone="detail">' + CHIP_HEART_CHIP_SVG + '<span class="ribbon-tx">완료</span></span>' : '') + '</div>'
       +   '<div class="detail-pts">' + fmtNum(ptsShow) + ' / ' + fmtNum(maxPts) + (ptsShow >= maxPts ? ' MAX' : '') + '</div>'
       +   '<div class="detail-next">' + nextStageText(item, si) + '</div>'
       +   '<div class="intimacy-bar detail-bar" style="width:100%"><i style="width:' + si.pct + '%"></i></div>'
@@ -5993,7 +6400,7 @@ function openDetail(uid){
       + (item.huntUntil ? huntBannerHtml(item, now) : '')
       + '<div class="reward-box">'
       +   '<div class="reward-cell"><span class="lb">방목하면</span><span class="val">' + ICON.coin + ' ' + fmtNum(rel) + ' G</span><span class="multi">기본 ' + fmtNum(GRADES[sp.grade].base) + 'G × ' + si.mult.toFixed(1) + '배</span></div>'
-      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 ' + profRewardMinCount(si.idx) + '~6개</span></div>'
+      +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 ' + profRewardMinCount(si.idx) + '~' + profRewardMaxCount(si.idx) + '개</span></div>'
       + '</div>'
       + '<div class="detail-note">' + detailNoteOf(item) + '</div>',
     actions: actions
@@ -6100,7 +6507,8 @@ function confirmRelease(idx, mode){
   const stoneWarn = heldStone ? '<br><span class="evo-lost-warn">보유 중인 ' + evoStoneName(heldStone) + '도 함께 사라져요!</span>' : '';
   if (isProf){
     const minReward = profRewardMinCount(stageInfo(item.intimacy, sp.grade).idx);
-    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 ' + minReward + '~6개</b>를 받아요!' + stoneWarn;
+    const maxReward = profRewardMaxCount(stageInfo(item.intimacy, sp.grade).idx);
+    const msg = '<b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '을', '를') + ' 오박사님 연구소로 보낼까요?<br>보답으로 먹이·포근한 이불·영양제·촉진제 중 <b>랜덤 아이템 ' + minReward + '~' + maxReward + '개</b>를 받아요!' + stoneWarn;
     confirmModal('오박사님께 보내볼까요?', '<div class="modal-msg release-msg">' + msg + '</div>', '보내기', function(){
       removePokemon(idx, 'prof');
     }, { okClass:'green' });
@@ -7115,6 +7523,7 @@ function openDevMenu(){
       + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-hunt-done"><b>6. 사냥 즉시 완료</b><small>사냥 중인 모든 포켓몬의 남은 시간을 건너뛰어 바로 사냥 보상을 받을 수 있게 해요</small></button>'
       + '<button type="button" class="btn blue wide dev-menu-btn" data-act="dev-spawn"><b>7. 특정 몬스터 소환</b><small>도감 번호나 이름으로 찾아 마을에 바로 데려와요</small></button>'
       + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-prism-egg"><b>8. 프리즘 알 지급</b><small>빈자리에 프리즘 알 1개를 바로 넣어요 (12시간 · 원하는 포켓몬 지정)</small></button>'
+      + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-bf-visit"><b>9. 최고의 친구 선물 방문</b><small>최고의 친구 1마리를 지금 바로 홈에 불러요</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -7207,6 +7616,21 @@ function devGivePrismEgg(){
   scheduleSave(true);
   renderAll();
   openEggGetOverlay('prism');
+}
+/* 개발자 도구 9. 최고의 친구 선물 방문 — 지금 홈에 방문자 1마리를 바로 불러온다.
+   후보 = bfVisitCandidates()(최고의 친구 MAX 달성 · 현재 S.slots 에 없는 종) 중 랜덤 1마리.
+   개발자 테스트용이라 아직 안 받은 선물이 있어도 새 친구로 즉시 교체·갱신한다. */
+function devSpawnBestFriendVisit(){
+  if (!devMode || !S || introSaveLocked) return;
+  const pool = bfVisitCandidates();
+  if (!pool.length){ showToast('방문할 최고의 친구가 없어요!'); return; }
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  const cur = bfVisitSlotOf(Date.now());
+  S.bestFriendVisit = { date: cur.date, slotIdx: Math.max(0, cur.slotIdx), speciesId: pick.id, claimed: false };
+  scheduleSave(true);
+  switchTab('home');
+  renderAll();
+  showToast(pick.name + josa(pick.name, '이', '가') + ' 선물을 들고 찾아왔어요!', 'good');
 }
 /* 개발자 도구 7. 특정 몬스터 소환 — 도감 번호(1~151)나 이름으로 찾아 151종 그리드에서 바로 소환 */
 function devSpawnInfoText(){
@@ -7742,6 +8166,11 @@ function tick(){
       needsRender = true;
     }
   }
+  // 최고의 친구(MAX) 방문 선물: 09/12/15/18/21시 슬롯이 바뀌면 새 방문자 1마리를 배치 (안 받은 선물은 유지 · 최대 1개)
+  if (!introSaveLocked && bfVisitSync(now)){
+    scheduleSave(true);
+    if (currentTab === 'home' && !isModalOpen()) needsRender = true;
+  }
   // 사냥 시간 종료 감지: 자동 완료·보상 지급은 하지 않고 '사냥 보상 받기' 버튼 표시로만 전환한다.
   // DOM의 [data-hunt-banner](숨은 탭의 낡은 배너 포함)가 아니라 저장 상태로 진짜 전이를 찾고,
   // 사냥 중 → 완료로 바뀐 그 순간에 딱 1번만 화면을 갱신한다.
@@ -7860,6 +8289,7 @@ function onDocClick(ev){
       if (mactAct === 'dev-spawn'){ if (devMode){ closeModal(); openDevSpawnModal(); } return; }
       if (mactAct === 'dev-spawn-pick'){ if (devMode) devSpawnSpecies(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-prism-egg'){ if (devMode){ closeModal(); devGivePrismEgg(); } return; }
+      if (mactAct === 'dev-bf-visit'){ if (devMode){ closeModal(); devSpawnBestFriendVisit(); } return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
     }
@@ -7881,6 +8311,7 @@ function onDocClick(ev){
       break;
     }
     case 'poke': onPoke(ev); break;
+    case 'bf-visit': claimBestFriendVisit(); break;
     case 'slot': {
       const a = findSlotIndex(t.dataset.uid);
       if (a < 0) break;
@@ -7942,7 +8373,7 @@ function onDocClickSfx(ev){
   if (el.id === 'btnSfx') return;
   if (el.closest && el.closest('.egg-get-overlay')) return;
   const act = (el.dataset && el.dataset.act) || '';
-  if (act === 'poke' || act === 'care' || act === 'hatch' || act === 'buy-gacha' || act === 'buy-gacha-premium' || act === 'badge-tap') return;
+  if (act === 'poke' || act === 'care' || act === 'hatch' || act === 'buy-gacha' || act === 'buy-gacha-premium' || act === 'badge-tap' || act === 'bf-visit') return;
   if (el.classList && el.classList.contains('evo-confirm')) return;   // 진화하기: 연출 시작~교체 전까지 조용해야 하고 완료 효과음은 교체 뒤에 직접 재생한다
   SFX.play('btn-confirm');
 }
@@ -8353,6 +8784,10 @@ function init(){
     ensureMissionLog();
     lastDailyCheckDay = localDateKey();
     if (resetDailyState()){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+    }
+    // 게임 오픈 시 최고의 친구(MAX) 방문 선물 배치 (09~24시 슬롯 · 최대 1개 · 후보 없으면 없음)
+    if (bfVisitSync()){
       try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
     }
   } else {
