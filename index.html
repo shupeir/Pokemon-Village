@@ -3161,6 +3161,7 @@ const SPECIES=[{"id":1,"name":"이상해씨","types":["풀","독"],"grade":"adva
 
 /* ───────────────────────── 기본 상수 ───────────────────────── */
 const STORAGE_KEY = 'pokemon-dot-garden-v1';
+const RESTORE_SAVE_MAX_BYTES = 900 * 1024;   // 관리자 '저장 데이터 이전/복원' — Firestore 명령 문서 1MiB 한도 보호(900KB 초과 거부)
 const EGG_MS = 6 * 60 * 60 * 1000;           // 예전 알 최대 6시간 (마이그레이션 호환용)
 const MAX_PTS = 500;                          // 친밀도 최대치 기준값 (희귀 등급 = 100%)
 const START_COINS = 500;                      // 기존 세이브의 누락된 금화 복구용 기본값
@@ -8145,6 +8146,57 @@ function applyExternalCommand(command){
     startIntro('onboarding');
     emitExternalSave(true);   // 초기화된 빈 상태를 바로 반영
     return { ok:true, message:'저장 데이터 초기화' };
+  }
+  /* ── 저장 데이터 이전 / 복원 (관리자 페이지 '저장 데이터 이전 / 복원') ──
+     params.saveJson(문자열) 또는 params.data(객체)로 받은 세이브 JSON 을 검증한 뒤
+     기존 localStorage 세이브를 통째로 덮어쓴다. 잘못된 JSON 이면 기존 저장값을 그대로 보존한다. */
+  if (type === 'restoreSave'){
+    const pl = (p.payload && typeof p.payload === 'object' && !Array.isArray(p.payload)) ? Object.assign({}, p, p.payload) : p;
+    let raw = null, obj = null;
+    if (typeof pl.saveJson === 'string') raw = pl.saveJson;
+    else if (typeof command.saveJson === 'string') raw = command.saveJson;
+    else if (pl.data && typeof pl.data === 'object' && !Array.isArray(pl.data)) obj = pl.data;
+    if (raw == null && !obj) return { ok:false, message:'복원할 저장 데이터가 없어요' };
+    if (raw != null){
+      let rawBytes = 0;
+      try{ rawBytes = new Blob([raw]).size; }catch(e){ rawBytes = raw.length; }
+      if (rawBytes > RESTORE_SAVE_MAX_BYTES) return { ok:false, message:'저장 데이터가 너무 커요 (최대 900KB)' };
+      try{ obj = JSON.parse(raw); }catch(e){ return { ok:false, message:'저장 데이터 JSON 형식이 올바르지 않아요' }; }
+    }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok:false, message:'저장 데이터 형식이 아니에요' };
+    const hasSaveKey = ('coins' in obj) || ('gold' in obj) || ('slots' in obj) || ('dex' in obj);
+    if (!hasSaveKey) return { ok:false, message:'저장 데이터 형식이 아니에요 (골드·슬롯·도감 정보 없음)' };
+    if (!Array.isArray(obj.slots)) return { ok:false, message:'저장 데이터에 슬롯(slots) 배열이 없어요' };
+    if (obj.coins == null && obj.gold != null) obj.coins = Number(obj.gold);
+    let compact;
+    try{ compact = JSON.stringify(obj); }catch(e){ return { ok:false, message:'저장 데이터를 정리하지 못했어요' }; }
+    let compactBytes = 0;
+    try{ compactBytes = new Blob([compact]).size; }catch(e){ compactBytes = compact.length; }
+    if (compactBytes > RESTORE_SAVE_MAX_BYTES) return { ok:false, message:'저장 데이터가 너무 커요 (최대 900KB)' };
+    let prevRaw = null;
+    try{ prevRaw = localStorage.getItem(STORAGE_KEY); }catch(e){}
+    let next = null;
+    try{
+      localStorage.setItem(STORAGE_KEY, compact);
+      next = loadState();
+    }catch(e){ next = null; }
+    if (!next){
+      // 검증을 통과하지 못한 데이터는 기존 저장값을 그대로 되돌린다
+      try{ if (prevRaw == null) localStorage.removeItem(STORAGE_KEY); else localStorage.setItem(STORAGE_KEY, prevRaw); }catch(e){}
+      return { ok:false, message:'저장 데이터를 읽지 못해 기존 데이터를 유지했어요' };
+    }
+    S = next;
+    syncCustomSpecies();
+    selEggUid = null; dexFilter = 'all'; adminUnlocked = false;
+    closeModal();
+    readyNotified.clear();
+    syncHuntDoneSeen();
+    renderAll(); updateHeader(true);
+    try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+    emitExternalSave(true);
+    showToast('저장 데이터를 복원했어요! 새로고침해요.', 'good');
+    setTimeout(function(){ try{ location.reload(); }catch(e){} }, 1000);
+    return { ok:true, message:'저장 데이터 복원' };
   }
   return { ok:false, message:'알 수 없는 명령이에요' };
 }

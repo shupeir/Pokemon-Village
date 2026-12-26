@@ -424,6 +424,34 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .cm-actions{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; margin-top:2px; }
 .cm-note{ margin:0; font-size:11.5px; line-height:1.55; color:var(--muted2); word-break:keep-all; }
 
+/* ── 저장 데이터 이전 / 복원 ── */
+.ts-form{ display:flex; flex-direction:column; gap:7px; }
+.ts-json{
+  width:100%; min-height:92px; max-height:190px; resize:vertical; padding:9px 10px;
+  background:#102420; border:1.5px solid var(--line); border-radius:10px;
+  color:#CDE7D8; font-family:var(--font-mono); font-size:11.5px; line-height:1.5; outline:none;
+  transition:border-color .15s, box-shadow .15s; word-break:break-all;
+}
+.ts-json::placeholder{ color:#5B776C; font-family:var(--font-body); font-size:12.5px; }
+.ts-json:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
+.ts-actions{ display:grid; grid-template-columns:1fr; gap:6px; margin-top:2px; }
+.ts-actions .btn{ min-height:44px; }
+.ts-actions #tsSend{ font-family:var(--font-title); font-size:14.5px; font-weight:400; letter-spacing:.01em; }
+.ts-summary{
+  display:flex; flex-direction:column; gap:4px; padding:9px 10px; border-radius:10px;
+  background:rgba(0,0,0,.2); border:1px dashed var(--line); font-size:12px; color:var(--muted); line-height:1.55;
+}
+.ts-summary .ts-summary-empty{ color:var(--muted2); }
+.ts-summary.ok{ border-color:rgba(93,187,71,.5); border-style:solid; }
+.ts-summary.err{ border-color:rgba(224,86,63,.55); border-style:solid; background:rgba(224,86,63,.1); color:#FFC7BA; word-break:keep-all; }
+.ts-summary .ts-title{ font-weight:700; color:var(--cream); }
+.ts-summary.ok .ts-title{ color:#9BE58A; }
+.ts-summary.err .ts-title{ color:#FF8A73; }
+.ts-summary .ts-row{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+.ts-summary .ts-row span{ color:var(--muted); white-space:nowrap; }
+.ts-summary .ts-row b{ color:var(--cream); font-weight:700; text-align:right; word-break:break-all; }
+.ts-summary .ts-row b.num{ font-family:var(--font-num); font-size:16px; font-weight:800; color:var(--gold2); letter-spacing:.01em; }
+
 /* ── 모달 / 토스트 ── */
 .modal-root{
   position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:18px;
@@ -680,6 +708,28 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
               </div>
             </section>
 
+            <section class="dev-sec" id="transferSaveSec" aria-label="저장 데이터 이전 / 복원">
+              <h3>저장 데이터 이전 / 복원 <small>TRANSFER SAVE</small></h3>
+              <div class="ts-form">
+                <div class="cm-field">
+                  <label for="tsSource">다른 플레이어에서 가져오기 <small>(본인 제외)</small></label>
+                  <select id="tsSource" class="cm-input" aria-label="원본 플레이어 선택">
+                    <option value="">원본 플레이어를 선택하세요</option>
+                  </select>
+                </div>
+                <div class="cm-field">
+                  <label for="tsJson">또는 세이브 JSON 직접 붙여넣기 <small>(미니앱 등에서 뽑은 JSON 가능)</small></label>
+                  <textarea id="tsJson" class="ts-json" spellcheck="false" autocomplete="off" placeholder="세이브 JSON을 여기에 붙여넣으세요" aria-label="복원할 세이브 JSON"></textarea>
+                </div>
+                <div class="ts-actions">
+                  <button type="button" class="btn" id="tsCheck">미리보기 검사</button>
+                  <button type="button" class="btn red" id="tsSend">현재 플레이어에 덮어쓰기 전송</button>
+                </div>
+                <div class="ts-summary" id="tsSummary"><span class="ts-summary-empty">원본 계정을 고르거나 JSON을 붙여넣으면 골드 · 도감 · 슬롯 · 커스텀 종 · 크기를 보여줘요.</span></div>
+                <p class="cm-note">'현재 플레이어에 덮어쓰기 전송'은 이 플레이어의 기기(게임이 켜져 있을 때)에서 기존 저장 데이터를 모두 덮어쓰고 새로고침해요. 900KB를 넘는 JSON은 전송할 수 없어요.</p>
+              </div>
+            </section>
+
             <section class="dev-sec">
               <h3>명령 기록 <small>COMMANDS</small> <span class="sec-count" id="cmdCount"></span></h3>
               <div class="cmd-history" id="cmdHistory"><div class="cmd-empty">아직 보낸 명령이 없어요.</div></div>
@@ -746,6 +796,9 @@ var goldInput = $('goldInput'), goldApply = $('goldApply');
 var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $('spawnSprite'), spawnName = $('spawnName');
 var viewSaveBtn = $('viewSaveBtn'), resetSaveBtn = $('resetSaveBtn'), deletePlayerBtn = $('deletePlayerBtn');
 var cmdHistory = $('cmdHistory'), cmdCount = $('cmdCount');
+var tsSource = $('tsSource'), tsJson = $('tsJson'), tsCheck = $('tsCheck'), tsSend = $('tsSend'), tsSummary = $('tsSummary');
+var TS_MAX_BYTES = 900 * 1024;     // Firestore 명령 문서 1MiB 한도 보호 — 900KB 초과는 전송 중단
+var tsLastCheck = null;            // 마지막 '미리보기 검사' 결과
 var modalRoot = $('modalRoot'), toastWrap = $('toastWrap');
 var cmId = $('cmId'), cmName = $('cmName'), cmGrade = $('cmGrade'), cmTypes = $('cmTypes'), cmSprite = $('cmSprite');
 var cmPreview = $('cmPreview'), cmPreviewImg = $('cmPreviewImg'), cmMeta = $('cmMeta'), cmOwned = $('cmOwned');
@@ -819,6 +872,7 @@ function normalizePlayer(docId, d){
     totalClicks: Number(d.totalClicks) || 0,
     userAgent: d.userAgent || '기타',
     saveSnapshot: (typeof d.saveSnapshot === 'string') ? d.saveSnapshot : '',
+    save: (typeof d.save === 'string') ? d.save : '',
     updatedAt: toDate(d.updatedAt)
   };
 }
@@ -935,6 +989,8 @@ function resetViewState(){
   goldInput.value = ''; spawnInput.value = '';
   setSpawnPreview();
   cmResetForm();
+  tsReset();
+  tsRenderSources(null);
 }
 function onAuthState(user){
   if (user){
@@ -1077,6 +1133,7 @@ function updatePanel(){
   selMissions.textContent = fmtNum(p.missionsDoneCount);
   affPartnerLabel.textContent = '대표 ' + (p.partnerName || (has ? spName(p.partnerId) : '없음'));
   cmRenderOwned(p);
+  tsRenderSources(p);
   if (p.updatedAt){
     selUpdated.textContent = relTime(p.updatedAt);
     selUpdated.setAttribute('data-rel-ms', String(p.updatedAt.getTime()));
@@ -1124,6 +1181,7 @@ function cmdLabel(c){
     case 'completeAllMissions': return '숙제 전체 완료';
     case 'finishHunts': return '사냥 즉시 완료';
     case 'resetSave': return '세이브 초기화';
+    case 'restoreSave': return '저장 데이터 이전/복원' + (Number(p.bytes) > 0 ? ' (' + (Number(p.bytes) / 1024).toFixed(1) + ' KB)' : '');
     default: return c.type || '명령';
   }
 }
@@ -1158,6 +1216,7 @@ function selectPlayer(key){
   selectedKey = key || null;
   if (commandsUnsub){ try{ commandsUnsub(); }catch(e){} commandsUnsub = null; }
   commands = []; cmdError = null;
+  tsReset();
   renderPlayerList();
   updatePanel();
   renderCommands();
@@ -1353,6 +1412,140 @@ if (cmRemove) cmRemove.addEventListener('click', function(){
   confirmDialog('히든 포켓몬 해금 제거',
     '<b>' + esc(p ? p.name : '플레이어') + '</b>의 기기에서 <b>#' + id + '</b> 히든 포켓몬을 해금 목록·도감·보관소에서 지울까요?<br>되돌리려면 다시 원격 해금을 전송해야 해요.',
     '해금 제거', function(){ sendCommand('remove_custom_mon', { id: id }); });
+});
+
+/* ── 저장 데이터 이전 / 복원 ────────────────────────────── */
+function tsParseSummary(obj, compact){
+  var slots = Array.isArray(obj.slots) ? obj.slots : [];
+  var filled = slots.filter(function(x){ return !!x; }).length;
+  var dex = (obj.dex && typeof obj.dex === 'object' && !Array.isArray(obj.dex)) ? obj.dex : {};
+  var dexCount = 0;
+  Object.keys(dex).forEach(function(k){ var n = Number(k); if (Number.isInteger(n) && n >= 1 && n <= 151) dexCount += 1; });
+  var cm = (obj.customMons && typeof obj.customMons === 'object' && !Array.isArray(obj.customMons)) ? obj.customMons : {};
+  var bytes = 0;
+  try{ bytes = new Blob([compact]).size; }catch(e){ bytes = compact.length; }
+  return {
+    coins: Math.max(0, Math.round(Number(obj.coins) || 0)),
+    dex: dexCount,
+    slotsFilled: filled,
+    slotsTotal: slots.length || 9,
+    custom: Object.keys(cm).length,
+    bytes: bytes,
+    kb: (bytes / 1024).toFixed(1),
+    name: (typeof obj.playerName === 'string' && obj.playerName.trim()) ? obj.playerName.trim() : ''
+  };
+}
+function tsSummaryLine(s){
+  return fmtNum(s.coins) + ' G · 도감 ' + fmtNum(s.dex) + '/151 · 슬롯 ' + fmtNum(s.slotsFilled) + '/' + fmtNum(s.slotsTotal) + '칸 · 커스텀 ' + fmtNum(s.custom) + '종 · ' + s.kb + ' KB';
+}
+function tsAnalyze(text){
+  var raw = String(text == null ? '' : text).trim();
+  if (!raw) return { ok:false, error:'JSON을 입력해 주세요.' };
+  var obj;
+  try{ obj = JSON.parse(raw); }
+  catch(e){ return { ok:false, error:'JSON 형식이 올바르지 않아요. (' + ((e && e.message) ? e.message : 'parse error') + ')' }; }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return { ok:false, error:'세이브 데이터는 JSON 객체여야 해요.' };
+  var hasKey = ('coins' in obj) || ('gold' in obj) || ('slots' in obj) || ('dex' in obj);
+  if (!hasKey) return { ok:false, error:'세이브 데이터 형식이 아니에요. (coins · slots · dex 없음)' };
+  if (!Array.isArray(obj.slots)) return { ok:false, error:'세이브 데이터에 슬롯(slots) 배열이 없어요.' };
+  var compact;
+  try{ compact = JSON.stringify(obj); }
+  catch(e){ return { ok:false, error:'세이브 데이터를 정리하지 못했어요.' }; }
+  var bytes = 0;
+  try{ bytes = new Blob([compact]).size; }catch(e){ bytes = compact.length; }
+  var sm = tsParseSummary(obj, compact);
+  if (bytes > TS_MAX_BYTES){
+    return { ok:false, error:'JSON이 너무 커요 (' + sm.kb + ' KB > 900 KB). Firestore 명령 문서 1MB 한도 때문에 전송할 수 없어요.', summary: sm, bytes: bytes };
+  }
+  return { ok:true, obj: obj, compact: compact, bytes: bytes, summary: sm };
+}
+function tsRenderSummary(res){
+  if (!tsSummary) return;
+  if (!res){
+    tsSummary.className = 'ts-summary';
+    tsSummary.innerHTML = '<span class="ts-summary-empty">원본 계정을 고르거나 JSON을 붙여넣으면 골드 · 도감 · 슬롯 · 커스텀 종 · 크기를 보여줘요.</span>';
+    return;
+  }
+  if (!res.ok){
+    var extra = res.summary ? '<div class="ts-row"><span>크기</span><b>' + esc(res.summary.kb) + ' KB</b></div>' : '';
+    tsSummary.className = 'ts-summary err';
+    tsSummary.innerHTML = '<span class="ts-title">⚠ 검사 실패</span><span>' + esc(res.error) + '</span>' + extra;
+    return;
+  }
+  var s = res.summary;
+  tsSummary.className = 'ts-summary ok';
+  tsSummary.innerHTML = '<span class="ts-title">✓ 유효한 세이브 JSON</span>'
+    + '<div class="ts-row"><span>골드</span><b class="num">' + fmtNum(s.coins) + ' G</b></div>'
+    + '<div class="ts-row"><span>도감 수</span><b>' + fmtNum(s.dex) + ' / 151종</b></div>'
+    + '<div class="ts-row"><span>슬롯 수</span><b>' + fmtNum(s.slotsFilled) + ' / ' + fmtNum(s.slotsTotal) + '칸</b></div>'
+    + '<div class="ts-row"><span>커스텀 종 수</span><b>' + fmtNum(s.custom) + '종</b></div>'
+    + '<div class="ts-row"><span>크기</span><b>' + esc(s.kb) + ' KB</b></div>'
+    + (s.name ? '<div class="ts-row"><span>저장된 이름</span><b>' + esc(s.name) + '</b></div>' : '');
+}
+function tsRenderSources(p){
+  if (!tsSource) return;
+  var cur = tsSource.value;
+  var opts = ['<option value="">원본 플레이어를 선택하세요</option>'];
+  var keep = false;
+  players.forEach(function(pl){
+    if (p && pl.docId === p.docId) return;   // 본인 제외
+    var hasSnap = (typeof pl.saveSnapshot === 'string' && pl.saveSnapshot.length > 0) || (typeof pl.save === 'string' && pl.save.length > 0);
+    if (cur && pl.docId === cur && hasSnap) keep = true;
+    opts.push('<option value="' + esc(pl.docId) + '">' + esc(pl.name) + ' · ' + fmtNum(pl.coins) + ' G · 도감 ' + fmtNum(pl.dexCount) + '/151' + (hasSnap ? '' : ' · 스냅샷 없음') + '</option>');
+  });
+  tsSource.innerHTML = opts.join('');
+  tsSource.value = keep ? cur : '';
+}
+function tsReset(){
+  tsLastCheck = null;
+  if (tsJson) tsJson.value = '';
+  if (tsSource) tsSource.value = '';
+  tsRenderSummary(null);
+}
+if (tsSource) tsSource.addEventListener('change', function(){
+  var key = tsSource.value;
+  tsJson.value = '';
+  tsLastCheck = null;
+  if (!key){ tsRenderSummary(null); return; }
+  var src = null;
+  players.forEach(function(pl){ if (pl.docId === key) src = pl; });
+  if (!src){ tsRenderSummary({ ok:false, error:'원본 플레이어를 찾을 수 없어요.' }); return; }
+  var raw = (typeof src.saveSnapshot === 'string' && src.saveSnapshot) ? src.saveSnapshot : ((typeof src.save === 'string') ? src.save : '');
+  if (!raw){ tsRenderSummary({ ok:false, error:'원본 플레이어에는 아직 저장 스냅샷이 없어요.' }); return; }
+  tsJson.value = raw;
+  tsLastCheck = tsAnalyze(raw);
+  tsRenderSummary(tsLastCheck);
+});
+if (tsJson) tsJson.addEventListener('input', function(){
+  tsLastCheck = null;
+  if (tsSummary && tsSummary.className !== 'ts-summary') tsRenderSummary(null);
+});
+if (tsCheck) tsCheck.addEventListener('click', function(){
+  tsLastCheck = tsAnalyze(tsJson.value);
+  tsRenderSummary(tsLastCheck);
+  if (!tsLastCheck.ok) showToast('저장 데이터 검사 실패 — ' + tsLastCheck.error, true);
+  else showToast('저장 데이터 검사 통과 · ' + tsSummaryLine(tsLastCheck.summary));
+});
+if (tsSend) tsSend.addEventListener('click', function(){
+  if (!FB || !selectedKey){ showToast('플레이어를 먼저 선택해 주세요', true); return; }
+  var p = getSelectedPlayer();
+  if (!p){ showToast('선택한 플레이어를 찾을 수 없어요', true); return; }
+  var res = tsAnalyze(tsJson.value);
+  tsLastCheck = res;
+  tsRenderSummary(res);
+  if (!res.ok){ showToast('전송할 수 없어요 — ' + res.error, true); return; }
+  var line = tsSummaryLine(res.summary);
+  var srcName = '';
+  if (tsSource && tsSource.value && tsSource.value !== p.docId){
+    var sp = null;
+    players.forEach(function(pl){ if (pl.docId === tsSource.value) sp = pl; });
+    if (sp) srcName = sp.name;
+  }
+  var compact = res.compact, bytes = res.bytes;
+  confirmDialog('저장 데이터 덮어쓰기',
+    '<b>기존 저장 데이터를 모두 덮어씁니다.</b><br>대상: <b>' + esc(p.name) + '</b> / 원본: <b>' + esc(line) + '</b>' + (srcName ? ' (' + esc(srcName) + ')' : '') + '.<br>진행할까요?',
+    '덮어쓰기 전송',
+    function(){ sendCommand('restoreSave', { saveJson: compact, bytes: bytes }); });
 });
 
 goldApply.addEventListener('click', function(){
