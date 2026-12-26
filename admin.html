@@ -378,6 +378,52 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
   background:rgba(224,86,63,.13); border:1px solid rgba(224,86,63,.4); color:#FFC7BA;
 }
 
+/* ── 히든 포켓몬 원격 해금 ── */
+.cm-form{ display:flex; flex-direction:column; gap:7px; }
+.cm-row{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; }
+.cm-field{ display:flex; flex-direction:column; gap:3px; min-width:0; }
+.cm-field > label{ font-size:11px; font-weight:700; color:var(--muted); }
+.cm-field > label small{ color:var(--muted2); font-weight:600; }
+.cm-input{
+  width:100%; height:38px; padding:0 10px; background:#102420; border:1.5px solid var(--line); border-radius:10px;
+  color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.cm-input::placeholder{ color:#5B776C; font-size:12.5px; }
+.cm-input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
+select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
+#cmId{ font-family:var(--font-num); font-size:18px; font-weight:700; }
+.cm-upload input[type=file]{
+  width:100%; min-width:0; font-size:12px; color:var(--muted); padding:6px 8px;
+  background:#102420; border:1.5px dashed var(--line2); border-radius:10px;
+}
+.cm-upload input[type=file]::file-selector-button{
+  margin-right:8px; padding:7px 10px; border-radius:9px; border:1.5px solid var(--line2); cursor:pointer;
+  background:linear-gradient(180deg,#254940,#1B3933); color:var(--cream); font-family:inherit; font-size:12px; font-weight:700;
+}
+.cm-preview-box{ display:flex; align-items:center; gap:10px; }
+.cm-preview{
+  flex:0 0 auto; width:104px; height:104px; border-radius:12px; display:flex; align-items:center; justify-content:center;
+  background:#F8E8C4; border:1.5px solid #6B4423; overflow:hidden;
+  box-shadow: inset 0 0 0 3px #FFF9EA, inset 0 0 0 4px rgba(120,80,30,.25), 0 3px 0 rgba(0,0,0,.25);
+}
+.cm-preview img{ width:96px; height:96px; object-fit:contain; image-rendering:pixelated; display:none; }
+.cm-preview.has-img img{ display:block; }
+.cm-preview .cm-preview-empty{ font-size:11px; color:#8A6238; text-align:center; line-height:1.4; padding:0 8px; }
+.cm-preview.has-img .cm-preview-empty{ display:none; }
+.cm-meta{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:11.5px; color:var(--muted); line-height:1.5; }
+.cm-meta b{ color:var(--cream); font-weight:700; font-family:var(--font-mono); font-size:11px; }
+.cm-meta .warn{ color:#FFB36B; font-weight:700; }
+.cm-meta .err{ color:#FF8A73; font-weight:700; }
+.cm-owned{
+  display:flex; flex-direction:column; gap:4px; padding:8px 10px; border-radius:10px;
+  background:rgba(0,0,0,.2); border:1px dashed var(--line); font-size:12px; color:var(--muted); line-height:1.5;
+}
+.cm-owned .cm-owned-empty{ color:var(--muted2); }
+.cm-owned .cm-owned-item{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
+.cm-owned .cm-owned-item b{ color:var(--cream); font-weight:700; }
+.cm-actions{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; margin-top:2px; }
+.cm-note{ margin:0; font-size:11.5px; line-height:1.55; color:var(--muted2); word-break:keep-all; }
+
 /* ── 모달 / 토스트 ── */
 .modal-root{
   position:fixed; inset:0; z-index:100; display:flex; align-items:center; justify-content:center; padding:18px;
@@ -445,6 +491,7 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
   .egg-btn img{ width:32px; height:32px; }
   .egg-btn{ font-size:10px; }
   .pc-name{ font-size:16px; }
+  .cm-row{ grid-template-columns:1fr; }
 }
 </style>
 </head>
@@ -588,6 +635,41 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
               </div>
             </section>
 
+            <section class="dev-sec" id="customMonSec" aria-label="히든 포켓몬 원격 해금">
+              <h3>히든 포켓몬 원격 해금 <small>HIDDEN</small></h3>
+              <div class="cm-form">
+                <div class="cm-row">
+                  <div class="cm-field"><label for="cmId">도감 번호</label><input id="cmId" class="cm-input" type="number" inputmode="numeric" min="152" max="9999" step="1" value="152" aria-label="히든 포켓몬 도감 번호" /></div>
+                  <div class="cm-field"><label for="cmName">이름</label><input id="cmName" class="cm-input" type="text" maxlength="24" autocomplete="off" placeholder="이름" aria-label="히든 포켓몬 이름" /></div>
+                  <div class="cm-field"><label for="cmGrade">등급</label>
+                    <select id="cmGrade" class="cm-input" aria-label="히든 포켓몬 등급">
+                      <option value="legend" selected>전설 (legend)</option>
+                      <option value="epic">레어 (epic)</option>
+                      <option value="rare">희귀 (rare)</option>
+                      <option value="advanced">고급 (advanced)</option>
+                      <option value="normal">일반 (normal)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="cm-field"><label for="cmTypes">타입 <small>(쉼표로 구분 · 최대 4개)</small></label>
+                  <input id="cmTypes" class="cm-input" type="text" autocomplete="off" placeholder="예: 노말, 격투" aria-label="히든 포켓몬 타입 (쉼표 구분)" />
+                </div>
+                <div class="cm-field"><label for="cmSprite">스프라이트 PNG 업로드</label>
+                  <div class="cm-upload"><input id="cmSprite" type="file" accept="image/png,image/webp" aria-label="히든 포켓몬 스프라이트 이미지 파일" /></div>
+                </div>
+                <div class="cm-preview-box">
+                  <div class="cm-preview" id="cmPreview"><img id="cmPreviewImg" alt="스프라이트 미리보기" draggable="false" /><span class="cm-preview-empty">업로드하면<br>여기에 보여요</span></div>
+                  <div class="cm-meta" id="cmMeta"><span>스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span></div>
+                </div>
+                <div class="cm-owned" id="cmOwned"><span class="cm-owned-empty">플레이어를 선택하면 보유 중인 히든 포켓몬을 보여줘요.</span></div>
+                <div class="cm-actions">
+                  <button type="button" class="btn gold" id="cmSend">원격 해금 전송</button>
+                  <button type="button" class="btn red" id="cmRemove">해금 제거</button>
+                </div>
+                <p class="cm-note">'원격 해금 전송'은 이 플레이어의 기기(게임이 켜져 있을 때)에서 히든 포켓몬을 도감과 부화 풀에 더해요. 기본 1세대 151종 도감·점수·마스터 뱃지에는 영향이 없어요.</p>
+              </div>
+            </section>
+
             <section class="dev-sec">
               <h3>기타 <small>TOOLS</small></h3>
               <div class="btn-grid">
@@ -665,6 +747,11 @@ var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $(
 var viewSaveBtn = $('viewSaveBtn'), resetSaveBtn = $('resetSaveBtn'), deletePlayerBtn = $('deletePlayerBtn');
 var cmdHistory = $('cmdHistory'), cmdCount = $('cmdCount');
 var modalRoot = $('modalRoot'), toastWrap = $('toastWrap');
+var cmId = $('cmId'), cmName = $('cmName'), cmGrade = $('cmGrade'), cmTypes = $('cmTypes'), cmSprite = $('cmSprite');
+var cmPreview = $('cmPreview'), cmPreviewImg = $('cmPreviewImg'), cmMeta = $('cmMeta'), cmOwned = $('cmOwned');
+var cmSend = $('cmSend'), cmRemove = $('cmRemove');
+var CM_SPRITE_WARN_BYTES = 200 * 1024;   // 200KB 초과 시 경고
+var CM_SPRITE_MAX_CHARS = 400000;        // data URL 문자열 상한 (게임 검증과 동일)
 
 /* ── 상태 ─────────────────────────────────────────────────────── */
 var FB = null;                     // { app, auth, db, authMod, fsMod }
@@ -674,6 +761,7 @@ var selectedKey = null;            // 선택된 플레이어 문서 id
 var commands = [];
 var playersUnsub = null, commandsUnsub = null, authUnsub = null;
 var cmdError = null;
+var cmSpriteDataUrl = '', cmSpriteName = '', cmSpriteBytes = 0;
 
 function spName(id){ var sp = SP[Number(id)]; return sp ? sp.name : ''; }
 function spriteStyle(id){
@@ -846,6 +934,7 @@ function resetViewState(){
   [selSprite, spawnSprite].forEach(function(el){ el.classList.add('empty'); el.style.cssText = ''; });
   goldInput.value = ''; spawnInput.value = '';
   setSpawnPreview();
+  cmResetForm();
 }
 function onAuthState(user){
   if (user){
@@ -969,6 +1058,7 @@ function updatePanel(){
   if (!p){
     panelEmpty.classList.remove('hidden');
     devPanel.classList.add('hidden');
+    cmRenderOwned(null);
     return;
   }
   panelEmpty.classList.add('hidden');
@@ -986,6 +1076,7 @@ function updatePanel(){
   selBadge.textContent = fmtNum(p.badgeScore) + '점 · ' + fmtNum(p.badgeCount) + '개';
   selMissions.textContent = fmtNum(p.missionsDoneCount);
   affPartnerLabel.textContent = '대표 ' + (p.partnerName || (has ? spName(p.partnerId) : '없음'));
+  cmRenderOwned(p);
   if (p.updatedAt){
     selUpdated.textContent = relTime(p.updatedAt);
     selUpdated.setAttribute('data-rel-ms', String(p.updatedAt.getTime()));
@@ -1028,6 +1119,8 @@ function cmdLabel(c){
       var sp = SP[Number(p.id)];
       return '#' + p.id + ' ' + (sp ? sp.name : '포켓몬') + ' 소환';
     }
+    case 'unlock_custom_mon': return '히든 포켓몬 #' + (p.id != null ? p.id : '?') + ' ' + (p.name || '') + ' 원격 해금';
+    case 'remove_custom_mon': return '히든 포켓몬 #' + (p.id != null ? p.id : '?') + ' 해금 제거';
     case 'completeAllMissions': return '숙제 전체 완료';
     case 'finishHunts': return '사냥 즉시 완료';
     case 'resetSave': return '세이브 초기화';
@@ -1159,6 +1252,107 @@ devPanel.addEventListener('click', function(ev){
     confirmDialog('숙제 전체 완료', '<b>' + esc(mp ? mp.name : '플레이어') + '</b>의 진행 중·승인 대기 숙제를 모두 완료 처리하고 보상을 지급할까요?', '전체 완료', function(){ sendCommand('completeAllMissions', {}); });
     return;
   }
+});
+
+/* ── 히든 포켓몬 원격 해금 패널 ────────────────────────── */
+function cmResetForm(){
+  cmSpriteDataUrl = ''; cmSpriteName = ''; cmSpriteBytes = 0;
+  if (cmId) cmId.value = '152';
+  if (cmName) cmName.value = '';
+  if (cmTypes) cmTypes.value = '';
+  if (cmGrade) cmGrade.value = 'legend';
+  if (cmSprite) cmSprite.value = '';
+  if (cmPreviewImg) cmPreviewImg.removeAttribute('src');
+  if (cmPreview) cmPreview.classList.remove('has-img');
+  cmRenderMeta();
+  cmRenderOwned(null);
+}
+function cmTypeList(){
+  var seen = {}, out = [];
+  String(cmTypes.value || '').split(/[,\/·]/).forEach(function(raw){
+    var s = raw.replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 8);
+    if (s && !seen[s]){ seen[s] = 1; out.push(s); }
+  });
+  return out.slice(0, 4);
+}
+function cmRenderMeta(){
+  if (!cmMeta) return;
+  if (!cmSpriteDataUrl){
+    cmMeta.innerHTML = '<span>스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span>';
+    return;
+  }
+  var fileKb = (cmSpriteBytes / 1024).toFixed(1);
+  var b64Kb = (cmSpriteDataUrl.length / 1024).toFixed(1);
+  var html = '<span><b>' + esc(cmSpriteName || 'image') + '</b></span>'
+    + '<span>파일 <b>' + fileKb + ' KB</b> · base64 <b>' + b64Kb + ' KB</b> (' + fmtNum(cmSpriteDataUrl.length) + '자)</span>';
+  if (cmSpriteDataUrl.length > CM_SPRITE_MAX_CHARS) html += '<span class="err">⚠ base64가 너무 커요 (최대 약 ' + Math.floor(CM_SPRITE_MAX_CHARS / 1024) + 'KB) — 더 작은 PNG를 올려 주세요</span>';
+  else if (cmSpriteBytes > CM_SPRITE_WARN_BYTES) html += '<span class="warn">⚠ 200KB 초과 — Firestore 1MB 문서 한도에 주의하세요</span>';
+  else html += '<span>200KB 이하라 가볍게 저장돼요</span>';
+  cmMeta.innerHTML = html;
+}
+function cmSetSprite(dataUrl, name, bytes){
+  cmSpriteDataUrl = dataUrl || ''; cmSpriteName = name || ''; cmSpriteBytes = bytes || 0;
+  if (cmSpriteDataUrl){
+    cmPreviewImg.src = cmSpriteDataUrl;
+    cmPreview.classList.add('has-img');
+  } else {
+    cmPreviewImg.removeAttribute('src');
+    cmPreview.classList.remove('has-img');
+  }
+  cmRenderMeta();
+}
+function cmRenderOwned(p){
+  if (!cmOwned) return;
+  if (!p){ cmOwned.innerHTML = '<span class="cm-owned-empty">플레이어를 선택하면 보유 중인 히든 포켓몬을 보여줘요.</span>'; return; }
+  var snap = null;
+  if (p.saveSnapshot){ try{ snap = JSON.parse(p.saveSnapshot); }catch(e){ snap = null; } }
+  var cm = (snap && snap.customMons && typeof snap.customMons === 'object' && !Array.isArray(snap.customMons)) ? snap.customMons : null;
+  var keys = cm ? Object.keys(cm) : [];
+  if (!keys.length){
+    cmOwned.innerHTML = '<span class="cm-owned-empty">보유 중인 히든 포켓몬이 없어요' + (snap ? '' : ' (아직 저장 스냅샷이 없어요)') + '</span>';
+    return;
+  }
+  keys.sort(function(a, b){ return Number(a) - Number(b); });
+  cmOwned.innerHTML = keys.map(function(k){
+    var m = cm[k] || {};
+    return '<span class="cm-owned-item"><b>#' + esc(m.id != null ? m.id : k) + ' ' + esc(m.name || '?') + '</b>'
+      + '<span class="chip">' + esc(GRADE_KO[m.grade] || m.grade || '?') + '</span>'
+      + (Array.isArray(m.types) && m.types.length ? '<span class="chip">' + esc(m.types.join(' · ')) + '</span>' : '')
+      + '</span>';
+  }).join('');
+}
+if (cmSprite) cmSprite.addEventListener('change', function(){
+  var f = cmSprite.files && cmSprite.files[0];
+  if (!f){ cmSetSprite('', '', 0); return; }
+  if (!/^image\/(png|webp)$/i.test(f.type || '')){ showToast('PNG 또는 WEBP 이미지만 올릴 수 있어요', true); cmSprite.value = ''; cmSetSprite('', '', 0); return; }
+  var reader = new FileReader();
+  reader.onload = function(){ cmSetSprite(String(reader.result || ''), f.name, f.size); };
+  reader.onerror = function(){ showToast('파일을 읽지 못했어요', true); };
+  reader.readAsDataURL(f);
+});
+if (cmSend) cmSend.addEventListener('click', function(){
+  if (!FB || !selectedKey){ showToast('플레이어를 먼저 선택해 주세요', true); return; }
+  var id = Number(cmId.value);
+  if (!isFinite(id) || Math.floor(id) !== id || id < 152 || id > 9999){ showToast('도감 번호는 152 이상의 정수로 입력해 주세요', true); return; }
+  var name = String(cmName.value || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 24);
+  if (!name){ showToast('히든 포켓몬 이름을 입력해 주세요', true); return; }
+  var grade = String(cmGrade.value || 'legend');
+  if (!GRADE_KO[grade]){ showToast('등급을 선택해 주세요', true); return; }
+  var types = cmTypeList();
+  if (!types.length){ showToast('타입을 1개 이상 입력해 주세요', true); return; }
+  if (!cmSpriteDataUrl){ showToast('스프라이트 PNG를 올려 주세요', true); return; }
+  if (!/^data:image\/(png|webp|jpeg|jpg);base64,/.test(cmSpriteDataUrl)){ showToast('스프라이트 이미지 형식이 올바르지 않아요', true); return; }
+  if (cmSpriteDataUrl.length > CM_SPRITE_MAX_CHARS){ showToast('스프라이트가 너무 커요 — 더 작은 PNG를 올려 주세요', true); return; }
+  sendCommand('unlock_custom_mon', { id: id, name: name, grade: grade, types: types, spriteDataUrl: cmSpriteDataUrl });
+});
+if (cmRemove) cmRemove.addEventListener('click', function(){
+  if (!FB || !selectedKey){ showToast('플레이어를 먼저 선택해 주세요', true); return; }
+  var id = Number(cmId.value);
+  if (!isFinite(id) || Math.floor(id) !== id || id < 152 || id > 9999){ showToast('해금을 제거할 도감 번호(152 이상)를 입력해 주세요', true); return; }
+  var p = getSelectedPlayer();
+  confirmDialog('히든 포켓몬 해금 제거',
+    '<b>' + esc(p ? p.name : '플레이어') + '</b>의 기기에서 <b>#' + id + '</b> 히든 포켓몬을 해금 목록·도감·보관소에서 지울까요?<br>되돌리려면 다시 원격 해금을 전송해야 해요.',
+    '해금 제거', function(){ sendCommand('remove_custom_mon', { id: id }); });
 });
 
 goldApply.addEventListener('click', function(){

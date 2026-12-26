@@ -68,6 +68,8 @@ button, a, [role="button"], input, textarea, select, label,
 img{ -webkit-user-drag:none; user-select:none; }
 .px{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; letter-spacing:0; }
 .px-sprite{ display:block; aspect-ratio:1/1; background-image:var(--bg); background-repeat:no-repeat; background-size:500% 400%; background-position:var(--px) var(--py); image-rendering:pixelated; user-select:none; -webkit-user-drag:none; }
+/* 히든 커스텀 포켓몬(#152+) 도트 PNG — 해금된 기기에서만 <img> 로 그려진다 */
+img.px-sprite.custom-sprite{ display:block; object-fit:contain; background:none; image-rendering:pixelated; -webkit-user-drag:none; user-select:none; }
 .hidden{ display:none !important; }
 
 /* ── app frame ── */
@@ -776,6 +778,7 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .dex-top .bar{ flex:1 1 auto; height:14px; border-radius:8px; background:#E9D5A8; border:1.5px solid #8A6238; overflow:hidden; box-shadow: inset 0 1px 0 rgba(60,35,12,.14); }
 .dex-top .bar i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#FFE066,#FF9A2E); border-radius:6px; box-shadow: inset 0 1px 0 rgba(255,255,255,.5); }
 .dex-top .num{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:16px; line-height:1.1; letter-spacing:.01em; color:#4A311B; white-space:nowrap; text-shadow:none; }
+.dex-top .num .dex-bonus{ margin-left:3px; font-size:11.5px; color:#B0354F; }
 .dex-filters{ display:flex; gap:5px; overflow-x:auto; padding:8px 0 4px; min-width:0; }
 .filter-chip{
   flex:0 0 auto; min-height:36px; padding:5px 10px; border-radius:14px;
@@ -824,6 +827,9 @@ main{ flex:1 1 auto; padding: 3px var(--main-px) calc(60px + env(safe-area-inset
 .dex-cell.unknown{ background: linear-gradient(180deg,#4E3A24,#3A2A19); border-color:#2A1B0C; color:#B9A27C; }
 .dex-cell.unknown .px-sprite{ filter: brightness(0) opacity(.55); }
 .dex-cell.unknown .no{ color:#B9A27C; }
+/* 히든 커스텀 포켓몬(#152+) 도감 칸 — 미획득은 검정 실루엣 + ???, 획득하면 기본 칸과 같은 등급 테두리 */
+.dex-cell.custom-cell.unknown .px-sprite{ filter: brightness(0) opacity(.62); }
+.dex-cell.custom-cell .nm{ max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .dex-cell.g-normal{ border-color:var(--g-normal); } .dex-cell.g-advanced{ border-color:var(--g-advanced); }
 .dex-cell.g-rare{ border-color:var(--g-rare); } .dex-cell.g-epic{ border-color:var(--g-epic); } .dex-cell.g-legend{ border-color:var(--g-legend); box-shadow:0 0 0 2px #FFD54A, 0 2px 0 rgba(60,35,12,.35); }
 .dex-summary{ font-size:13px; color:#FFE9C8; text-align:center; margin-bottom:8px; text-shadow:0 1px 0 #000; }
@@ -3241,10 +3247,99 @@ const BG_BY_TYPE = {}; BG_TYPES.forEach(function(b){ BG_BY_TYPE[b.type] = b; });
 const BG_BY_KEY = {}; BG_TYPES.forEach(function(b){ BG_BY_KEY[b.key] = b; });
 const DEFAULT_BG = { key:'garden', type:'기본 정원', file:'sprites/garden-bg.png' };
 
-/* 종족 데이터 (species.js 에서 정의) */
+/* 종족 데이터 (species.js 에서 정의) — 1세대 151종이 기본 도감·점수·마스터 뱃지의 기준이다 */
 const SP = {};
 const BY_GRADE = { normal:[], advanced:[], rare:[], epic:[], legend:[] };
 SPECIES.forEach(s => { SP[s.id] = s; BY_GRADE[s.grade].push(s.id); });
+const BASE_SPECIES = SPECIES.slice();
+const BASE_SPECIES_MAX = SPECIES.length;              // 151 — 도감작·점수·마스터 뱃지는 이 범위만 센다
+const BASE_BY_GRADE = {};
+GRADE_ORDER.forEach(function(g){ BASE_BY_GRADE[g] = BY_GRADE[g].slice(); });
+
+/* ── 히든 커스텀 포켓몬(#152+) — 원격 명령으로 해금된 기기에만 존재하는 '빈 액자' ──
+   공개 코드에는 어떤 이름·속성·그림도 들어 있지 않다. 세이브 S.customMons 에만 담기고
+   해금된 기기에서 SP·BY_GRADE 에 잠시 등록되어 홈·보관소·부화·도감 팝업이 기본 151종과 똑같이 동작한다. */
+const CUSTOM_ID_MIN = BASE_SPECIES_MAX + 1;
+const CUSTOM_NAME_MAX = 24;
+const CUSTOM_TYPES_MAX = 4;
+const CUSTOM_TYPE_LEN_MAX = 8;
+const CUSTOM_SPRITE_MAX_CHARS = 400000;               // data URL 문자열 길이 상한(Firestore 1MiB 문서 보호)
+const CUSTOM_SPRITE_RE = /^data:image\/(?:png|webp|jpeg|jpg);base64,[A-Za-z0-9+/]+={0,2}$/;
+const CUSTOM_TYPE_PALETTE = ['#E08A5B','#5FA8D3','#7BC47F','#C58BE0','#E6B85C','#58BFC4','#E07A9E','#8E9BE8','#B0A46A','#D98F6C'];
+
+function customTypeColor(t){
+  const s = String(t == null ? '' : t);
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return CUSTOM_TYPE_PALETTE[h % CUSTOM_TYPE_PALETTE.length];
+}
+function sanitizeCustomTypes(v){
+  let arr = [];
+  if (Array.isArray(v)) arr = v;
+  else if (typeof v === 'string') arr = v.split(/[,/·]/);
+  const out = [];
+  arr.forEach(function(t){
+    let s = String(t == null ? '' : t).replace(/[\u0000-\u001f<>]/g, '').trim();
+    if (s.length > CUSTOM_TYPE_LEN_MAX) s = s.slice(0, CUSTOM_TYPE_LEN_MAX);
+    if (s && out.indexOf(s) < 0) out.push(s);
+  });
+  return out.slice(0, CUSTOM_TYPES_MAX);
+}
+/* 원격 명령·세이브에서 들어온 커스텀 포켓몬 1건을 검증·정리한다. 하나라도 어긋나면 null. */
+function sanitizeCustomMon(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const id = Math.round(Number(raw.id));
+  if (!Number.isFinite(id) || id < CUSTOM_ID_MIN || id > 9999) return null;
+  const name = String(raw.name == null ? '' : raw.name).replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, CUSTOM_NAME_MAX);
+  if (!name) return null;
+  const grade = String(raw.grade == null ? '' : raw.grade).trim();
+  if (GRADE_ORDER.indexOf(grade) < 0) return null;
+  const types = sanitizeCustomTypes(raw.types);
+  if (!types.length) return null;
+  const url = String(raw.spriteDataUrl || raw.spriteData || raw.sprite || '').trim();
+  if (!CUSTOM_SPRITE_RE.test(url) || url.length > CUSTOM_SPRITE_MAX_CHARS) return null;
+  const unlockedAt = Number.isFinite(Number(raw.unlockedAt)) && Number(raw.unlockedAt) > 0 ? Number(raw.unlockedAt) : Date.now();
+  return { id: id, name: name, grade: grade, types: types, spriteDataUrl: url, unlockedAt: unlockedAt };
+}
+function normalizeCustomMons(map){
+  const out = {};
+  if (!map || typeof map !== 'object' || Array.isArray(map)) return out;
+  Object.keys(map).forEach(function(k){
+    const c = sanitizeCustomMon(map[k]);
+    if (c) out[String(c.id)] = c;
+  });
+  return out;
+}
+/* S.customMons 를 SP·BY_GRADE 에 반영(또는 제거)한다. 기본 151종과 그 등급 풀은 항상 그대로 보존된다. */
+function rebuildSpeciesRegistry(customMap){
+  Object.keys(SP).forEach(function(k){ if (Number(k) > BASE_SPECIES_MAX) delete SP[k]; });
+  BASE_SPECIES.forEach(function(s){ SP[s.id] = s; });
+  GRADE_ORDER.forEach(function(g){ BY_GRADE[g] = BASE_BY_GRADE[g].slice(); });
+  if (!customMap || typeof customMap !== 'object') return;
+  Object.keys(customMap).forEach(function(k){
+    const c = customMap[k];
+    if (!c || !(c.id > BASE_SPECIES_MAX) || !BY_GRADE[c.grade]) return;
+    SP[c.id] = { id: c.id, name: c.name, types: c.types.slice(), grade: c.grade, custom: true, spriteDataUrl: c.spriteDataUrl };
+    BY_GRADE[c.grade].push(c.id);
+  });
+  GRADE_ORDER.forEach(function(g){ BY_GRADE[g].sort(function(a, b){ return a - b; }); });
+}
+function syncCustomSpecies(){ rebuildSpeciesRegistry(S && S.customMons); }
+/* 공통 종족/스프라이트 헬퍼 — #001~#151 은 기본 데이터, #152+ 는 해금된 S.customMons */
+function getSpecies(id){ const n = Number(id); return SP[n] || null; }
+function getCustomMon(id){ const n = Number(id); return (S && S.customMons && S.customMons[n]) ? S.customMons[n] : null; }
+function getSpriteUrl(id){
+  const n = Number(id);
+  const c = getCustomMon(n);
+  if (c) return c.spriteDataUrl;
+  if (SP[n]) return 'sprites/sheet' + (Math.floor((n - 1) / 20) + 1) + '.png';
+  return '';
+}
+function customSpeciesList(){
+  if (!S || !S.customMons) return [];
+  return Object.keys(S.customMons).map(function(k){ return SP[Number(k)]; }).filter(function(sp){ return !!(sp && sp.custom); }).sort(function(a, b){ return a.id - b.id; });
+}
+function allSpeciesList(){ return BASE_SPECIES.concat(customSpeciesList()); }
 
 /* ───────────────────────── 유틸 ───────────────────────── */
 const $  = (sel, root) => (root || document).querySelector(sel);
@@ -3763,7 +3858,7 @@ function leafSvg(){ return '<svg class="leaf" viewBox="0 0 10 10" shape-renderin
 function plaqueHtml(text){ return '<div class="panel-head">' + leafSvg() + '<span>' + text + '</span>' + leafSvg() + '</div>'; }
 function gradeChip(g){ return '<span class="chip g-' + g + '">' + GRADES[g].name + '</span>'; }
 function typeChips(sp){
-  return sp.types.map(t => '<span class="chip type" style="background:' + (TYPE_COLORS[t] || '#ddd') + '">' + esc(t) + '</span>').join('');
+  return sp.types.map(t => '<span class="chip type' + (TYPE_COLORS[t] ? '' : ' custom-type') + '" style="background:' + (TYPE_COLORS[t] || customTypeColor(t)) + '">' + esc(t) + '</span>').join('');
 }
 
 /* ───────────────────────── 알 스프라이트 (생성된 도트 PNG) ───────────────────────── */
@@ -3800,10 +3895,16 @@ function starSvg(grade){
   return pixSvg(PIX_STAR, { O:'#4A2A12', Y:c, W:'#FFF6C8' }, 'star-svg');
 }
 
-/* 포켓몬 151종은 8장의 스프라이트 시트(5x4, 96px)로 묶어 로컬 상대경로로 불러온다. */
+/* 포켓몬 151종은 8장의 스프라이트 시트(5x4, 96px)로 묶어 로컬 상대경로로 불러온다.
+   히든 커스텀 포켓몬(#152+)은 해금된 기기의 S.customMons.spriteDataUrl(도트 PNG)을 그대로 <img> 로 그린다. */
 function spriteHtml(id, cls, extraStyle, elId){
-  const k = (id - 1) % 20;
-  const sheet = Math.floor((id - 1) / 20) + 1;
+  const n = Number(id);
+  const cm = (n > BASE_SPECIES_MAX) ? getCustomMon(n) : null;
+  if (cm){
+    return '<img class="px-sprite custom-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' src="' + cm.spriteDataUrl + '" alt="" aria-hidden="true" draggable="false" style="' + (extraStyle || '') + '">';
+  }
+  const k = (n - 1) % 20;
+  const sheet = Math.floor((n - 1) / 20) + 1;
   const px = (k % 5) * 25;                       // col * 100 / (5-1)
   const py = Math.floor(k / 5) * (100 / 3);      // row * 100 / (4-1)
   return '<span class="px-sprite ' + (cls || '') + '"' + (elId ? ' id="' + elId + '"' : '') + ' style="--bg:url(sprites/sheet' + sheet + '.png);--px:' + px + '%;--py:' + py.toFixed(4) + '%;' + (extraStyle || '') + '" aria-hidden="true"></span>';
@@ -3859,7 +3960,8 @@ function baseState(){
     playerGender: '',
     introDone: false,
     mode: 'kid',                // 'kid'(기본 · 부모님과 함께) | 'adult'(혼자 · 어른 모드)
-    adultQuests: []             // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
+    adultQuests: [],            // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
+    customMons: {}              // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
   };
 }
 
@@ -3876,6 +3978,9 @@ function loadState(){
     s.bgMode = (typeof s.bgMode === 'string' && (s.bgMode === 'auto' || BG_BY_KEY[s.bgMode])) ? s.bgMode : 'auto';
     while (s.slots.length < 9) s.slots.push(null);
     s.slots = s.slots.slice(0, 9);
+    // 히든 커스텀 포켓몬(#152+): 저장된 S.customMons 를 검증해 SP·BY_GRADE 에 등록한다
+    s.customMons = normalizeCustomMons(s.customMons);
+    rebuildSpeciesRegistry(s.customMons);
     // 호감도 최대가 아닌(또는 없는) 대표 포켓몬에 수동 배경이 남아 있으면 자동 배경으로 정리
     const bgPartner = s.slots.find(function(x){ return x && x.type === 'pokemon' && x.partner; });
     const bgPartnerMax = bgPartner && SP[bgPartner.id] ? gradeMaxPts(SP[bgPartner.id].grade) : 0;
@@ -5483,7 +5588,7 @@ function badgeClaimedMap(){
    호감도가 0이면 0단계(0점), 호감도가 생겨 Lv.1~Lv.5 단계에 도달할 때마다 1단계씩 올라 최고의 친구에서 5단계. */
 function badgeIntimacySteps(id){
   const sp = SP[id];
-  if (!sp) return 0;
+  if (!sp || sp.custom) return 0;   // 히든 커스텀 포켓몬(#152+)은 점수·뱃지 계산에서 제외
   const best = dexBestIntimacy(id);
   if (!(best > 0)) return 0;
   return Math.max(1, Math.min(5, stageInfo(best, sp.grade).idx + 1));
@@ -5493,7 +5598,7 @@ function badgeScore(){
   let score = 0;
   Object.keys(S.dex).forEach(function(k){
     const id = Number(k);
-    if (!SP[id]) return;
+    if (!(id >= 1 && id <= BASE_SPECIES_MAX) || !SP[id]) return;   // 151종 기준 — #152+ 히든 커스텀은 점수에 포함하지 않는다
     score += 5 + BADGE_INTIMACY_PTS[badgeIntimacySteps(id)];   // 도감 등록 +5점 · 호감도 단계 누적 0/1/3/6/10/15점 (종당 최대 20점)
   });
   return Math.max(0, Math.min(BADGE_MAX_SCORE, score));
@@ -5741,13 +5846,32 @@ function onBadgeTap(id){
 }
 
 /* ───────────────────────── 도감 화면 ───────────────────────── */
+/* 히든 커스텀 포켓몬(#152+) 도감 칸 — 해금된 기기에서만 151종 그리드 맨 뒤에 붙는다.
+   미획득: 검정 실루엣 + ??? · 획득: 컬러 도트(spriteDataUrl) + 이름 (기본 칸과 같은 등급 테두리) */
+function customDexCellHtml(sp){
+  const owned = !!S.dex[sp.id];
+  if (owned){
+    const dexMaxed = isDexMaxDone(sp.id);
+    return '<button type="button" class="dex-cell custom-cell g-' + sp.grade + '" data-act="dex-info" data-id="' + sp.id + '" data-custom="1" data-dex-max="' + (dexMaxed ? '1' : '0') + '">'
+      + '<span class="no">' + pad3(sp.id) + '</span>'
+      + (dexMaxed ? '<span class="dex-heart" aria-label="호감도 최대 달성" title="호감도 최대 달성">' + heartSvg(true) + '</span>' : '')
+      + spriteHtml(sp.id, 'dex-sprite')
+      + '<span class="nm">' + esc(sp.name) + '</span></button>';
+  }
+  return '<button type="button" class="dex-cell unknown custom-cell" data-act="dex-unknown" data-id="' + sp.id + '" data-custom="1" aria-label="아직 만나지 못한 포켓몬 ' + pad3(sp.id) + '">'
+    + '<span class="no">' + pad3(sp.id) + '</span>'
+    + spriteHtml(sp.id, 'dex-sprite')
+    + '<span class="nm">???</span></button>';
+}
 function renderDex(){
   const el = $('#page-dex');
-  const ownedIds = Object.keys(S.dex).map(Number).filter(id => SP[id]);
-  const total = SPECIES.length;
+  const ownedIds = Object.keys(S.dex).map(Number).filter(id => id >= 1 && id <= BASE_SPECIES_MAX && SP[id]);
+  const total = BASE_SPECIES_MAX;
   const pct = ownedIds.length / total * 100;
   const filters = [['all','전체']].concat(GRADE_ORDER.map(g => [g, GRADES[g].name]));
-  const list = SPECIES.filter(s => dexFilter === 'all' || s.grade === dexFilter);
+  const list = BASE_SPECIES.filter(s => dexFilter === 'all' || s.grade === dexFilter);
+  const customList = customSpeciesList().filter(sp => dexFilter === 'all' || sp.grade === dexFilter);
+  const customOwned = customSpeciesList().filter(sp => !!S.dex[sp.id]).length;
   const cells = list.map(function(s){
     const owned = !!S.dex[s.id];
     if (owned){
@@ -5763,7 +5887,7 @@ function renderDex(){
       + '<span class="no">' + pad3(s.id) + '</span>'
       + spriteHtml(s.id, 'dex-sprite')
       + '<span class="nm">???</span></button>';
-  }).join('');
+  }).join('') + customList.map(customDexCellHtml).join('');
 
   const dexComplete = ownedIds.length >= total;
   const dexGuide = dexComplete
@@ -5775,7 +5899,7 @@ function renderDex(){
     + '<div class="panel-head">도감 <span class="sub">POKÉDEX</span></div>'
     + '<div class="paper dex-paper" style="padding:8px">'
     +   dexGuide
-    +   '<div class="dex-top"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + '</span></div>'
+    +   '<div class="dex-top"><div class="bar"><i style="width:' + pct + '%"></i></div><span class="num">' + fmtNum(ownedIds.length) + '/' + fmtNum(total) + (customOwned > 0 ? '<span class="dex-bonus" aria-label="보너스 히든 ' + customOwned + '종">+' + customOwned + '</span>' : '') + '</span></div>'
     +   '<div class="dex-filters" id="dexFilters">' + filters.map(function(f){
           return '<button type="button" class="filter-chip ' + (f[0] === 'all' ? 'all' : 'g-' + f[0]) + (dexFilter === f[0] ? ' active' : '') + '" data-act="dex-filter" data-filter="' + f[0] + '">' + f[1] + '</button>';
         }).join('') + '</div>'
@@ -6370,8 +6494,9 @@ function rollSpeciesForEgg(egg){
      프리즘 알은 숨은 중복 스택(dupStack)을 건드리지 않는다(신규 등록 시 초기화는 부화 확정 단계에서 처리). */
   if (!egg || egg.grade === 'prism'){
     const dex = (S && S.dex) ? S.dex : {};
-    const unseen = SPECIES.filter(function(s){ return !dex[s.id]; });
-    const pool = unseen.length ? unseen : SPECIES.slice();
+    const allSp = allSpeciesList();            // 해금된 기기에만 히든 커스텀(#152+)이 뒤에 붙는다
+    const unseen = allSp.filter(function(s){ return !dex[s.id]; });
+    const pool = unseen.length ? unseen : allSp.slice();
     const s = pool[Math.floor(Math.random() * pool.length)];
     return { id: s.id, grade: s.grade, upgraded: false, baseGrade: s.grade };
   }
@@ -7093,9 +7218,10 @@ function devSpawnInfoText(){
    · speciesPickGridHtml(list, act, verb): .dev-spawn-cell 3열 그리드 버튼(등급 CSS 공유) */
 function speciesSearchList(q){
   const raw = String(q == null ? '' : q).trim().replace(/^#/, '').replace(/\s+/g, '');
-  if (!raw) return SPECIES.slice();
+  const allSp = allSpeciesList();            // 기본 151종 (+ 해금된 기기에만 히든 커스텀)
+  if (!raw) return allSp;
   const num = /^\d+$/.test(raw) ? Number(raw) : -1;
-  const list = SPECIES.filter(function(s){
+  const list = allSp.filter(function(s){
     if (num >= 0 && (s.id === num || pad3(s.id).indexOf(raw) >= 0)) return true;
     return s.name.replace(/\s+/g, '').indexOf(raw) >= 0;
   });
@@ -7136,7 +7262,7 @@ function openDevSpawnModal(){
       +   '<input id="devSpawnSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 93, 고우스트)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
       +   '<div class="dev-spawn-info" id="devSpawnInfo">' + devSpawnInfoText() + '</div>'
       + '</div>'
-      + '<div class="dev-spawn-grid" id="devSpawnGrid">' + devSpawnGridHtml(SPECIES) + '</div>'
+      + '<div class="dev-spawn-grid" id="devSpawnGrid">' + devSpawnGridHtml(allSpeciesList()) + '</div>'
       + '<div class="dev-spawn-none hidden" id="devSpawnNone">검색 결과가 없어요</div>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
@@ -7194,10 +7320,10 @@ function openPrismPickModal(eggUid){
     body: '<div class="dev-spawn">'
       + '<div class="dev-spawn-head">'
       +   '<input id="prismPickSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 151, 뮤)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
-      +   '<div class="dev-spawn-info" id="prismPickInfo">151종 중 원하는 포켓몬 1마리를 골라 부화시켜요</div>'
+      +   '<div class="dev-spawn-info" id="prismPickInfo">' + fmtNum(allSpeciesList().length) + '종 중 원하는 포켓몬 1마리를 골라 부화시켜요</div>'
       +   '<div class="prism-pick-legend"><span class="prism-legend-chip" aria-hidden="true">✓ 도감</span> 표시는 이미 도감에 등록한 포켓몬이에요</div>'
       + '</div>'
-      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(SPECIES, 'prism-pick', '부화', true) + '</div>'
+      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(allSpeciesList(), 'prism-pick', '부화', true) + '</div>'
       + '<div class="dev-spawn-none hidden" id="prismPickNone">검색 결과가 없어요</div>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
@@ -7268,7 +7394,7 @@ function syncSummary(){
   const psp = partner ? SP[partner.id] : null;
   const dex = (S && S.dex && typeof S.dex === 'object') ? S.dex : {};
   let dexCount = 0;
-  Object.keys(dex).forEach(function(k){ if (SP[Number(k)]) dexCount += 1; });
+  Object.keys(dex).forEach(function(k){ const id = Number(k); if (id >= 1 && id <= BASE_SPECIES_MAX && SP[id]) dexCount += 1; });   // 151종 기준
   const cm = (S && S.badgesClaimed && typeof S.badgesClaimed === 'object') ? S.badgesClaimed : {};
   let badgeCount = 0;
   BADGES.forEach(function(b){ if (cm[b.id]) badgeCount += 1; });
@@ -7389,8 +7515,8 @@ function applyExternalCommand(command){
     const now = Date.now();
     if (!S.dexMax || typeof S.dexMax !== 'object') S.dexMax = {};
     const ids = {};
-    Object.keys(S.dex || {}).forEach(function(k){ const id = Number(k); if (SP[id]) ids[id] = 1; });
-    (S.slots || []).forEach(function(x){ if (x && x.type === 'pokemon' && SP[x.id]) ids[x.id] = 1; });
+    Object.keys(S.dex || {}).forEach(function(k){ const id = Number(k); if (id > BASE_SPECIES_MAX || !SP[id]) return; ids[id] = 1; });
+    (S.slots || []).forEach(function(x){ if (x && x.type === 'pokemon' && x.id <= BASE_SPECIES_MAX && SP[x.id]) ids[x.id] = 1; });
     Object.keys(ids).forEach(function(k){
       const id = Number(k), sp = SP[id];
       if (!sp) return;
@@ -7399,7 +7525,7 @@ function applyExternalCommand(command){
       if (!(Number(S.dexMax[id]) >= mx)) S.dexMax[id] = mx;
     });
     (S.slots || []).forEach(function(x){
-      if (!x || x.type !== 'pokemon' || !SP[x.id]) return;
+      if (!x || x.type !== 'pokemon' || x.id > BASE_SPECIES_MAX || !SP[x.id]) return;
       const mx = gradeMaxPts(SP[x.id].grade);
       if ((x.intimacy || 0) < mx) x.intimacy = mx;
       bumpDexMax(x);
@@ -7435,7 +7561,7 @@ function applyExternalCommand(command){
       const gap = target.req - badgeScore();
       let best = null;   // {kind:'step'|'add', id, gain, over}
       Object.keys(S.dex).forEach(function(k){
-        const id = Number(k); if (!SP[id]) return;
+        const id = Number(k); if (id > BASE_SPECIES_MAX || !SP[id]) return;
         const st = badgeIntimacySteps(id);
         if (st >= 5) return;
         const gain = BADGE_INTIMACY_PTS[st + 1] - BADGE_INTIMACY_PTS[st];
@@ -7494,7 +7620,7 @@ function applyExternalCommand(command){
   if (type === 'spawnPokemon'){
     const id = Math.round(Number(p.id != null ? p.id : p.pokemonId));
     const sp = SP[id];
-    if (!sp) return { ok:false, message:'그런 번호의 포켓몬이 없어요 (#1~151)' };
+    if (!sp) return { ok:false, message:'그런 번호의 포켓몬이 없어요' };
     if (firstEmptySlot() < 0) return { ok:false, message:'보관소가 가득 찼어요' };
     const now = Date.now();
     const noPartner = !getPartner();
@@ -7507,6 +7633,58 @@ function applyExternalCommand(command){
     scheduleSave(true); renderAll();
     say('관리자 선물 도착! ' + sp.name + josa(sp.name, '이', '가') + ' 보관소에 왔어요', 'good');
     return { ok:true, message:'포켓몬 소환' };
+  }
+  /* ── 히든 커스텀 포켓몬(#152+) 원격 해금 · 해제 (관리자 페이지 '히든 포켓몬 원격 해금') ──
+     payload/params 어디에 실려 와도 받는다: { id, name, grade, types, spriteDataUrl } */
+  if (type === 'unlock_custom_mon'){
+    const pl = (p.payload && typeof p.payload === 'object' && !Array.isArray(p.payload)) ? Object.assign({}, p, p.payload) : p;
+    const mon = sanitizeCustomMon(pl);
+    if (!mon) return { ok:false, message:'히든 포켓몬 정보가 올바르지 않아요' };
+    if (!S.customMons || typeof S.customMons !== 'object' || Array.isArray(S.customMons)) S.customMons = {};
+    const prev = S.customMons[mon.id] || null;
+    S.customMons[mon.id] = {
+      id: mon.id, name: mon.name, grade: mon.grade, types: mon.types, spriteDataUrl: mon.spriteDataUrl,
+      unlockedAt: (prev && prev.unlockedAt) ? prev.unlockedAt : mon.unlockedAt
+    };
+    syncCustomSpecies();
+    scheduleSave(true);
+    renderAll();
+    say('특별한 기운이 도감에 나타났어요!', 'good');
+    return { ok:true, message:'히든 포켓몬 해금' };
+  }
+  if (type === 'remove_custom_mon'){
+    const pl = (p.payload && typeof p.payload === 'object' && !Array.isArray(p.payload)) ? Object.assign({}, p, p.payload) : p;
+    const id = Math.round(Number(pl.id != null ? pl.id : pl.customId));
+    if (!Number.isFinite(id) || id < CUSTOM_ID_MIN) return { ok:false, message:'히든 포켓몬 번호가 올바르지 않아요' };
+    const had = !!(S.customMons && S.customMons[id]);
+    if (S.customMons) delete S.customMons[id];
+    if (S.dex) delete S.dex[id];
+    if (S.dexMax) delete S.dexMax[id];
+    // 이미 보유하던 슬롯(대표 포함)은 종족 데이터가 사라지므로 안전하게 비운다
+    let removedSlots = 0, lostPartner = false;
+    const removedUids = [];
+    if (Array.isArray(S.slots)){
+      S.slots = S.slots.map(function(x){
+        if (x && x.type === 'pokemon' && Number(x.id) === id){
+          removedSlots += 1;
+          if (x.uid) removedUids.push(x.uid);
+          if (x.partner) lostPartner = true;
+          return null;
+        }
+        return x;
+      });
+    }
+    if (lostPartner) S.bgMode = 'auto';
+    if (removedUids.length && S.cooldowns && typeof S.cooldowns === 'object'){
+      removedUids.forEach(function(u){
+        Object.keys(S.cooldowns).forEach(function(k){ if (k.indexOf(u + ':') === 0) delete S.cooldowns[k]; });
+      });
+    }
+    syncCustomSpecies();
+    scheduleSave(true);
+    renderAll();
+    say(had ? '히든 포켓몬 해금이 해제됐어요' : '해제할 히든 포켓몬이 없어요');
+    return { ok:true, message: had ? '히든 포켓몬 해금 해제' : '해제할 히든 포켓몬이 없어요', removedSlots: removedSlots };
   }
   if (type === 'completeAllMissions'){
     const todo = (S.missions || []).filter(function(m){ return m && (m.status === 'active' || m.status === 'pending'); });
@@ -7533,6 +7711,7 @@ function applyExternalCommand(command){
     if (!(p.force === true || command.force === true)) return { ok:false, message:'force:true 확인이 필요해요' };
     try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
     S = baseState();
+    syncCustomSpecies();
     selEggUid = null; adminUnlocked = false; dexFilter = 'all'; readyNotified.clear();
     huntDoneSeen.clear(); huntUiPending = false;
     closeModal();
@@ -8113,6 +8292,7 @@ function finishIntro(){
   if (mode === 'onboarding'){
     if (!SP[picked]) return;
     S = buildOnboardingState(name, gender, picked, intro.playMode || 'kid');
+    syncCustomSpecies();
     huntDoneSeen.clear(); huntUiPending = false;
     introSaveLocked = false;
     closeIntro();
@@ -8184,6 +8364,7 @@ function init(){
     introSaveLocked = true;
   }
   syncHuntDoneSeen();   // 이미 사냥 완료 상태로 시작하는 포켓몬은 종료 안내를 다시 띄우지 않는다
+  syncCustomSpecies();  // 저장된 S.customMons(#152+ 해금분)를 SP·BY_GRADE 에 반영
   // 사냥 시간이 끝난 포켓몬도 자동으로 보상을 주지 않는다 — 사용자가 '사냥 보상 받기'를 눌러야 받는다.
   // 헤더 아이콘 주입
   $('#coinIcoSlot').innerHTML = ICON.coin;
