@@ -2429,6 +2429,9 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 }
 .dev-menu-btn b{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:16px; }
 .dev-menu-btn small{ font-size:11.5px; font-weight:700; opacity:.9; line-height:1.35; }
+/* v34 개발자 도구 10. 길게 누르기 자동 클릭 ON — 초록/활성 강조 */
+.dev-menu-btn.dev-auto-on{ border-color:#1E6B2A; box-shadow: 0 3px 0 #1E6B2A, inset 0 2px 0 rgba(255,255,255,.65), 0 0 0 3px rgba(120,230,120,.45); }
+.dev-menu-btn.dev-auto-on small{ opacity:1; }
 .dev-off-btn{
   margin:4px auto 0; display:block; background:none; border:none; color:#8A6A44;
   font-family:'Jua','Pretendard',sans-serif; font-size:12px; text-decoration:underline; cursor:pointer; padding:4px 8px;
@@ -4357,7 +4360,7 @@ let devSpawnShiny = false;      // v33 개발자 도구 7. 특정 몬스터 소�
 let saveTimer = null;
 let lastSceneBgFile = null;
 const readyNotified = new Set();
-/* v32: 길게 누르기 자동 클릭 상태 (아이 모드 & S.kidAutoClick === true에서만 동작) */
+/* v32/v34: 길게 누르기 자동 클릭 상태 (v34: 어른 모드 S.devAutoClick · 아이 모드 S.kidAutoClick || S.devAutoClick) */
 let autoClickStartTimer = null;    // pointerdown 후 280ms 대기 타이머
 let autoClickRepeatTimer = null;   // 160ms 간격 반복 타이머
 let autoClickRunning = false;      // 자동 클릭 진행 중 여부
@@ -4407,6 +4410,7 @@ function baseState(){
     adultQuests: [],            // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
     kidDailyCap: KID_DAILY_CAP_DEFAULT,   // v32 아이 모드: 마리당 1일 최대 호감도 (10~500 · 기본 100)
     kidAutoClick: false,                  // v32 아이 모드: 길게 누르기 자동 클릭 ON/OFF
+    devAutoClick: false,                  // v34 개발자 도구 10: 길게 누르기 자동 클릭 ON/OFF (어른 모드 · 아이 모드 공통)
     customMons: {},             // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
     bestFriendVisit: null       // 최고의 친구(MAX) 방문 선물 — 최대 1개만 유지 { date:'YYYY-MM-DD', slotIdx:0..4, speciesId, claimed }
   };
@@ -4512,6 +4516,8 @@ function loadState(){
     // v32 아이 모드 설정: 기존 세이브에 없어도 기본값(1일 100회 · 자동 클릭 OFF)으로 자동 초기화
     s.kidDailyCap = clampKidDailyCap(s.kidDailyCap);
     s.kidAutoClick = s.kidAutoClick === true;
+    // v34 개발자 도구 10: 길게 누르기 자동 클릭 — 기존 세이브에 없어도 기본 OFF로 자동 초기화
+    s.devAutoClick = s.devAutoClick === true;
     return s;
   }catch(e){
     return null;
@@ -4889,6 +4895,17 @@ function getDailyCap(){
   if (isAdultMode()) return KID_DAILY_CAP_DEFAULT;
   return clampKidDailyCap(S ? S.kidDailyCap : KID_DAILY_CAP_DEFAULT);
 }
+/* ── v34: 길게 누르기 자동 클릭 헬퍼 ──
+   어른 모드: 개발자 도구 S.devAutoClick · 아이 모드: 관리자 설정 S.kidAutoClick 또는 개발자 도구 S.devAutoClick */
+function isHoldAutoClickOn(){
+  if (!S) return false;
+  if (isAdultMode()) return Boolean(S.devAutoClick);
+  return Boolean(S.kidAutoClick || S.devAutoClick);
+}
+/* body.kid-auto-click 클래스 = 롱프레스 보호 스타일 — isHoldAutoClickOn() 기준으로 항상 맞춘다 */
+function syncAutoClickClass(){
+  try{ document.body.classList.toggle('kid-auto-click', isHoldAutoClickOn()); }catch(e){}
+}
 function normalizeAdultQuests(list, todayKey){
   const today = todayKey || localDateKey();
   const src = Array.isArray(list) ? list : [];
@@ -5087,8 +5104,8 @@ function confirmModal(title, bodyHtml, okLabel, onOk, opts){
 function applyModeClass(){
   const adult = isAdultMode();
   document.body.classList.toggle('mode-adult', adult);
-  // v32: 아이 모드 + 길게 누르기 자동 클릭 ON일 때만 롱프레스 보호 스타일을 켠다
-  document.body.classList.toggle('kid-auto-click', !adult && !!(S && S.kidAutoClick === true));
+  // v32/v34: 길게 누르기 자동 클릭 ON(어른 모드 S.devAutoClick · 아이 모드 S.kidAutoClick || S.devAutoClick)일 때만 롱프레스 보호 스타일
+  syncAutoClickClass();
   const pm = $('#page-mission');
   if (pm) pm.setAttribute('aria-label', adult ? '퀘스트' : '숙제');
 }
@@ -5616,9 +5633,10 @@ function onPoke(ev){
   return 'ok';
 }
 
-/* ── v32: 길게 누르기 자동 클릭 (홈 메인 포켓몬 · 아이 모드 & S.kidAutoClick === true일 때만) ──
-   pointerdown 후 280ms 대기 → 160ms 간격으로 onPoke와 완전히 같은 클릭 로직 실행(호감도 +1 · 하트 파티클 · 통통 애니메이션 · 효과음 · 일일 상한 시 자동 정지 + 토스트).
-   pointerup · pointercancel · pointerleave · blur · visibilitychange · 모달 오픈 · 탭 전환에서 타이머를 반드시 즉시 해제한다. */
+/* ── v32/v34: 길게 누르기 자동 클릭 (홈 메인 포켓몬 · isHoldAutoClickOn()일 때만) ──
+   v34: 어른 모드 S.devAutoClick · 아이 모드 S.kidAutoClick || S.devAutoClick.
+   pointerdown 후 280ms 대기 → 160ms 간격으로 onPoke와 완전히 같은 클릭 로직 실행(호감도 +1 · 어른 모드 클릭 골드 +1 · 하트 파티클 · 통통 애니메이션 · 효과음 · 일일 상한 시 자동 정지 + 토스트).
+   pointerup · pointercancel · pointerleave · blur · visibilitychange · 모달 오픈 · 탭 전환 · 홈 재렌더에서 타이머를 반드시 즉시 해제한다. */
 function autoClickTimerActive(){ return !!(autoClickStartTimer || autoClickRepeatTimer || autoClickRunning); }
 function clearAutoClickTimers(){
   if (autoClickStartTimer){ clearTimeout(autoClickStartTimer); autoClickStartTimer = null; }
@@ -5644,7 +5662,7 @@ function clearAutoClickSuppress(){
 function autoClickTick(){
   if (!autoClickRunning) return;
   // 도중에 모달·다른 탭·어른 모드·OFF로 바뀌었으면 즉시 정지
-  if (isModalOpen() || currentTab !== 'home' || isAdultMode() || !(S && S.kidAutoClick === true)){
+  if (isModalOpen() || currentTab !== 'home' || !isHoldAutoClickOn()){
     stopAutoClickHold();
     return;
   }
@@ -5652,14 +5670,14 @@ function autoClickTick(){
   if (res !== 'ok') stopAutoClickHold();   // 일일 상한 도달 등 → 자동 정지 + (onPoke가) 토스트
 }
 function startAutoClickHold(ev){
-  if (!(S && !isAdultMode() && S.kidAutoClick === true)) return;
+  if (!isHoldAutoClickOn()) return;
   if (autoClickRunning) return;                                   // 중복 시작 방지
   if (autoClickStartTimer) clearTimeout(autoClickStartTimer);    // 중복 대기 타이머 방지
   autoClickPointerId = (ev.pointerId == null) ? null : ev.pointerId;
   autoClickPoint = { x: Number(ev.clientX) || 0, y: Number(ev.clientY) || 0 };
   autoClickStartTimer = setTimeout(function(){
     autoClickStartTimer = null;
-    if (isModalOpen() || currentTab !== 'home' || isAdultMode() || !(S && S.kidAutoClick === true)) return;
+    if (isModalOpen() || currentTab !== 'home' || !isHoldAutoClickOn()) return;
     autoClickRunning = true;
     autoClickTick();                                              // 280ms 뒤 첫 자동 클릭
     if (autoClickRunning && !autoClickRepeatTimer){
@@ -5668,7 +5686,7 @@ function startAutoClickHold(ev){
   }, AUTO_CLICK_HOLD_MS);
 }
 function onPartnerPointerDown(ev){
-  if (!(S && !isAdultMode() && S.kidAutoClick === true)) return;
+  if (!isHoldAutoClickOn()) return;
   const t = ev.target;
   if (!t || !t.closest || !t.closest('#partnerBtn')) return;
   if (ev.button != null && ev.button !== 0) return;              // 주 버튼(터치·펜 포함)만
@@ -5689,7 +5707,7 @@ function onPartnerPointerLeave(ev){
 }
 function onPartnerContextMenu(ev){
   const t = ev.target;
-  if (t && t.closest && t.closest('#partnerBtn') && S && !isAdultMode()) ev.preventDefault();   // 아이 모드 롱프레스 컨텍스트 메뉴 방지
+  if (t && t.closest && t.closest('#partnerBtn') && isHoldAutoClickOn()) ev.preventDefault();   // 롱프레스 자동 클릭이 켜진 동안 컨텍스트 메뉴 방지
 }
 
 /* ───────────────────────── 내 포켓몬 화면 ───────────────────────── */
@@ -8115,6 +8133,7 @@ function devTriggerTap(kind){
 }
 function openDevMenu(){
   if (!devMode) return;
+  const devAutoOn = !!(S && S.devAutoClick === true);
   showModal({
     title: '개발자 도구',
     modalClass: 'dev-modal',
@@ -8128,6 +8147,7 @@ function openDevMenu(){
       + '<button type="button" class="btn blue wide dev-menu-btn" data-act="dev-spawn"><b>7. 특정 몬스터 소환</b><small>도감 번호나 이름으로 찾아 마을에 바로 데려와요</small></button>'
       + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-prism-egg"><b>8. 프리즘 알 지급</b><small>빈자리에 프리즘 알 1개를 바로 넣어요 (12시간 · 원하는 포켓몬 지정)</small></button>'
       + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-bf-visit"><b>9. 최고의 친구 선물 방문</b><small>최고의 친구 1마리를 지금 바로 홈에 불러요</small></button>'
+      + '<button type="button" class="btn wide dev-menu-btn dev-auto-click-btn' + (devAutoOn ? ' green dev-auto-on' : '') + '" id="devAutoClickBtn" data-act="dev-auto-click" aria-pressed="' + (devAutoOn ? 'true' : 'false') + '"><b>10. 길게 누르기 자동 클릭</b><small>' + (devAutoOn ? '현재 ON — 포켓몬을 꾹 누르면 자동으로 쓰다듬어요 (누르면 OFF)' : '현재 OFF — 누르면 ON으로 켜져요') + '</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -8237,6 +8257,16 @@ function devSpawnBestFriendVisit(){
   switchTab('home');
   renderAll();
   showToast(pick.name + josa(pick.name, '이', '가') + ' 선물을 들고 찾아왔어요!', 'good');
+}
+/* 개발자 도구 10. 길게 누르기 자동 클릭 ON/OFF (v34) — 어른 모드는 S.devAutoClick, 아이 모드는 S.kidAutoClick || S.devAutoClick */
+function toggleDevAutoClick(){
+  if (!devMode || !S || introSaveLocked) return;
+  S.devAutoClick = !(S.devAutoClick === true);
+  if (!S.devAutoClick) stopAutoClickHold();
+  scheduleSave(true);
+  openDevMenu();
+  syncAutoClickClass();
+  showToast(S.devAutoClick ? '길게 누르기 자동 클릭을 켰어요!' : '길게 누르기 자동 클릭을 껐어요!', S.devAutoClick ? 'good' : undefined);
 }
 /* 개발자 도구 7. 특정 몬스터 소환 — 도감 번호(1~151)나 이름으로 찾아 151종 그리드에서 바로 소환 */
 function devSpawnInfoText(){
@@ -8993,6 +9023,7 @@ function onDocClick(ev){
       if (mactAct === 'dev-spawn-pick'){ if (devMode) devSpawnSpecies(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-prism-egg'){ if (devMode){ closeModal(); devGivePrismEgg(); } return; }
       if (mactAct === 'dev-bf-visit'){ if (devMode){ closeModal(); devSpawnBestFriendVisit(); } return; }
+      if (mactAct === 'dev-auto-click'){ if (devMode) toggleDevAutoClick(); return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
     }
