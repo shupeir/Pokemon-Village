@@ -78,7 +78,7 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 }
 .chip.gender{ background:rgba(242,162,200,.13); color:#FFB8D9; border-color:rgba(242,162,200,.35); }
 .px-sprite{
-  display:block; aspect-ratio:1/1; background-repeat:no-repeat; background-size:500% 400%;
+  display:block; aspect-ratio:1/1; background-repeat:no-repeat; background-size:1000% 800%;
   image-rendering:pixelated; user-select:none;
 }
 
@@ -817,11 +817,13 @@ var cmdError = null;
 var cmSpriteDataUrl = '', cmSpriteName = '', cmSpriteBytes = 0;
 
 function spName(id){ var sp = SP[Number(id)]; return sp ? sp.name : ''; }
+/* v33: app.js와 같은 10열×8행(80칸) 2장 시트(sheet1·sheet2) 공식 — 1~80번 sheet1, 81~151번 sheet2 */
+var SHEET_COLS = 10, SHEET_ROWS = 8, PER_SHEET = SHEET_COLS * SHEET_ROWS;
 function spriteStyle(id){
   var n = Number(id);
   if (!Number.isInteger(n) || n < 1 || n > 151) return '';
-  var k = (n - 1) % 20, sheet = Math.floor((n - 1) / 20) + 1;
-  var px = (k % 5) * 25, py = Math.floor(k / 5) * (100 / 3);
+  var k = (n - 1) % PER_SHEET, sheet = Math.floor((n - 1) / PER_SHEET) + 1;
+  var px = (k % SHEET_COLS) * (100 / (SHEET_COLS - 1)), py = Math.floor(k / SHEET_COLS) * (100 / (SHEET_ROWS - 1));
   return 'background-image:url(sprites/sheet' + sheet + '.png);background-position:' + px + '% ' + py.toFixed(4) + '%';
 }
 function toDate(v){
