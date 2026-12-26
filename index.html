@@ -2940,6 +2940,49 @@ img.bf-sprite{ object-fit:contain; object-position:center; image-rendering:pixel
 .dex-recall-note{ display:inline-block; padding:4px 10px; border-radius:8px; background:rgba(255,236,244,.85); border:1.5px solid #E04880; color:#B01E54; }
 .dex-recall-box.is-off .dex-recall-note{ background:rgba(120,120,120,.22); border-color:rgba(80,80,80,.45); color:#6B4A26; }
 
+/* ── v32: 아이 모드 설정 (마리당 1일 최대 호감도 · 길게 누르기 자동 클릭) ── */
+.kid-settings{ display:flex; flex-direction:column; gap:10px; }
+.kid-set-card{ min-width:0; }
+.kid-set-card + .kid-set-card{ padding-top:10px; border-top:2px dashed rgba(107,68,35,.35); }
+.kid-set-title{ margin:0 0 7px; }
+.kid-heart{ color:#E84078; font-family:'Jua','Pretendard',sans-serif; font-size:16px; line-height:1; text-shadow:0 1px 0 #FFD4E6; }
+.kid-set-desc{ font-size:12px; line-height:1.45; color:#7A5230; font-weight:700; }
+.kid-set-desc b{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; color:#4A2A12; }
+.kid-cap-row{ display:flex; align-items:center; gap:6px; }
+.kid-cap-input{
+  flex:1 1 auto; min-width:0; width:auto; min-height:44px; padding:8px 8px; text-align:center;
+  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:18px;
+  -moz-appearance:textfield; appearance:textfield;
+}
+.kid-cap-input::-webkit-outer-spin-button, .kid-cap-input::-webkit-inner-spin-button{ -webkit-appearance:none; margin:0; }
+.kid-cap-unit{ flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-size:14px; color:#5A3417; }
+.kid-cap-save{ flex:0 0 auto; min-width:64px; }
+.kid-cap-presets{ margin-top:7px; }
+.kid-cap-presets .reward-preset{ flex:1 1 0; min-width:0; min-height:40px; }
+.kid-cap-presets .reward-preset.active{ box-shadow:0 0 0 2px #FFD54A, 0 1px 0 rgba(60,35,12,.35); }
+.kid-toggle-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; }
+.kid-toggle-txt{ min-width:0; }
+.kid-toggle-desc{ margin-top:2px; }
+.kid-toggle{
+  position:relative; flex:0 0 auto; min-width:84px; min-height:44px; padding:0 8px 0 36px; border-radius:24px; border:2.5px solid #5A3417; cursor:pointer;
+  background: linear-gradient(180deg,#E8DCC4,#C7B596); color:#5A3417;
+  font-family:'Jua','Pretendard',sans-serif; font-size:14.5px; font-weight:400; line-height:1;
+  box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 2px 0 rgba(60,35,12,.45);
+  transition: background .16s ease, border-color .16s ease;
+}
+.kid-toggle:active{ transform:translateY(1px); box-shadow: inset 0 2px 0 rgba(255,255,255,.35), 0 1px 0 rgba(60,35,12,.45); }
+.kid-toggle:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.kid-toggle-knob{
+  position:absolute; left:4px; top:50%; transform:translateY(-50%); width:24px; height:24px; border-radius:50%;
+  background:linear-gradient(180deg,#FFFAEC,#EAD7AC); border:2.5px solid #5A3417;
+  box-shadow:0 1px 0 rgba(60,35,12,.35); transition:left .16s ease;
+}
+.kid-toggle.on{ padding:0 36px 0 8px; background: linear-gradient(180deg,#A6EC8D,#4CB84E); border-color:#1F5A22; color:#123514; text-shadow:0 1px 0 rgba(255,255,255,.4); }
+.kid-toggle.on .kid-toggle-knob{ left: calc(100% - 28px); }
+/* 길게 누르기 자동 클릭 — 모바일 롱프레스 컨텍스트 메뉴·텍스트 선택 방지 */
+.partner-btn, .partner-btn *{ user-select:none; -webkit-user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
+body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-action:manipulation; }
+
 </style>
 </head>
 <body>
@@ -4123,6 +4166,14 @@ let dexFilter = 'all';
 let saveTimer = null;
 let lastSceneBgFile = null;
 const readyNotified = new Set();
+/* v32: 길게 누르기 자동 클릭 상태 (아이 모드 & S.kidAutoClick === true에서만 동작) */
+let autoClickStartTimer = null;    // pointerdown 후 280ms 대기 타이머
+let autoClickRepeatTimer = null;   // 160ms 간격 반복 타이머
+let autoClickRunning = false;      // 자동 클릭 진행 중 여부
+let autoClickPointerId = null;     // 홀드를 시작한 포인터 id
+let autoClickPoint = { x: 0, y: 0 };
+let autoClickSuppress = false;     // 길게 누르기 뒤 따라오는 click 1회 무시 플래그
+let autoClickSuppressTimer = null;
 /* 사냥 시간 종료(사냥 중 → 사냥 완료)를 딱 한 번만 알리기 위한 uid 집합.
    이미 완료 상태로 시작한 포켓몬도 init에서 채워 둔다. */
 const huntDoneSeen = new Set();
@@ -4162,6 +4213,8 @@ function baseState(){
     introDone: false,
     mode: 'kid',                // 'kid'(기본 · 부모님과 함께) | 'adult'(혼자 · 어른 모드)
     adultQuests: [],            // 어른 모드 전용 매일 반복 퀘스트 6종 상태 (없으면 loadState에서 정리)
+    kidDailyCap: KID_DAILY_CAP_DEFAULT,   // v32 아이 모드: 마리당 1일 최대 호감도 (10~500 · 기본 100)
+    kidAutoClick: false,                  // v32 아이 모드: 길게 누르기 자동 클릭 ON/OFF
     customMons: {},             // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
     bestFriendVisit: null       // 최고의 친구(MAX) 방문 선물 — 최대 1개만 유지 { date:'YYYY-MM-DD', slotIdx:0..4, speciesId, claimed }
   };
@@ -4254,6 +4307,9 @@ function loadState(){
     // 아이/어른 모드: 기존 세이브(mode 없음)는 자동으로 아이(kid) 모드로 유지
     s.mode = (s.mode === 'adult') ? 'adult' : 'kid';
     s.adultQuests = (s.mode === 'adult') ? normalizeAdultQuests(s.adultQuests) : (Array.isArray(s.adultQuests) ? s.adultQuests : []);
+    // v32 아이 모드 설정: 기존 세이브에 없어도 기본값(1일 100회 · 자동 클릭 OFF)으로 자동 초기화
+    s.kidDailyCap = clampKidDailyCap(s.kidDailyCap);
+    s.kidAutoClick = s.kidAutoClick === true;
     return s;
   }catch(e){
     return null;
@@ -4613,6 +4669,24 @@ function normalizeMissions(){
 }
 /* ── 어른 모드(adult) 전용 일일 퀘스트 6종 ───────────────────────── */
 function isAdultMode(){ return !!(S && S.mode === 'adult'); }
+/* ── v32: 아이 모드 1일 최대 호감도 제한 · 길게 누르기 자동 클릭 ───────────────────────── */
+const KID_DAILY_CAP_DEFAULT = 100;
+const KID_DAILY_CAP_MIN = 10;
+const KID_DAILY_CAP_MAX = 500;
+const KID_CAP_PRESETS = [30, 50, 100];
+const AUTO_CLICK_HOLD_MS = 280;
+const AUTO_CLICK_INTERVAL_MS = 160;
+function clampKidDailyCap(v){
+  if (v === null || v === undefined || v === '') return KID_DAILY_CAP_DEFAULT;
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return KID_DAILY_CAP_DEFAULT;
+  return Math.max(KID_DAILY_CAP_MIN, Math.min(KID_DAILY_CAP_MAX, n));
+}
+/* 어른 모드는 기존 동작(100회) 그대로, 아이 모드는 관리자가 설정한 S.kidDailyCap */
+function getDailyCap(){
+  if (isAdultMode()) return KID_DAILY_CAP_DEFAULT;
+  return clampKidDailyCap(S ? S.kidDailyCap : KID_DAILY_CAP_DEFAULT);
+}
 function normalizeAdultQuests(list, todayKey){
   const today = todayKey || localDateKey();
   const src = Array.isArray(list) ? list : [];
@@ -4762,6 +4836,7 @@ let modalOpts = null;
 let modalKeyHandler = null;
 
 function showModal(opts){
+  stopAutoClickHold();   // v32: 모달이 열리면 길게 누르기 자동 클릭 타이머 즉시 해제
   const root = $('#modalRoot');
   modalOpts = opts || {};
   root.classList.remove('hidden');
@@ -4810,6 +4885,8 @@ function confirmModal(title, bodyHtml, okLabel, onOk, opts){
 function applyModeClass(){
   const adult = isAdultMode();
   document.body.classList.toggle('mode-adult', adult);
+  // v32: 아이 모드 + 길게 누르기 자동 클릭 ON일 때만 롱프레스 보호 스타일을 켠다
+  document.body.classList.toggle('kid-auto-click', !adult && !!(S && S.kidAutoClick === true));
   const pm = $('#page-mission');
   if (pm) pm.setAttribute('aria-label', adult ? '퀘스트' : '숙제');
 }
@@ -4851,6 +4928,7 @@ function renderNav(){
   }).join('');
 }
 function switchTab(tab){
+  stopAutoClickHold();   // v32: 탭을 옮기면 길게 누르기 자동 클릭 타이머 즉시 해제
   // 관리자 탭을 벗어나면 무조건 즉시 잠금 (PIN을 다시 눌러야 들어올 수 있다)
   if (currentTab === 'admin' && tab !== 'admin'){
     adminUnlocked = false;
@@ -4976,6 +5054,7 @@ function missionLogCardHtml(l, adminMode){
 }
 
 function renderHome(){
+  stopAutoClickHold();   // v32: 홈이 다시 그려지면 진행 중인 길게 누르기 자동 클릭 타이머 정리
   const el = $('#page-home');
   const partner = getPartner();
   const sp = partner ? SP[partner.id] : null;
@@ -5256,13 +5335,14 @@ function onPoke(ev){
   if (!btn || !scene) return;
   const adult = isAdultMode();
 
-  // 마리당 하루 100회 제한 (로컬 날짜가 바뀌면 자동 0으로 리셋)
+  // 마리당 하루 호감도 제한 — 어른 모드는 100회 고정, 아이 모드는 관리자가 설정한 S.kidDailyCap (로컬 날짜가 바뀌면 자동 0으로 리셋)
+  const cap = getDailyCap();
   const today = localDateKey();
   if (partner.pokeDay !== today){ partner.pokeDay = today; partner.pokeToday = 0; }
   let todayCount = Number.isFinite(partner.pokeToday) ? Math.round(partner.pokeToday) : 0;
-  todayCount = Math.max(0, Math.min(100, todayCount));
-  if (todayCount >= 100){
-    partner.pokeToday = 100;
+  todayCount = Math.max(0, Math.min(cap, todayCount));
+  if (todayCount >= cap){
+    partner.pokeToday = cap;   // 제한값을 낮춰 이미 넘어선 포켓몬도 즉시 '오늘 완료' 상태로 안전 처리
     if (adult){
       // 어른 모드: 호감도는 100/100 완료여도 클릭마다 1G는 계속 지급!
       SFX.play('btn-confirm', 0.5);
@@ -5277,11 +5357,12 @@ function onPoke(ev){
       if (!isFinite(xc) || !isFinite(yc) || (ev.clientX === 0 && ev.clientY === 0)){ xc = rCap.width / 2; yc = rCap.height * 0.55; }
       spawnFloat(scene, xc + randInt(-8, 8), yc - 12, '+1 G');
       updateHeader(true);
-      showCapToast('오늘 호감도는 100/100 가득 찼어요! 골드는 계속 받아요');
-      return;
+      showCapToast('오늘 호감도는 ' + cap + '/' + cap + ' 가득 찼어요! 골드는 계속 받아요');
+      return 'adult-cap';
     }
-    showCapToast('오늘은 충분히 교감했어요! (100/100)');
-    return;
+    scheduleSave();
+    showCapToast('오늘은 충분히 교감했어요! (' + cap + '/' + cap + ')');
+    return 'cap';
   }
   todayCount += 1;
   partner.pokeToday = todayCount;
@@ -5304,7 +5385,7 @@ function onPoke(ev){
   const rect = scene.getBoundingClientRect();
   let x = ev.clientX - rect.left, y = ev.clientY - rect.top;
   if (!isFinite(x) || !isFinite(y) || (ev.clientX === 0 && ev.clientY === 0)){ x = rect.width / 2; y = rect.height * 0.55; }
-  spawnFloat(scene, x + randInt(-8, 8), y - 12, adult ? ('+1 G · +1 ♥ (' + todayCount + '/100)') : ('+1 ♥ (' + todayCount + '/100)'), adult ? '' : 'heart');
+  spawnFloat(scene, x + randInt(-8, 8), y - 12, adult ? ('+1 G · +1 ♥ (' + todayCount + '/' + cap + ')') : ('+1 ♥ (' + todayCount + '/' + cap + ')'), adult ? '' : 'heart');
   spawnHearts(scene, x, y, randInt(2, 3));
   if (Math.random() < 0.4) spawnStars(scene, x, y);
 
@@ -5323,6 +5404,83 @@ function onPoke(ev){
     showToast('친밀도 상승! \'' + sp.name + '\'' + josa(sp.name, '과', '와') + ' 이제 \'' + after.stage.name + '\' ♥', 'good');
     openStageUpModal(sp.id, after.idx);
   }
+  return 'ok';
+}
+
+/* ── v32: 길게 누르기 자동 클릭 (홈 메인 포켓몬 · 아이 모드 & S.kidAutoClick === true일 때만) ──
+   pointerdown 후 280ms 대기 → 160ms 간격으로 onPoke와 완전히 같은 클릭 로직 실행(호감도 +1 · 하트 파티클 · 통통 애니메이션 · 효과음 · 일일 상한 시 자동 정지 + 토스트).
+   pointerup · pointercancel · pointerleave · blur · visibilitychange · 모달 오픈 · 탭 전환에서 타이머를 반드시 즉시 해제한다. */
+function autoClickTimerActive(){ return !!(autoClickStartTimer || autoClickRepeatTimer || autoClickRunning); }
+function clearAutoClickTimers(){
+  if (autoClickStartTimer){ clearTimeout(autoClickStartTimer); autoClickStartTimer = null; }
+  if (autoClickRepeatTimer){ clearInterval(autoClickRepeatTimer); autoClickRepeatTimer = null; }
+}
+function stopAutoClickHold(){
+  if (!autoClickTimerActive()) return;
+  const wasRunning = autoClickRunning;
+  clearAutoClickTimers();
+  autoClickRunning = false;
+  autoClickPointerId = null;
+  if (wasRunning){
+    // 자동 클릭이 이미 시작된 뒤 손을 떼면, 같은 제스처 뒤에 따라오는 click 1회는 중복이므로 무시한다 (짧은 탭은 그대로 1회 실행)
+    autoClickSuppress = true;
+    if (autoClickSuppressTimer) clearTimeout(autoClickSuppressTimer);
+    autoClickSuppressTimer = setTimeout(function(){ autoClickSuppress = false; autoClickSuppressTimer = null; }, 700);
+  }
+}
+function clearAutoClickSuppress(){
+  autoClickSuppress = false;
+  if (autoClickSuppressTimer){ clearTimeout(autoClickSuppressTimer); autoClickSuppressTimer = null; }
+}
+function autoClickTick(){
+  if (!autoClickRunning) return;
+  // 도중에 모달·다른 탭·어른 모드·OFF로 바뀌었으면 즉시 정지
+  if (isModalOpen() || currentTab !== 'home' || isAdultMode() || !(S && S.kidAutoClick === true)){
+    stopAutoClickHold();
+    return;
+  }
+  const res = onPoke({ clientX: autoClickPoint.x, clientY: autoClickPoint.y });
+  if (res !== 'ok') stopAutoClickHold();   // 일일 상한 도달 등 → 자동 정지 + (onPoke가) 토스트
+}
+function startAutoClickHold(ev){
+  if (!(S && !isAdultMode() && S.kidAutoClick === true)) return;
+  if (autoClickRunning) return;                                   // 중복 시작 방지
+  if (autoClickStartTimer) clearTimeout(autoClickStartTimer);    // 중복 대기 타이머 방지
+  autoClickPointerId = (ev.pointerId == null) ? null : ev.pointerId;
+  autoClickPoint = { x: Number(ev.clientX) || 0, y: Number(ev.clientY) || 0 };
+  autoClickStartTimer = setTimeout(function(){
+    autoClickStartTimer = null;
+    if (isModalOpen() || currentTab !== 'home' || isAdultMode() || !(S && S.kidAutoClick === true)) return;
+    autoClickRunning = true;
+    autoClickTick();                                              // 280ms 뒤 첫 자동 클릭
+    if (autoClickRunning && !autoClickRepeatTimer){
+      autoClickRepeatTimer = setInterval(autoClickTick, AUTO_CLICK_INTERVAL_MS);
+    }
+  }, AUTO_CLICK_HOLD_MS);
+}
+function onPartnerPointerDown(ev){
+  if (!(S && !isAdultMode() && S.kidAutoClick === true)) return;
+  const t = ev.target;
+  if (!t || !t.closest || !t.closest('#partnerBtn')) return;
+  if (ev.button != null && ev.button !== 0) return;              // 주 버튼(터치·펜 포함)만
+  if (ev.isPrimary === false) return;
+  if (isModalOpen() || currentTab !== 'home') return;
+  clearAutoClickSuppress();                                       // 새 제스처 시작 — 직전 제스처의 중복 클릭 무시 플래그 초기화
+  startAutoClickHold(ev);
+}
+function onPartnerPointerEnd(ev){
+  if (!autoClickTimerActive()) return;
+  if (autoClickPointerId != null && ev && ev.pointerId != null && ev.pointerId !== autoClickPointerId) return;
+  stopAutoClickHold();
+}
+function onPartnerPointerLeave(ev){
+  if (!autoClickTimerActive()) return;
+  const t = ev.target;
+  if (t && t.closest && t.closest('#partnerBtn')) stopAutoClickHold();
+}
+function onPartnerContextMenu(ev){
+  const t = ev.target;
+  if (t && t.closest && t.closest('#partnerBtn') && S && !isAdultMode()) ev.preventDefault();   // 아이 모드 롱프레스 컨텍스트 메뉴 방지
 }
 
 /* ───────────────────────── 내 포켓몬 화면 ───────────────────────── */
@@ -7287,6 +7445,43 @@ function renderAdmin(){
   const log = (S.missionLog || []).slice().sort(function(a, b){ return (b.doneAt || 0) - (a.doneAt || 0); });
   const done = log.slice(0, 10);
   const mode = S.missionMode;
+  const kidCap = getDailyCap();
+  const kidAutoOn = S.kidAutoClick === true;
+
+  // v32: 아이 모드 전용 설정 2종 (마리당 1일 최대 호감도 · 길게 누르기 자동 클릭)
+  const kidSettingsHtml = !isAdultMode()
+    ? '<div class="panel" id="kidModePanel">'
+      + '<div class="panel-head">아이 모드 설정 <span class="sub">KID MODE</span></div>'
+      + '<div class="paper kid-settings">'
+      +   '<section class="kid-set-card" id="kidCapSec" aria-label="마리당 1일 최대 호감도">'
+      +     '<div class="section-title kid-set-title"><span class="kid-heart" aria-hidden="true">♥</span> 마리당 1일 최대 호감도</div>'
+      +     '<div class="kid-cap-row">'
+      +       '<input id="kidDailyCapInput" class="px-input kid-cap-input" type="number" inputmode="numeric" min="' + KID_DAILY_CAP_MIN + '" max="' + KID_DAILY_CAP_MAX + '" step="1" value="' + kidCap + '" aria-label="마리당 1일 최대 호감도 (회)">'
+      +       '<span class="kid-cap-unit">회</span>'
+      +       '<button type="button" class="btn primary sm kid-cap-save" data-act="kid-cap-save">저장</button>'
+      +     '</div>'
+      +     '<div class="reward-presets kid-cap-presets" role="group" aria-label="간편 프리셋">'
+      +       KID_CAP_PRESETS.map(function(n){
+              return '<button type="button" class="reward-preset' + (kidCap === n ? ' active' : '') + '" data-act="kid-cap-preset" data-cap="' + n + '" aria-pressed="' + (kidCap === n ? 'true' : 'false') + '">' + n + '</button>';
+            }).join('')
+      +     '</div>'
+      +     '<div class="form-err" id="kidCapErr"></div>'
+      +     '<div class="kid-set-desc">포켓몬 한 마리가 하루에 받을 수 있는 호감도 횟수예요 (10~500회). 지금은 <b>' + fmtNum(kidCap) + '회</b>까지 쌓여요.</div>'
+      +   '</section>'
+      +   '<section class="kid-set-card kid-toggle-card" id="kidAutoSec" aria-label="길게 누르기 자동 클릭">'
+      +     '<div class="kid-toggle-row">'
+      +       '<div class="kid-toggle-txt">'
+      +         '<div class="section-title kid-set-title" style="margin:0">길게 누르기 자동 클릭</div>'
+      +         '<div class="kid-set-desc kid-toggle-desc">포켓몬을 꾹 누르고 있으면 자동으로 쓰다듬어요</div>'
+      +       '</div>'
+      +       '<button type="button" class="kid-toggle' + (kidAutoOn ? ' on' : '') + '" id="kidAutoToggle" role="switch" aria-checked="' + (kidAutoOn ? 'true' : 'false') + '" aria-label="길게 누르기 자동 클릭" data-act="kid-auto-toggle">'
+      +         '<span class="kid-toggle-knob" aria-hidden="true"></span><span class="kid-toggle-state">' + (kidAutoOn ? 'ON' : 'OFF') + '</span>'
+      +       '</button>'
+      +     '</div>'
+      +   '</section>'
+      + '</div>'
+      + '</div>'
+    : '';
 
   const missionsHtml =
     (pending.length
@@ -7303,6 +7498,8 @@ function renderAdmin(){
     +   '<div class="detail-note" style="margin-top:6px">숙제를 등록하고, 아기가 누른 \'완료했어요!\'를 확인해 보상을 지급해 주세요.<br>다른 메뉴로 이동하면 자동으로 잠겨요.</div>'
     + '</div>'
     + '</div>'
+
+    + kidSettingsHtml
 
     + '<div class="panel">'
     + '<div class="panel-head">숙제 관리 <span class="sub">MISSION</span></div>'
@@ -7345,6 +7542,59 @@ function renderAdmin(){
     +   '<button type="button" class="btn red wide sm" style="margin-top:12px" data-act="admin-reset">데이터 초기화</button>'
     + '</div>'
     + '</div>';
+}
+
+/* v32: 아이 모드 1일 최대 호감도 저장 — presetCap이 있으면 프리셋(30/50/100) 적용, 없으면 입력칸 값 적용 */
+function applyKidDailyCap(presetCap){
+  let cap;
+  if (presetCap != null){
+    cap = clampKidDailyCap(presetCap);
+  } else {
+    const inp = $('#kidDailyCapInput');
+    const raw = inp ? String(inp.value || '').trim() : '';
+    const num = Number(raw);
+    if (raw === '' || !Number.isFinite(num)){
+      const err = $('#kidCapErr');
+      if (err) err.textContent = '10~500 사이 숫자를 입력해 주세요!';
+      if (inp){ try{ inp.focus(); }catch(e){} }
+      return false;
+    }
+    cap = clampKidDailyCap(num);    // 범위 밖(0 → 10, 9999 → 500)은 안전하게 클램프
+  }
+  S.kidDailyCap = cap;
+  clampTodayPokeCountsToCap(cap);
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  showToast('1일 최대 호감도를 ' + fmtNum(cap) + '회로 설정했어요!', 'good');
+  return true;
+}
+/* 오늘 이미 제한값 이상 쓰다듬은 포켓몬은 카운트를 제한값으로 맞춰 즉시 '오늘 완료' 상태가 되게 한다 */
+function clampTodayPokeCountsToCap(cap){
+  const today = localDateKey();
+  (S.slots || []).forEach(function(x){
+    if (!x || x.type !== 'pokemon') return;
+    if (x.pokeDay !== today) return;
+    const n = Number.isFinite(x.pokeToday) ? Math.round(x.pokeToday) : 0;
+    if (n > cap) x.pokeToday = cap;
+  });
+}
+function refreshAfterKidSetting(){
+  applyModeClass();
+  // 관리자 화면은 유지한 채 다시 그리고, 홈 화면도 즉시 최신 설정 기준으로 재렌더한다
+  if (currentTab === 'admin'){
+    renderAdmin();
+    renderHome();
+  } else {
+    renderAdmin();
+    renderPage();
+  }
+}
+function toggleKidAutoClick(){
+  S.kidAutoClick = !(S.kidAutoClick === true);
+  if (!S.kidAutoClick) stopAutoClickHold();
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  showToast(S.kidAutoClick ? '길게 누르기 자동 클릭을 켰어요! 포켓몬을 꾹 누르고 있으면 자동으로 쓰다듬어요' : '길게 누르기 자동 클릭을 껐어요', S.kidAutoClick ? 'good' : undefined);
 }
 
 function openPinChangeModal(){
@@ -8362,7 +8612,11 @@ function onDocClick(ev){
       switchTab(tab);
       break;
     }
-    case 'poke': onPoke(ev); break;
+    case 'poke': {
+      if (autoClickSuppress){ clearAutoClickSuppress(); break; }   // 길게 누르기 뒤 따라온 click 1회는 중복이므로 무시
+      onPoke(ev);
+      break;
+    }
     case 'bf-visit': claimBestFriendVisit(); break;
     case 'slot': {
       const a = findSlotIndex(t.dataset.uid);
@@ -8414,6 +8668,9 @@ function onDocClick(ev){
     case 'admin-gift-custom': openGiftCustomModal(); break;
     case 'admin-pin': openPinChangeModal(); break;
     case 'admin-reset': adminReset(); break;
+    case 'kid-cap-save': applyKidDailyCap(null); break;
+    case 'kid-cap-preset': applyKidDailyCap(Number(t.dataset.cap)); break;
+    case 'kid-auto-toggle': toggleKidAutoClick(); break;
     case 'dev-menu': openDevMenu(); break;
     case 'dev-off': setDevMode(false); showToast('개발자 모드 OFF'); break;
   }
@@ -8607,8 +8864,8 @@ function renderIntro(){
         : ['먼저 부모님이 내주신 <b>숙제</b>를 해 보게.', '숙제를 끝내고 버튼을 누르면 멋진 <b>완료 도장</b>과 함께 <b>금화(G)</b>를 받을 수 있다네!']),
       guide3: ['모은 금화로 <b>상점</b>에서 <b>알</b>과 <b>케어 아이템</b>을 사 보게.', '먹이, 포근한 이불, 영양제, 촉진제를 챙겨 주면 알이 훨씬 빨리 깨어난다네!'],
       guide4: (adult
-        ? ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라가고, 누를 때마다 <b>1G</b>도 받는다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']
-        : ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>100번까지 친밀도</b>가 올라간다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']),
+        ? ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>' + fmtNum(KID_DAILY_CAP_DEFAULT) + '번까지 친밀도</b>가 올라가고, 누를 때마다 <b>1G</b>도 받는다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']
+        : ['태어난 포켓몬을 톡톡 쓰다듬어 주면 하루에 <b>' + fmtNum(getDailyCap()) + '번까지 친밀도</b>가 올라간다네!', '친밀도가 높아질수록 <b>방목 금화</b>가 최대 <b>3배</b>까지 커지고, 내 <b>연구소 보답</b>도 더 좋아진단다!']),
       guide5: ['소중한 친구는 상세 화면의 <b>자물쇠</b>로 꼭 잠가 두게나.', '잠그지 않은 친구는 <b>방목</b>하거나 <b>박사님께 보내기</b>로 연구를 도울 수 있고, <b>5번</b> 도와주면 좋은 일이 생길거라네!'],
       guide6: ['이렇게 <b>151종 도감</b>을 채우고 친밀도를 올려 점수를 모으면 <b>8개 보석 뱃지</b>가 차례로 열린다네!', '모든 뱃지를 모으는 날, ' + honB + '도 진정한 <b>포켓몬 마스터</b>가 되는 게지!']
     };
@@ -8862,6 +9119,13 @@ function init(){
   document.addEventListener('click', onDocClick);
   document.addEventListener('click', onDocClickSfx);
   document.addEventListener('pointerdown', onDocPointer);
+  // v32: 길게 누르기 자동 클릭 — pointerdown 시작 / pointerup·pointercancel·pointerleave 즉시 해제 + blur 해제 + 롱프레스 메뉴 방지
+  document.addEventListener('pointerdown', onPartnerPointerDown);
+  document.addEventListener('pointerup', onPartnerPointerEnd, true);
+  document.addEventListener('pointercancel', onPartnerPointerEnd, true);
+  document.addEventListener('pointerleave', onPartnerPointerLeave, true);
+  document.addEventListener('contextmenu', onPartnerContextMenu);
+  window.addEventListener('blur', function(){ stopAutoClickHold(); });
   document.addEventListener('pkmn:command', onExternalCommand);
   document.addEventListener('pkmn:sync-request', function(){ emitExternalSave(); });
   const introOv = $('#introOverlay');
@@ -8881,8 +9145,8 @@ function init(){
 
   renderAll();
   setInterval(tick, 1000);
-  window.addEventListener('pagehide', doSave);
-  document.addEventListener('visibilitychange', function(){ if (document.hidden) doSave(); else tick(); });
+  window.addEventListener('pagehide', function(){ stopAutoClickHold(); doSave(); });
+  document.addEventListener('visibilitychange', function(){ if (document.hidden){ stopAutoClickHold(); doSave(); } else tick(); });
   emitExternalSave();   // 기존 세이브가 있으면 로드 직후 요약을 한 번 보낸다 (인트로 중이면 건너뜀)
   if (!saved) startIntro('onboarding');   // 세이브가 없을 때만 오박사 인트로 자동 실행 (기존 세이브는 그대로)
 }
