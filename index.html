@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b908ed8e458c" />
+<meta name="pkv-build" content="b6e6d22312bf" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3133,7 +3133,9 @@ body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-acti
 /* v38b: 배지가 헤더 밖으로 내려오므로, 배지가 보일 때만 본문 첫 패널 타이틀이 배지에 가리지 않게 숨 쉴 여백을 준다
    (배지가 숨겨진 때에는 has-kid-timer 가 떨어져 기존 화면과 1px도 달라지지 않는다) */
 body.has-kid-timer:not(.home-fit):not(.mission-fit) main{ padding-top:13px; }
-body.has-kid-timer.home-fit main{ padding-top:12px; }
+/* v38c: 홈 탭은 타이머 배지가 보여도 상단 여백을 두지 않는다 — 홈 배경(.scene)이 헤더(.topbar) 하단 테두리 바로 아래 0px에서 시작하도록
+   (v38b에서 넣었던 홈 전용 padding-top 12px 규칙을 뺐다 → 기본 main padding-top 3px + #page-home margin-top -3px = 0px).
+   배지가 배경 위로 7px 내려오고 'Lv.1 이름'과는 8px 이상 떨어져 겹치지 않는다. */
 body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; }
 
 /* 아이 모드 관리자 메뉴: 하루 게임 시간 제한 카드 */
