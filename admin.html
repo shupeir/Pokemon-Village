@@ -551,6 +551,35 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .sh-chip{ display:inline-flex; align-items:center; gap:3px; padding:2px 6px 2px 2px; border-radius:999px; background:rgba(178,132,255,.1); border:1px solid rgba(178,132,255,.35); color:#E6D6FF; font-size:10px; font-weight:700; line-height:1.2; white-space:nowrap; }
 .sh-chip.legend{ background:rgba(255,200,61,.15); border-color:rgba(255,200,61,.6); color:#FFF3C4; }
 .sh-sprite{ flex:0 0 26px; width:26px; height:26px; }
+/* ── v40: 보유 숙제(숙제명·보상 G·매일 반복·상태) ── */
+.ms-mode{ display:flex; align-items:center; gap:4px; flex-wrap:wrap; margin:0 0 7px; }
+.ms-chip{
+  display:inline-flex; align-items:center; padding:1px 7px; border-radius:999px;
+  font-size:10px; font-weight:700; white-space:nowrap; line-height:1.55;
+  border:1px solid var(--line); background:rgba(0,0,0,.22); color:var(--muted);
+}
+.ms-chip.mode.kid{ background:rgba(93,155,240,.14); color:#9CC6FF; border-color:rgba(93,155,240,.35); }
+.ms-chip.mode.adult{ background:rgba(178,132,255,.14); color:#D9C2FF; border-color:rgba(178,132,255,.4); }
+.ms-list{ display:flex; flex-direction:column; gap:5px; }
+.ms-empty{ font-size:11.5px; color:var(--muted2); padding:3px 0; line-height:1.55; word-break:keep-all; }
+.ms-item{
+  display:flex; align-items:center; gap:8px; padding:8px 10px;
+  background:linear-gradient(180deg,#1D3D37 0%, #16302C 100%); border:1.5px solid var(--line); border-radius:11px;
+}
+.ms-item.state-pending{ border-color:rgba(242,179,61,.62); }
+.ms-item.state-done{ border-color:rgba(93,187,71,.5); }
+.ms-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:3px; }
+.ms-title{ font-family:var(--font-title); font-size:14px; font-weight:400; color:var(--cream); line-height:1.3; word-break:break-all; }
+.ms-item.state-done .ms-title{ color:var(--muted); }
+.ms-meta{ display:flex; align-items:center; gap:5px; flex-wrap:wrap; }
+.ms-reward{ font-family:var(--font-num); font-size:14px; font-weight:800; color:var(--gold2); letter-spacing:.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
+.ms-tag{ display:inline-flex; align-items:center; padding:1px 6px; border-radius:999px; font-size:9.5px; font-weight:700; line-height:1.5; white-space:nowrap; }
+.ms-tag.daily{ background:rgba(93,187,71,.16); color:#9BE58A; border:1px solid rgba(93,187,71,.42); }
+.ms-tag.once{ background:rgba(0,0,0,.22); color:var(--muted); border:1px solid var(--line); }
+.ms-state{ flex:0 0 auto; display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:10px; font-weight:800; line-height:1.5; white-space:nowrap; }
+.ms-state.active{ background:rgba(93,155,240,.14); color:#9CC6FF; border:1px solid rgba(93,155,240,.35); }
+.ms-state.pending{ background:rgba(242,179,61,.15); color:#FFD784; border:1px solid rgba(242,179,61,.42); }
+.ms-state.done{ background:rgba(93,187,71,.16); color:#9BE58A; border:1px solid rgba(93,187,71,.42); }
 /* 뱃지 상세 모달 */
 .bm-top{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
 .bm-img{ flex:0 0 112px; width:112px; height:112px; object-fit:contain; filter:drop-shadow(0 5px 0 rgba(0,0,0,.3)); }
@@ -763,6 +792,12 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
               <p class="cm-note">공식 1세대 #1~151종 기준(커스텀 #152+ 제외). 이로치 뱃지 5종은 이 수치로 열려요 — 스타 1 · 프리즘 10 · 문 30 · 루비 50 · 크라운(전설 이로치) 1.</p>
             </section>
 
+            <section class="dev-sec" id="missionSec" aria-label="보유 숙제">
+              <h3>보유 숙제 <small>MISSIONS</small> <span class="sec-count" id="msSecCount">0개</span></h3>
+              <div class="ms-mode" id="msMode"></div>
+              <div class="ms-list" id="msList"><span class="ms-empty">플레이어를 선택하면 보유 숙제를 보여줘요.</span></div>
+            </section>
+
             <section class="dev-sec">
               <h3>골드 <small>GOLD</small></h3>
               <div class="btn-grid">
@@ -952,6 +987,7 @@ var selCoins = $('selCoins'), selDex = $('selDex'), selShiny = $('selShiny'), se
 var bxSecCount = $('bxSecCount'), bxScore = $('bxScore'), bxMax = $('bxMax'), bxClaimed13 = $('bxClaimed13'), bxMasterChip = $('bxMasterChip'), bxBar = $('bxBar'), bxUnknownNote = $('bxUnknownNote'), bxKantoGrid = $('bxKantoGrid'), bxShinyGrid = $('bxShinyGrid'), bxMasterWrap = $('bxMasterWrap');
 var bxMasterWarn = $('bxMasterWarn'), bxWarnCount = $('bxWarnCount'), bxMasterRevoke = $('bxMasterRevoke');
 var shSecCount = $('shSecCount'), shCount = $('shCount'), shLegend = $('shLegend'), shLegendTotal = $('shLegendTotal'), shLegendFlag = $('shLegendFlag'), shBar = $('shBar'), shOwned = $('shOwned');
+var msSecCount = $('msSecCount'), msMode = $('msMode'), msList = $('msList');
 var affPartnerLabel = $('affPartnerLabel'), silentToggle = $('silentToggle');
 var goldInput = $('goldInput'), goldApply = $('goldApply');
 var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $('spawnSprite'), spawnName = $('spawnName');
@@ -1149,12 +1185,23 @@ function badgeInfoFromSummary(p){
     claimedMap: null, states: states, claimed13: claimed13, master: master, masterState: states.master.state
   };
 }
+var saveObjCache = new Map();          // v40: raw JSON → 파싱한 세이브 객체 (뱃지·숙제 계산이 함께 재사용)
+function parseSaveObject(raw){
+  if (typeof raw !== 'string' || !raw) return null;
+  if (saveObjCache.has(raw)) return saveObjCache.get(raw);
+  var obj = null;
+  try{ obj = JSON.parse(raw); }catch(e){ obj = null; }
+  if (obj && (typeof obj !== 'object' || Array.isArray(obj))) obj = null;
+  if (saveObjCache.size >= 150) saveObjCache.clear();
+  saveObjCache.set(raw, obj);
+  return obj;
+}
 var saveParseCache = new Map();
 function parseSaveInfo(raw){
   if (typeof raw !== 'string' || !raw) return null;
   if (saveParseCache.has(raw)) return saveParseCache.get(raw);
   var info = null;
-  try{ info = badgeInfoFromSave(JSON.parse(raw)); }catch(e){ info = null; }
+  try{ info = badgeInfoFromSave(parseSaveObject(raw)); }catch(e){ info = null; }
   if (saveParseCache.size >= 150) saveParseCache.clear();
   saveParseCache.set(raw, info);
   return info;
@@ -1163,6 +1210,55 @@ function resolveBadgeInfo(p){
   var fromSave = parseSaveInfo(p.saveSnapshot) || parseSaveInfo(p.save);
   if (fromSave) return fromSave;
   return badgeInfoFromSummary(p);
+}
+/* ── v40: 보유 숙제 (S.missions) — 숙제명 · 보상 G · 매일 반복 여부 · 상태 ──
+   saveSnapshot(세이브 JSON)의 missions[] 를 읽는다:
+     status 'active' = 진행 중 / 'pending' = 승인 대기(아이 완료 요청) / 'done' = 완료(매일 반복은 '오늘 완료')
+     repeatDaily true = 매일 반복 / false = 1회성 · title · reward(G) · completedDay('YYYY-MM-DD')
+   스냅샷이 없는 구버전/요약 문서는 null → 요약값(missionsTodoCount)만 안내한다. */
+function missionInfoFromSave(save){
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+  if (!('missions' in save) && !('mode' in save) && !('missionMode' in save) && !('adultQuests' in save) && !('slots' in save) && !('coins' in save)) return null;
+  var missions = [];
+  if (Array.isArray(save.missions)){
+    save.missions.forEach(function(m){
+      if (!m || typeof m !== 'object') return;
+      var title = (typeof m.title === 'string') ? m.title.trim() : '';
+      var st = (m.status === 'pending' || m.status === 'done') ? m.status : 'active';
+      missions.push({
+        id: (m.id != null) ? String(m.id) : '',
+        title: title || '(제목 없음)',
+        reward: Math.max(0, Math.round(Number(m.reward) || 0)),
+        repeatDaily: m.repeatDaily === true,
+        status: st,
+        completedDay: (typeof m.completedDay === 'string') ? m.completedDay : ''
+      });
+    });
+  }
+  var questCount = 0;
+  if (Array.isArray(save.adultQuests)){
+    save.adultQuests.forEach(function(q){ if (q && typeof q === 'object' && typeof q.title === 'string' && q.title) questCount += 1; });
+  }
+  return {
+    ok: true,
+    mode: save.mode === 'adult' ? 'adult' : 'kid',
+    missionMode: save.missionMode === 'instant' ? 'instant' : 'approve',
+    missions: missions,
+    questCount: questCount
+  };
+}
+var missionParseCache = new Map();
+function parseMissionInfo(raw){
+  if (typeof raw !== 'string' || !raw) return null;
+  if (missionParseCache.has(raw)) return missionParseCache.get(raw);
+  var info = null;
+  try{ info = missionInfoFromSave(parseSaveObject(raw)); }catch(e){ info = null; }
+  if (missionParseCache.size >= 150) missionParseCache.clear();
+  missionParseCache.set(raw, info);
+  return info;
+}
+function resolveMissionInfo(p){
+  return parseMissionInfo(p.saveSnapshot) || parseMissionInfo(p.save);
 }
 function badgeStateLabel(st){ return st === 'claimed' ? '획득 완료' : (st === 'claimable' ? '받기 가능' : (st === 'locked' ? '미달성' : '알 수 없음')); }
 function badgeCondText(def){
@@ -1200,6 +1296,7 @@ function normalizePlayer(docId, d){
     updatedAt: toDate(d.updatedAt)
   };
   p.badge = resolveBadgeInfo(p);
+  p.missionInfo = resolveMissionInfo(p);
   return p;
 }
 function normalizeCommand(id, d){
@@ -1480,6 +1577,7 @@ function updatePanel(){
   selMissions.textContent = fmtNum(p.missionsDoneCount);
   renderBadgeSection(p);
   renderShinySection(p);
+  renderMissionSection(p);
   affPartnerLabel.textContent = '대표 ' + (p.partnerName || (has ? spName(p.partnerId) : '없음'));
   cmRenderOwned(p);
   tsRenderSources(p);
@@ -1562,6 +1660,56 @@ function renderShinySection(p){
     var t = '#' + id + ' ' + (sp ? sp.name : '') + (legend ? ' · 전설 이로치' : ' · 이로치');
     return '<span class="sh-chip' + (legend ? ' legend' : '') + '" title="' + esc(t) + '"><span class="px-sprite sh-sprite" style="' + shinyStyle(id) + '" aria-hidden="true"></span>' + esc(sp ? sp.name : ('#' + id)) + '</span>';
   }).join('');
+}
+/* ── v40: 보유 숙제 섹션 렌더링 ───────────────────────────────────── */
+function missionStateMeta(m){
+  if (m.status === 'pending') return { key:'pending', label:'승인 대기', tip:'확인 대기 — 아이가 완료를 요청했어요. 승인하면 보상 금화가 지급돼요' };
+  if (m.status === 'done'){
+    var day = m.completedDay ? ' (' + m.completedDay + ')' : '';
+    if (m.repeatDaily) return { key:'done', label:'오늘 완료', tip:'오늘 완료 · 내일 0시에 다시 돌아와요' + day };
+    return { key:'done', label:'완료', tip:'완료된 숙제예요' + day };
+  }
+  return { key:'active', label:'진행 중', tip:'아직 완료하지 않은 숙제예요' };
+}
+function missionItemHtml(m){
+  var st = missionStateMeta(m);
+  var tag = m.repeatDaily
+    ? '<span class="ms-tag daily" data-repeat="1">매일 반복</span>'
+    : '<span class="ms-tag once" data-repeat="0">1회성</span>';
+  return '<div class="ms-item state-' + st.key + '" data-msid="' + esc(m.id) + '" data-status="' + esc(m.status) + '" data-repeat="' + (m.repeatDaily ? '1' : '0') + '">'
+    + '<div class="ms-main">'
+    +   '<div class="ms-title">' + esc(m.title) + '</div>'
+    +   '<div class="ms-meta">'
+    +     '<span class="ms-reward">' + fmtNum(m.reward) + ' G</span>'
+    +     tag
+    +   '</div>'
+    + '</div>'
+    + '<span class="ms-state ' + st.key + '" title="' + esc(st.tip) + '">' + st.label + '</span>'
+    + '</div>';
+}
+function renderMissionSection(p){
+  var mi = p.missionInfo;
+  if (!mi){
+    var extra = [];
+    if (p.missionsTodoCount) extra.push('진행 중 ' + fmtNum(p.missionsTodoCount) + '개');
+    if (p.missionsDoneCount) extra.push('완료 ' + fmtNum(p.missionsDoneCount) + '개');
+    msSecCount.textContent = '–';
+    msMode.innerHTML = '';
+    msList.innerHTML = '<span class="ms-empty">세이브 스냅샷이 없어 숙제 목록을 불러올 수 없어요.' + (extra.length ? ' (문서 요약: ' + extra.join(' · ') + ')' : '') + '</span>';
+    return;
+  }
+  var isAdult = mi.mode === 'adult';
+  msMode.innerHTML = '<span class="ms-chip mode ' + (isAdult ? 'adult' : 'kid') + '">' + (isAdult ? '어른 모드' : '아이 모드') + '</span>'
+    + (isAdult
+        ? '<span class="ms-chip rule">일일 퀘스트 사용</span>'
+        : '<span class="ms-chip rule">완료 시 ' + (mi.missionMode === 'instant' ? '즉시 지급' : '승인 후 지급') + '</span>');
+  if (!mi.missions.length){
+    msSecCount.textContent = '0개';
+    msList.innerHTML = '<span class="ms-empty">' + (isAdult ? '어른 모드 · 일일 퀘스트를 사용해요. 등록된 숙제가 없어요.' : '등록된 숙제가 없어요.') + '</span>';
+    return;
+  }
+  msSecCount.textContent = fmtNum(mi.missions.length) + '개';
+  msList.innerHTML = mi.missions.map(missionItemHtml).join('');
 }
 function openBadgeModal(id){
   var p = getSelectedPlayer();

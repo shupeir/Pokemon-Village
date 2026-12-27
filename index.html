@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b8b6fa8298de" />
+<meta name="pkv-build" content="b980b1d1d8f8" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -1636,8 +1636,14 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .btn.gold{ font-size:15.5px; font-weight:700; }
 .modal-actions .gold{ font-size:1em; letter-spacing:0; font-weight:700; }
 /* 방목·박사님께 보내기 확인 팝업: 한글 본문은 게임 타이틀 폰트(Jua), 금액(G) 숫자만 Barlow Condensed 유지 */
-.modal-msg.release-msg{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
-.modal-msg.release-msg .gold{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
+/* v40: 친밀도 상승 · 숙제 완료 · 완료 기록/숙제 삭제 확인 · 데이터 초기화 · 프리즘 알 안내 팝업까지 같이 통일 —
+   한글 문구는 Jua, 숫자·금액(G)·Lv.N·X.X배 같은 숫자 부분만 .gold(Barlow Condensed) */
+.modal-msg.release-msg,
+.modal-msg.jua-msg,
+.modal-fine.jua-fine{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; letter-spacing:0; }
+.modal-msg.release-msg .gold,
+.modal-msg.jua-msg .gold,
+.modal-fine.jua-fine .gold{ font-family:'Barlow Condensed','Pretendard',-apple-system,sans-serif; font-variant-numeric:tabular-nums; font-weight:700; letter-spacing:.02em; }
 /* 아이템 상세·효과 문구(부화 시간 -90분 · 상위 등급 확률 +20% 등): 타이틀 폰트(Jua), 가격 G 숫자만 Barlow Condensed 유지 */
 .shop-row .r-desc,
 .item-btn .ef,
@@ -8013,8 +8019,8 @@ function openStageUpModal(id, stageIdx){
     body: '<div style="display:flex;flex-direction:column;align-items:center;gap:6px">'
       + spriteHtml(id, 'stageup-poke')
       + '<div class="detail-hearts">' + heartsHtml(stageIdx + 1) + '</div>'
-      + '<div class="modal-msg"><b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '과', '와') + ' 이제<br><b>' + esc(st.name) + '</b>예요!</div>'
-      + '<div class="modal-fine">Lv.' + (stageIdx + 1) + ' 달성 · 방목 보상 ' + st.mult.toFixed(1) + '배</div>'
+      + '<div class="modal-msg jua-msg"><b>\'' + esc(sp.name) + '\'</b>' + josa(sp.name, '과', '와') + ' 이제<br><b>' + esc(st.name) + '</b>예요!</div>'
+      + '<div class="modal-fine jua-fine"><span class="gold">Lv.' + (stageIdx + 1) + '</span> 달성 · 방목 보상 <span class="gold">' + st.mult.toFixed(1) + '</span>배</div>'
       + '</div>',
     actions: [{ label:'좋아!', cls:'green', fn:function(){ closeModal(); } }]
   });
@@ -8048,7 +8054,7 @@ function completeMission(id){
 function openRewardModal(m){
   showModal({
     title: '숙제 완료!',
-    body: '<div class="modal-msg">🎉 <b>\'' + esc(m.title) + '\'</b><br>숙제를 멋지게 해냈어요!<br><br>보상 <b>' + fmtNum(m.reward) + ' G</b>를 받았어요!</div>',
+    body: '<div class="modal-msg jua-msg">🎉 <b>\'' + esc(m.title) + '\'</b><br>숙제를 멋지게 해냈어요!<br><br>보상 <b><span class="gold">' + fmtNum(m.reward) + ' G</span></b>를 받았어요!</div>',
     actions: [{ label:'신난다!', cls:'green', fn:function(){ closeModal(); } }]
   });
 }
@@ -8081,7 +8087,7 @@ function adminDeleteLog(lid){
   if (!Array.isArray(S.missionLog)) return;
   const item = S.missionLog.find(function(l){ return l && l.lid === lid; });
   if (!item) return;
-  confirmModal('완료 기록을 삭제할까요?', '<div class="modal-msg"><b>\'' + esc(item.title || '') + '\'</b> 완료 기록을 지울까요?<br>할 일 목록의 숙제는 그대로 남아 있어요.</div>', '삭제', function(){
+  confirmModal('완료 기록을 삭제할까요?', '<div class="modal-msg jua-msg"><b>\'' + esc(item.title || '') + '\'</b> 완료 기록을 지울까요?<br>할 일 목록의 숙제는 그대로 남아 있어요.</div>', '삭제', function(){
     S.missionLog = S.missionLog.filter(function(l){ return !l || l.lid !== lid; });
     scheduleSave(true);
     closeModal();
@@ -8092,7 +8098,7 @@ function adminDeleteLog(lid){
 function adminDeleteMission(id){
   const m = S.missions.find(x => x.id === id);
   if (!m) return;
-  confirmModal('숙제를 삭제할까요?', '<div class="modal-msg"><b>\'' + esc(m.title) + '\'</b> 숙제를 목록에서 지울까요?</div>', '삭제', function(){
+  confirmModal('숙제를 삭제할까요?', '<div class="modal-msg jua-msg"><b>\'' + esc(m.title) + '\'</b> 숙제를 목록에서 지울까요?</div>', '삭제', function(){
     S.missions = S.missions.filter(x => x.id !== id);
     scheduleSave(true);
     closeModal();
@@ -8505,7 +8511,7 @@ function adminGift(amt){
 }
 function adminReset(){
   confirmModal('데이터 초기화',
-    '<div class="modal-msg"><b>정말 처음 상태로 돌아갈까요?</b><br>모든 포켓몬, 알, 금화, 숙제, 도감,<br>관리자 PIN(1234)이 처음 상태가 되고<br>오박사 인트로부터 다시 시작해요.<br>되돌릴 수 없어요!</div>',
+    '<div class="modal-msg jua-msg"><b>정말 처음 상태로 돌아갈까요?</b><br>모든 포켓몬, 알, 금화, 숙제, 도감,<br>관리자 PIN(<span class="gold">1234</span>)이 처음 상태가 되고<br>오박사 인트로부터 다시 시작해요.<br>되돌릴 수 없어요!</div>',
     '초기화', function(){
       try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
       S = baseState();
@@ -8906,7 +8912,7 @@ function prismPickChoose(id){
     + '<div class="prism-confirm-sprite">' + spriteHtml(id, 'prism-confirm-poke') + '</div>'
     + '<div class="prism-confirm-name">' + esc(sp.name) + gradeChip(sp.grade) + '</div>'
     + '<div class="modal-msg release-msg">프리즘 알에서 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '을', '를') + ' 부화시켜요!</div>'
-    + '<div class="modal-fine">프리즘 알은 한 번만 쓰여요. 다른 포켓몬으로는 바꿀 수 없어요.</div>'
+    + '<div class="modal-fine jua-fine">프리즘 알은 한 번만 쓰여요. 다른 포켓몬으로는 바꿀 수 없어요.</div>'
     + '</div>', '부화하기!', function(){
       const cur = findEgg(egg.uid);
       if (!cur || cur.grade !== 'prism'){ closeModal(); return; }
