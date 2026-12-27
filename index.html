@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b6e6d22312bf" />
+<meta name="pkv-build" content="b8b6fa8298de" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -6720,32 +6720,34 @@ function buyItem(key, btn){
 /* ───────────────────────── 업적 · 내 뱃지 (관동 8종 + 이로치 5종 + 포켓몬 마스터) ───────────────────────── */
 /* 점수: 도감 등록 1종 +5점 · 호감도 단계 누적(+1/+2/+3/+4/+5 → 0/1/3/6/10/15점) → 151종 최대 151 × 20 = 3,020점 */
 /* box = 새 14칸 레드 벨벳 뱃지 케이스 이미지(badge-case-bg.jpg, 1248×832) 안에서 각 뱃지가 자리한 정확한 위치 [x0%, y0%, x1%, y1%].
-   v33: 새 케이스·새 투명 14종 뱃지 시트에서 정밀 크롭한 256×256 RGBA PNG 를 템플릿 매칭으로 케이스 위치에 픽셀 단위 재매칭(make_badges_v5.py — audit: tmp/v33-verify/badge_boxes.json).
-   이미지 경로의 ?v=5 는 새 고화질 스프라이트(256×256 RGBA · 새 레드 벨벳 케이스) 캐시 갱신용. */
+   v39: 핑크→골드 순서로 교정된 새 케이스·새 투명 14종 뱃지 시트로 256×256 RGBA PNG 재추출·템플릿 매칭 재매칭(make_badges_v6.py — audit: tmp/v39-verify/badge_boxes.json).
+   · 2행 왼→오: 핑크뱃지(보라 하트, badge-5) → 골드뱃지(금화 원형, badge-6) → 진홍(불꽃) → 그린(나뭇잎).
+   · 시트 우하단 크라운 뱃지(shiny-badge-5)에 겹쳐 있던 반투명 4각 별 워터마크는 4각 별 알파 템플릿으로 역알파 복원해 제거.
+   이미지 경로의 ?v=6 은 v39 스프라이트(256×256 RGBA · 순서 교정 새 레드 벨벳 케이스) 캐시 갱신용. */
 const BADGES = [
-  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png?v=5', req:200,  box:[14.38, 19.11, 24.0, 33.53] },
-  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png?v=5', req:460,  box:[25.92, 18.63, 36.1, 33.89] },
-  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png?v=5', req:800,  box:[37.42, 18.51, 47.84, 34.13] },
-  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png?v=5', req:1200, box:[49.64, 18.99, 59.58, 33.89] },
-  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png?v=5', req:1600, box:[26.28, 39.96, 36.06, 54.63] },
-  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png?v=5', req:2050, box:[14.3, 39.78, 24.08, 54.45] },
-  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png?v=5', req:2530, box:[37.7, 39.54, 47.72, 54.57] },
-  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png?v=5', req:3020, box:[49.56, 39.9, 59.33, 54.57] }
+  { id:'badge-1', name:'회색뱃지',   img:'sprites/badge-1.png?v=6', req:200,  box:[14.42, 19.23, 23.96, 33.53] },
+  { id:'badge-2', name:'블루뱃지',   img:'sprites/badge-2.png?v=6', req:460,  box:[25.92, 18.63, 36.1, 33.89] },
+  { id:'badge-3', name:'오렌지뱃지', img:'sprites/badge-3.png?v=6', req:800,  box:[37.42, 18.51, 47.84, 34.13] },
+  { id:'badge-4', name:'무지개뱃지', img:'sprites/badge-4.png?v=6', req:1200, box:[49.64, 18.99, 59.58, 33.89] },
+  { id:'badge-5', name:'핑크뱃지',   img:'sprites/badge-5.png?v=6', req:1600, box:[14.42, 39.9, 24.2, 54.57] },
+  { id:'badge-6', name:'골드뱃지',   img:'sprites/badge-6.png?v=6', req:2050, box:[26.12, 39.9, 35.9, 54.57] },
+  { id:'badge-7', name:'진홍뱃지',   img:'sprites/badge-7.png?v=6', req:2530, box:[37.7, 39.54, 47.72, 54.57] },
+  { id:'badge-8', name:'그린뱃지',   img:'sprites/badge-8.png?v=6', req:3020, box:[49.56, 39.9, 59.33, 54.57] }
 ];
 /* v33: 이로치 뱃지 5종 — 케이스 아랫줄 왼쪽 → 오른쪽. 조건은 모두 이로치 도감(S.dexShiny) 기준이다.
    · kind:'shinyCount'  → 이로치 도감 def.req종 획득
    · kind:'shinyLegend' → 전설 등급 이로치 def.req종 획득 */
 const SHINY_BADGES = [
-  { id:'shiny-badge-1', name:'스타 뱃지',   img:'sprites/shiny-badge-1.png?v=5', req:1,  kind:'shinyCount',  cond:'이로치 1종 획득',       box:[14.42, 62.02, 27.0, 80.89] },
-  { id:'shiny-badge-2', name:'프리즘 뱃지', img:'sprites/shiny-badge-2.png?v=5', req:10, kind:'shinyCount',  cond:'이로치 10종 획득',      box:[29.29, 62.26, 41.63, 80.77] },
-  { id:'shiny-badge-3', name:'문 뱃지',     img:'sprites/shiny-badge-3.png?v=5', req:30, kind:'shinyCount',  cond:'이로치 30종 획득',      box:[43.99, 62.74, 55.85, 80.53] },
-  { id:'shiny-badge-4', name:'루비 뱃지',   img:'sprites/shiny-badge-4.png?v=5', req:50, kind:'shinyCount',  cond:'이로치 50종 획득',      box:[58.37, 62.14, 70.79, 80.77] },
-  { id:'shiny-badge-5', name:'크라운 뱃지', img:'sprites/shiny-badge-5.png?v=5', req:1,  kind:'shinyLegend', cond:'전설 이로치 1종 획득',  box:[72.44, 61.18, 86.22, 81.85] }
+  { id:'shiny-badge-1', name:'스타 뱃지',   img:'sprites/shiny-badge-1.png?v=6', req:1,  kind:'shinyCount',  cond:'이로치 1종 획득',       box:[14.42, 62.02, 27.0, 80.89] },
+  { id:'shiny-badge-2', name:'프리즘 뱃지', img:'sprites/shiny-badge-2.png?v=6', req:10, kind:'shinyCount',  cond:'이로치 10종 획득',      box:[29.29, 62.26, 41.63, 80.77] },
+  { id:'shiny-badge-3', name:'문 뱃지',     img:'sprites/shiny-badge-3.png?v=6', req:30, kind:'shinyCount',  cond:'이로치 30종 획득',      box:[43.99, 62.74, 55.85, 80.53] },
+  { id:'shiny-badge-4', name:'루비 뱃지',   img:'sprites/shiny-badge-4.png?v=6', req:50, kind:'shinyCount',  cond:'이로치 50종 획득',      box:[58.37, 62.14, 70.79, 80.77] },
+  { id:'shiny-badge-5', name:'크라운 뱃지', img:'sprites/shiny-badge-5.png?v=6', req:1,  kind:'shinyLegend', cond:'전설 이로치 1종 획득',  box:[72.44, 61.18, 86.22, 81.85] }
 ];
 const ALL_BADGES = BADGES.concat(SHINY_BADGES);   // 관동 8종 + 이로치 5종 = 13종 (+ 포켓몬 마스터)
 const BADGE_MAX_SCORE = SPECIES.length * 20;   // 3,020점 (도감 등록 +5 · 호감도 누적 최대 +15)
-const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png?v=5', req: BADGE_MAX_SCORE, box:[62.5, 17.37, 87.66, 55.11] };
-const BADGE_CASE_BG = 'sprites/badge-case-bg.jpg?v=5';
+const MASTER_BADGE = { id:'master', name:'포켓몬 마스터', img:'sprites/badge-master.png?v=6', req: BADGE_MAX_SCORE, box:[62.5, 17.37, 87.66, 55.11] };
+const BADGE_CASE_BG = 'sprites/badge-case-bg.jpg?v=6';
 const BADGE_INTIMACY_PTS = [0, 1, 3, 6, 10, 15];   // 호감도 0~5단계 누적 점수 (+1/+2/+3/+4/+5)
 const BADGE_SPARKS = '<span class="badge-spark s1" aria-hidden="true">✦</span><span class="badge-spark s2" aria-hidden="true">✦</span><span class="badge-spark s3" aria-hidden="true">✦</span>';
 const BADGE_LOCK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#3B220D" stroke-width="3.6"/><path d="M7.5 11V8.3C7.5 5.4 9.4 3.5 12 3.5s4.5 1.9 4.5 4.8V11" fill="none" stroke="#FFF8E0" stroke-width="1.8"/><rect x="5" y="10.5" width="14" height="10.5" rx="2.2" fill="#FFE9A8" stroke="#7A4A12" stroke-width="2"/><rect x="6.4" y="11.8" width="11.2" height="2" rx="1" fill="#FFFBE8" opacity=".85"/><circle cx="12" cy="15" r="1.7" fill="#4A2A12"/><rect x="11.15" y="15" width="1.7" height="3.6" fill="#4A2A12"/></svg>';
