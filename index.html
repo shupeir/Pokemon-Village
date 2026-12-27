@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="bd940d8500ee" />
+<meta name="pkv-build" content="b4984d33c38e" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3108,6 +3108,109 @@ body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-acti
 .dev-spawn-cell.is-shiny{ background:linear-gradient(180deg,#FFFBEA 0%, #FFE9A0 100%); border-color:#D99A00; }
 .dev-spawn-cell .dev-shiny-mark{ position:absolute; top:3px; right:4px; font-size:10px; line-height:1; color:#B8860B; }
 
+/* ───────────────────────── v38: 아이 모드 하루 게임 시간 제한 타이머 ───────────────────────── */
+/* 상단 헤더 바로 아래 남은 시간 배지 (아이 모드 + 제한 ON + 관리자 아님 + 남은 시간 있음일 때만 표시) */
+.kid-timer-badge{
+  align-self:center; flex:0 0 auto; display:flex; align-items:center; justify-content:center; gap:4px;
+  margin:5px auto 0; padding:3px 11px 3px 9px; min-height:26px; border-radius:999px;
+  background: linear-gradient(180deg,#2F625B 0%, #1D403C 100%);
+  border:2px solid #0E2422; color:#FFE9A6;
+  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:12.5px; line-height:1;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.18), 0 1px 0 rgba(0,0,0,.35);
+  position:relative; z-index:41; pointer-events:none; white-space:nowrap;
+}
+.kid-timer-badge .ktb-ico{ width:13px; height:13px; flex:0 0 auto; display:block; }
+.kid-timer-badge .ktb-ico svg{ width:100%; height:100%; display:block; }
+.kid-timer-badge.warn{
+  background: linear-gradient(180deg,#8A3327 0%, #5E1F17 100%); border-color:#38100A; color:#FFD9CE;
+  animation: kidTimerWarn 1s ease-in-out infinite;
+}
+@keyframes kidTimerWarn{ 0%,100%{ transform:scale(1) } 50%{ transform:scale(1.06) } }
+
+/* 아이 모드 관리자 메뉴: 하루 게임 시간 제한 카드 */
+.kid-timer-ico{ display:inline-flex; width:18px; height:18px; flex:0 0 auto; }
+.kid-timer-ico svg{ width:100%; height:100%; display:block; }
+.kid-timer-presets{ display:grid; grid-template-columns:1.55fr 1fr 1fr 1fr 1fr; gap:4px; }
+.kid-timer-presets .reward-preset{ flex:initial; padding:6px 2px; font-size:13.5px; white-space:nowrap; }
+.kid-timer-status{
+  display:flex; align-items:center; justify-content:center; min-height:34px; margin-top:4px; padding:5px 8px;
+  border-radius:8px; background:rgba(90,52,23,.08); border:1.5px dashed rgba(107,68,35,.45);
+  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:12.5px; line-height:1.35; color:#4A2A12;
+  text-align:center;
+}
+.kid-timer-status.is-off{ font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; color:#7A5230; }
+.kid-timer-status.is-done{ background:rgba(224,75,58,.12); border-color:rgba(176,53,79,.55); color:#B0354F; }
+.kid-timer-reset-row{ display:flex; justify-content:center; margin-top:7px; }
+.btn.kid-timer-reset{ min-height:40px; padding:7px 14px; font-size:13px; }
+
+/* 시간 종료 풀스크린 가림막 — 밤하늘(달·별) + 잠자는 대표 포켓몬 + 양피지 카드 */
+.kid-timer-lock{
+  position:fixed; inset:0; z-index:9500; display:flex; align-items:center; justify-content:center;
+  padding: calc(86px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #0E2229 0%, #16373B 48%, #1D4A44 100%);
+  pointer-events:auto; overflow:hidden; animation: ktlFade .28s ease-out;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+}
+@keyframes ktlFade{ from{ opacity:0 } to{ opacity:1 } }
+.ktl-stars{
+  position:absolute; inset:0; pointer-events:none; opacity:.9;
+  background:
+    radial-gradient(circle at 8% 10%, rgba(255,246,190,.95) 0 1.6px, transparent 2.6px),
+    radial-gradient(circle at 22% 20%, rgba(255,246,190,.75) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 36% 8%, rgba(255,255,255,.8) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 58% 14%, rgba(255,246,190,.7) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 74% 6%, rgba(255,246,190,.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 90% 18%, rgba(255,255,255,.75) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 14% 34%, rgba(255,246,190,.55) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 86% 38%, rgba(255,246,190,.6) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 50% 40%, rgba(255,246,190,.45) 0 1px, transparent 2px);
+  animation: ktlTwinkle 3.2s ease-in-out infinite;
+}
+@keyframes ktlTwinkle{ 0%,100%{ opacity:.55 } 50%{ opacity:1 } }
+.ktl-moon{
+  position:absolute; top: calc(20px + env(safe-area-inset-top)); right: 12%;
+  width:78px; height:78px; border-radius:50%; pointer-events:none;
+  background: radial-gradient(circle at 34% 32%, #FFFBE0 0%, #FFF0A8 48%, #F5CF63 100%);
+  box-shadow: 0 0 36px rgba(255,236,150,.55), inset -8px -10px 0 rgba(214,160,48,.35);
+}
+.ktl-moon::before, .ktl-moon::after{ content:""; position:absolute; border-radius:50%; background: rgba(214,160,48,.32); }
+.ktl-moon::before{ left:18px; top:22px; width:14px; height:14px; }
+.ktl-moon::after{ left:44px; top:44px; width:10px; height:10px; }
+.ktl-card{
+  position:relative; z-index:2; width:100%; max-width:360px;
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:70px 18px 20px; margin-top:52px;
+  background: linear-gradient(180deg, #FFF8E6 0%, #F3E0B4 55%, #E2C88F 100%);
+  border:3px solid #5A3417; border-radius:14px;
+  box-shadow: inset 0 0 0 2px #FFFDF2, inset 0 -4px 0 rgba(120,80,30,.18), 0 6px 0 rgba(0,0,0,.4), 0 0 32px rgba(255,236,150,.18);
+  text-align:center;
+}
+.ktl-mon-wrap{
+  position:absolute; left:50%; top:-66px; transform:translateX(-50%);
+  width:132px; height:110px; display:flex; align-items:flex-end; justify-content:center; pointer-events:none;
+}
+.ktl-mon{ display:block; width:108px; height:108px; }
+.ktl-mon-sprite{ width:108px; height:108px; display:block; }
+.ktl-mon-sprite.px-sprite{ filter: drop-shadow(0 5px 0 rgba(8,22,26,.55)) drop-shadow(0 0 16px rgba(255,236,150,.35)); animation: ktlBreathe 3s ease-in-out infinite; }
+@keyframes ktlBreathe{ 0%,100%{ transform:translateY(0) scale(1) } 50%{ transform:translateY(2px) scale(1.03,.98) } }
+.ktl-zzz{ position:absolute; font-family:'Jua','Pretendard',sans-serif; font-weight:400; color:#FFF3C4; text-shadow:0 1px 0 rgba(0,0,0,.35); pointer-events:none; animation: ktlZzz 2.4s ease-in-out infinite; opacity:0; }
+.ktl-zzz.z1{ right:8px; top:26px; font-size:20px; }
+.ktl-zzz.z2{ right:-2px; top:8px; font-size:16px; animation-delay:.5s; }
+.ktl-zzz.z3{ right:-12px; top:-8px; font-size:13px; animation-delay:1s; }
+@keyframes ktlZzz{ 0%{ opacity:0; transform:translate(0,6px) scale(.8) } 35%{ opacity:1 } 100%{ opacity:0; transform:translate(10px,-14px) scale(1.1) } }
+.ktl-title{
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:clamp(18px, 5.4vw, 21px); line-height:1.25; color:#3B220D;
+  text-shadow:0 1px 0 #fff8e2; word-break:keep-all; text-wrap:balance;
+}
+.ktl-desc{ margin:0; font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:14px; line-height:1.5; color:#6B4423; word-break:keep-all; }
+.ktl-summary{
+  display:inline-flex; align-items:center; justify-content:center; min-height:32px; padding:5px 12px; border-radius:999px;
+  background: rgba(90,52,23,.08); border:1.5px dashed rgba(107,68,35,.5);
+  font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:12.5px; line-height:1.3; color:#4A2A12;
+}
+.ktl-parent-label{ margin-top:4px; font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; line-height:1; color:#8A6A44; }
+.btn.ktl-admin-btn{ min-height:46px; padding:9px 20px; font-size:14.5px; }
+
 </style>
 </head>
 <body>
@@ -3131,7 +3234,7 @@ body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-acti
       <span class="badge hidden" id="adminBadge">0</span>
     </button>
   </header>
-
+  <div id="kidTimerBadge" class="kid-timer-badge hidden" role="status" aria-live="off" aria-label="오늘 남은 게임 시간"><span class="ktb-ico" aria-hidden="true"><svg class="ktb-clock" viewBox="0 0 9 8" shape-rendering="crispEdges" aria-hidden="true"><rect x="2" y="0" width="1" height="1" fill="#FFE9A6"/><rect x="3" y="0" width="1" height="1" fill="#FFE9A6"/><rect x="4" y="0" width="1" height="1" fill="#FFE9A6"/><rect x="5" y="0" width="1" height="1" fill="#FFE9A6"/><rect x="6" y="0" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="1" width="1" height="1" fill="#FFE9A6"/><rect x="2" y="1" width="1" height="1" fill="#1A3A36"/><rect x="3" y="1" width="1" height="1" fill="#1A3A36"/><rect x="4" y="1" width="1" height="1" fill="#1A3A36"/><rect x="5" y="1" width="1" height="1" fill="#1A3A36"/><rect x="6" y="1" width="1" height="1" fill="#1A3A36"/><rect x="7" y="1" width="1" height="1" fill="#FFE9A6"/><rect x="0" y="2" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="2" width="1" height="1" fill="#1A3A36"/><rect x="2" y="2" width="1" height="1" fill="#1A3A36"/><rect x="3" y="2" width="1" height="1" fill="#1A3A36"/><rect x="4" y="2" width="1" height="1" fill="#1A3A36"/><rect x="5" y="2" width="1" height="1" fill="#FFE9A6"/><rect x="6" y="2" width="1" height="1" fill="#1A3A36"/><rect x="7" y="2" width="1" height="1" fill="#1A3A36"/><rect x="8" y="2" width="1" height="1" fill="#FFE9A6"/><rect x="0" y="3" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="3" width="1" height="1" fill="#1A3A36"/><rect x="2" y="3" width="1" height="1" fill="#1A3A36"/><rect x="3" y="3" width="1" height="1" fill="#1A3A36"/><rect x="4" y="3" width="1" height="1" fill="#1A3A36"/><rect x="5" y="3" width="1" height="1" fill="#FFE9A6"/><rect x="6" y="3" width="1" height="1" fill="#1A3A36"/><rect x="7" y="3" width="1" height="1" fill="#1A3A36"/><rect x="8" y="3" width="1" height="1" fill="#FFE9A6"/><rect x="0" y="4" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="4" width="1" height="1" fill="#1A3A36"/><rect x="2" y="4" width="1" height="1" fill="#1A3A36"/><rect x="3" y="4" width="1" height="1" fill="#1A3A36"/><rect x="4" y="4" width="1" height="1" fill="#1A3A36"/><rect x="5" y="4" width="1" height="1" fill="#FFE9A6"/><rect x="6" y="4" width="1" height="1" fill="#FFE9A6"/><rect x="7" y="4" width="1" height="1" fill="#1A3A36"/><rect x="8" y="4" width="1" height="1" fill="#FFE9A6"/><rect x="0" y="5" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="5" width="1" height="1" fill="#1A3A36"/><rect x="2" y="5" width="1" height="1" fill="#1A3A36"/><rect x="3" y="5" width="1" height="1" fill="#1A3A36"/><rect x="4" y="5" width="1" height="1" fill="#1A3A36"/><rect x="5" y="5" width="1" height="1" fill="#1A3A36"/><rect x="6" y="5" width="1" height="1" fill="#1A3A36"/><rect x="7" y="5" width="1" height="1" fill="#1A3A36"/><rect x="8" y="5" width="1" height="1" fill="#FFE9A6"/><rect x="1" y="6" width="1" height="1" fill="#FFE9A6"/><rect x="2" y="6" width="1" height="1" fill="#1A3A36"/><rect x="3" y="6" width="1" height="1" fill="#1A3A36"/><rect x="4" y="6" width="1" height="1" fill="#1A3A36"/><rect x="5" y="6" width="1" height="1" fill="#1A3A36"/><rect x="6" y="6" width="1" height="1" fill="#1A3A36"/><rect x="7" y="6" width="1" height="1" fill="#FFE9A6"/><rect x="2" y="7" width="1" height="1" fill="#FFE9A6"/><rect x="3" y="7" width="1" height="1" fill="#FFE9A6"/><rect x="4" y="7" width="1" height="1" fill="#FFE9A6"/><rect x="5" y="7" width="1" height="1" fill="#FFE9A6"/><rect x="6" y="7" width="1" height="1" fill="#FFE9A6"/></svg></span><span id="kidTimerBadgeTxt">00:00</span></div>
   <main id="main">
     <section class="tab-page active" id="page-home" data-page="home" aria-label="홈"></section>
     <section class="tab-page" id="page-care" data-page="care" aria-label="내 포켓몬"></section>
@@ -3145,6 +3248,21 @@ body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-acti
 </div>
 <div id="toastWrap" aria-live="polite"></div>
 <div id="modalRoot" class="modal-root hidden" role="dialog" aria-modal="true" aria-label="대화상자"></div>
+<div id="kidTimerLock" class="kid-timer-lock hidden" role="dialog" aria-modal="true" aria-labelledby="kidTimerLockTitle">
+  <div class="ktl-stars" aria-hidden="true"></div>
+  <div class="ktl-moon" aria-hidden="true"></div>
+  <div class="ktl-card">
+    <div class="ktl-mon-wrap" aria-hidden="true">
+      <span class="ktl-mon" id="kidTimerLockMon"></span>
+      <span class="ktl-zzz z1">Z</span><span class="ktl-zzz z2">z</span><span class="ktl-zzz z3">z</span>
+    </div>
+    <div class="ktl-title" id="kidTimerLockTitle" role="heading" aria-level="1">오늘의 게임 시간이 끝났어요!</div>
+    <p class="ktl-desc">내일 0시에 다시 만날 수 있어요.<br>포켓몬 친구들도 푹 쉬고 있을게요!</p>
+    <div class="ktl-summary" id="kidTimerLockSummary">오늘 약속한 0분을 모두 사용했어요</div>
+    <div class="ktl-parent-label">부모님께</div>
+    <button type="button" class="btn wood sm ktl-admin-btn" id="kidTimerLockAdminBtn" data-act="kid-timer-lock-admin">관리자 메뉴로 이동</button>
+  </div>
+</div>
 <div id="introOverlay" class="intro-overlay hidden" role="dialog" aria-modal="true" aria-label="오박사 인트로">
   <div class="intro-backdrop" aria-hidden="true"></div>
   <div class="intro-qmark" aria-hidden="true">?</div>
@@ -4413,6 +4531,8 @@ function baseState(){
     kidDailyCap: KID_DAILY_CAP_DEFAULT,   // v32 아이 모드: 마리당 1일 최대 호감도 (10~500 · 기본 100)
     kidAutoClick: false,                  // v32 아이 모드: 길게 누르기 자동 클릭 ON/OFF
     devAutoClick: false,                  // v34 개발자 도구 10: 길게 누르기 자동 클릭 ON/OFF (어른 모드 · 아이 모드 공통)
+    kidDailyLimitMin: 0,                  // v38 아이 모드: 하루 게임 시간 제한 (분 · 0 = 제한 없음 · 0~180)
+    kidPlayTime: { day: localDateKey(), usedSec: 0 },   // v38 아이 모드: 오늘 사용한 게임 시간(초) — 매일 0시 자동 초기화
     customMons: {},             // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
     bestFriendVisit: null       // 최고의 친구(MAX) 방문 선물 — 최대 1개만 유지 { date:'YYYY-MM-DD', slotIdx:0..4, speciesId, claimed }
   };
@@ -4533,6 +4653,9 @@ function loadState(){
     // v32 아이 모드 설정: 기존 세이브에 없어도 기본값(1일 100회 · 자동 클릭 OFF)으로 자동 초기화
     s.kidDailyCap = clampKidDailyCap(s.kidDailyCap);
     s.kidAutoClick = s.kidAutoClick === true;
+    // v38 아이 모드 하루 게임 시간 제한: 기존 세이브에는 없어도 기본값(제한 없음 0 · 오늘 0초)으로 자동 초기화
+    s.kidDailyLimitMin = clampKidTimerMin(s.kidDailyLimitMin);
+    s.kidPlayTime = normalizeKidPlayTime(s.kidPlayTime);
     // v34 개발자 도구 10: 길게 누르기 자동 클릭 — 기존 세이브에 없어도 기본 OFF로 자동 초기화
     s.devAutoClick = s.devAutoClick === true;
     return s;
@@ -4948,6 +5071,231 @@ function isHoldAutoClickOn(){
 function syncAutoClickClass(){
   try{ document.body.classList.toggle('kid-auto-click', isHoldAutoClickOn()); }catch(e){}
 }
+/* ───────────────────────── v38: 아이 모드 하루 게임 시간 제한 타이머 ─────────────────────────
+   · 부모(관리자)가 하루 제한 시간(S.kidDailyLimitMin, 0~180분 · 0 = 제한 없음)을 정한다. 어른 모드에는 적용되지 않는다.
+   · 시간은 '아이 모드 + 제한 ON + 화면 켜짐(visible) + 관리자 탭 아님 + PIN 모달 닫힘 + 인트로 아님 + 남은 시간 있음'
+     일 때만 흐른다 — 화면을 끄거나 관리자 메뉴에 들어가면 멈춘다.
+   · 오늘 사용 시간 S.kidPlayTime = { day: 로컬 YYYY-MM-DD, usedSec } 은 매일 0시(로컬 날짜 변경)에 0으로 초기화된다. */
+const KID_TIMER_MIN_DEFAULT = 0;
+const KID_TIMER_MIN_MAX = 180;
+const KID_TIMER_PRESETS = [0, 10, 20, 30, 60];
+const KID_TIMER_MAX_DT = 2.0;        // 한 tick에서 더할 수 있는 최대 경과 초 (백그라운드 슬립 점프 차단)
+const KID_TIMER_EMIT_SEC = 10;       // 외부(Firestore) 동기화 emit 주기(초) — localStorage는 1초마다 저장
+let kidTimerLastMs = null;           // 마지막 계산 기준 시각(performance.now) · null = 일시정지
+let kidTimerEmitSec = 0;             // 마지막 emit 이후 누적된 플레이 초
+
+function clampKidTimerMin(v){
+  if (v === null || v === undefined || v === '') return KID_TIMER_MIN_DEFAULT;
+  const n = Math.round(Number(v));
+  if (!Number.isFinite(n)) return KID_TIMER_MIN_DEFAULT;
+  return Math.max(0, Math.min(KID_TIMER_MIN_MAX, n));
+}
+function normalizeKidPlayTime(v){
+  const today = localDateKey();
+  if (!v || typeof v !== 'object' || Array.isArray(v)) return { day: today, usedSec: 0 };
+  const day = (typeof v.day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.day)) ? v.day : '';
+  const used = Number(v.usedSec);
+  const safeUsed = (Number.isFinite(used) && used > 0) ? Math.round(used * 1000) / 1000 : 0;
+  if (!day || day !== today) return { day: today, usedSec: 0 };   // 날짜가 바뀌었으면 자정 초기화
+  return { day: today, usedSec: safeUsed };
+}
+function kidTimerLimitMin(){ return clampKidTimerMin(S ? S.kidDailyLimitMin : KID_TIMER_MIN_DEFAULT); }
+function kidTimerLimitSec(){ return kidTimerLimitMin() * 60; }
+function kidTimerUsedSec(){
+  const v = (S && S.kidPlayTime) ? Number(S.kidPlayTime.usedSec) : 0;
+  return (Number.isFinite(v) && v > 0) ? v : 0;
+}
+function kidTimerRemainSec(){ const r = kidTimerLimitSec() - kidTimerUsedSec(); return r > 0 ? r : 0; }
+function isKidTimerLimited(){ return !!(S && !isAdultMode() && kidTimerLimitMin() > 0); }
+function isKidTimerExpired(){ return isKidTimerLimited() && kidTimerUsedSec() >= kidTimerLimitSec(); }
+function isPinModalOpen(){ return !!(modalOpts && modalOpts.modalClass === 'pin-modal'); }
+function kidTimerNowMs(){ try{ return performance.now(); }catch(e){ return Date.now(); } }
+function kidTimerFmtSec(sec){
+  const t = Math.max(0, Math.floor(Number(sec) + 1e-6));
+  return pad2(Math.floor(t / 60)) + ':' + pad2(t % 60);
+}
+/* 로컬 날짜가 바뀌면(매일 0시) 오늘 사용 시간을 0으로 초기화. 바뀌었으면 true */
+function kidEnsurePlayTimeDay(nowMs){
+  if (!S) return false;
+  const today = localDateKey(nowMs == null ? undefined : nowMs);
+  const pt = (S.kidPlayTime && typeof S.kidPlayTime === 'object' && !Array.isArray(S.kidPlayTime)) ? S.kidPlayTime : null;
+  if (!pt || pt.day !== today){
+    S.kidPlayTime = { day: today, usedSec: 0 };
+    kidTimerLastMs = null;
+    kidTimerEmitSec = 0;
+    return true;
+  }
+  return false;
+}
+/* 시간이 흐르는 조건 (모두 참일 때만) — 화면 꺼짐·관리자 메뉴·PIN 모달·인트로·제한 없음·만료는 멈춤 */
+function kidTimerCanRun(){
+  if (!S || introSaveLocked || intro) return false;
+  if (isAdultMode()) return false;
+  if (!(kidTimerLimitMin() > 0)) return false;
+  try{ if (document.visibilityState !== 'visible') return false; }catch(e){}
+  if (currentTab === 'admin') return false;
+  if (isPinModalOpen()) return false;
+  if (kidTimerUsedSec() >= kidTimerLimitSec()) return false;
+  return true;
+}
+/* 마지막 기준점 이후 경과 초 — 0~2초로 클램프해 백그라운드 슬립 점프를 막는다 */
+function kidTimerTakeDt(){
+  if (kidTimerLastMs == null) return 0;
+  const now = kidTimerNowMs();
+  let dt = (now - kidTimerLastMs) / 1000;
+  kidTimerLastMs = now;
+  if (!Number.isFinite(dt) || dt <= 0) return 0;
+  if (dt > KID_TIMER_MAX_DT) dt = KID_TIMER_MAX_DT;
+  return dt;
+}
+function kidTimerApplyDt(dt){
+  if (!S || !(dt > 0)) return false;
+  if (!S.kidPlayTime || typeof S.kidPlayTime !== 'object' || Array.isArray(S.kidPlayTime)) S.kidPlayTime = { day: localDateKey(), usedSec: 0 };
+  const lim = kidTimerLimitSec();
+  const next = Math.min(kidTimerUsedSec() + dt, lim > 0 ? lim : Infinity);
+  S.kidPlayTime.usedSec = Math.round(next * 1000) / 1000;
+  kidTimerEmitSec += dt;
+  return true;
+}
+function kidTimerSaveLocal(){
+  if (!S || introSaveLocked) return;
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+}
+/* 멈춤: 남은 유효 dt(최대 2초)만 반영하고 기준점을 비운다. flush=true면 즉시 저장(+외부 emit) */
+function kidTimerPause(flush){
+  if (kidTimerLastMs != null){
+    const dt = kidTimerTakeDt();
+    kidTimerLastMs = null;
+    if (dt > 0) kidTimerApplyDt(dt);
+  }
+  kidTimerEmitSec = 0;
+  if (flush){ if (!introSaveLocked) doSave(); }
+  else kidTimerSaveLocal();
+  syncKidTimerUI();
+}
+/* 재개: 날짜 변경을 확인하고 지금 시각을 기준점으로 둔다 (멈춰 있던 동안은 0초) */
+function kidTimerResume(){
+  if (!S) return;
+  kidEnsurePlayTimeDay();
+  if (kidTimerCanRun() && kidTimerLastMs == null) kidTimerLastMs = kidTimerNowMs();
+  syncKidTimerUI();
+}
+function kidTimerStatusText(){
+  const used = kidTimerUsedSec();
+  const lim = kidTimerLimitMin();
+  if (lim <= 0) return '지금은 시간 제한이 없어요 (오늘 플레이 ' + Math.floor(used / 60) + '분 ' + Math.floor(used % 60) + '초)';
+  return '오늘 사용 ' + kidTimerFmtSec(used) + ' · 남음 ' + kidTimerFmtSec(kidTimerRemainSec());
+}
+function kidTimerLockVisible(){
+  return isKidTimerExpired() && currentTab !== 'admin' && !isPinModalOpen() && !introSaveLocked && !intro;
+}
+function initKidTimerLockContent(){
+  const sum = document.getElementById('kidTimerLockSummary');
+  if (sum) sum.textContent = '오늘 약속한 ' + kidTimerLimitMin() + '분을 모두 사용했어요';
+  const mon = document.getElementById('kidTimerLockMon');
+  if (mon && !mon.childNodes.length){
+    const p = getPartner();
+    if (p && SP[p.id]) mon.innerHTML = spriteHtml(p.id, 'ktl-mon-sprite', '', '', isShinyMon(p));
+  }
+}
+/* 가림막·남은 시간 배지·관리자 현재 상태 줄을 한 번에 맞춘다 (매 tick 호출 · 바뀐 것만 DOM 갱신) */
+function syncKidTimerUI(){
+  if (!S) return;
+  const lock = document.getElementById('kidTimerLock');
+  if (lock){
+    const show = kidTimerLockVisible();
+    if (show !== !lock.classList.contains('hidden')){
+      lock.classList.toggle('hidden', !show);
+      document.body.classList.toggle('kid-timer-locked', show);
+      if (show) initKidTimerLockContent();
+    }
+  }
+  const badge = document.getElementById('kidTimerBadge');
+  if (badge){
+    const show = isKidTimerLimited() && currentTab !== 'admin' && !isKidTimerExpired() && !introSaveLocked && !intro;
+    if (show !== !badge.classList.contains('hidden')) badge.classList.toggle('hidden', !show);
+    if (show){
+      const rem = Math.ceil(kidTimerRemainSec());
+      const txt = document.getElementById('kidTimerBadgeTxt');
+      if (txt){ const t = kidTimerFmtSec(rem); if (txt.textContent !== t) txt.textContent = t; }
+      badge.classList.toggle('warn', rem <= 60);
+    }
+  }
+  const st = document.getElementById('kidTimerStatus');
+  if (st){
+    const t = kidTimerStatusText();
+    if (st.textContent !== t) st.textContent = t;
+    st.classList.toggle('is-off', kidTimerLimitMin() <= 0);
+    st.classList.toggle('is-done', isKidTimerExpired());
+  }
+}
+/* 매 초 tick — 시간이 흐르는 조건일 때만 더하고, 다 되면 화면을 가린다 */
+function kidTimerTick(nowMs){
+  if (!S) return;
+  kidEnsurePlayTimeDay(nowMs);
+  if (kidTimerCanRun()){
+    if (kidTimerLastMs == null){
+      kidTimerLastMs = kidTimerNowMs();          // 재개 기준점 — 멈춰 있던 시간은 더하지 않는다
+    } else {
+      const dt = kidTimerTakeDt();
+      if (dt > 0){
+        kidTimerApplyDt(dt);
+        kidTimerSaveLocal();                     // 1초마다 localStorage 저장 (강제 종료·새로고침 대비)
+        if (kidTimerEmitSec >= KID_TIMER_EMIT_SEC){
+          kidTimerEmitSec = 0;
+          try{ emitExternalSave(); }catch(e){}
+        }
+      }
+    }
+  } else if (kidTimerLastMs != null){
+    kidTimerPause(true);
+  }
+  // 방금 남은 시간을 다 썼으면: 즉시 정지·자동 클릭 중단·저장 후 가림막
+  if (isKidTimerExpired() && kidTimerLastMs != null){
+    kidTimerLastMs = null;
+    kidTimerEmitSec = 0;
+    stopAutoClickHold();
+    doSave();
+  }
+  syncKidTimerUI();
+}
+/* 관리자: 하루 제한 시간 적용 (presetMin != null 이면 프리셋, 아니면 입력칸 값) */
+function applyKidTimerLimit(presetMin){
+  let min;
+  if (presetMin != null){
+    min = clampKidTimerMin(presetMin);
+  } else {
+    const inp = $('#kidTimerInput');
+    const raw = inp ? String(inp.value || '').trim() : '';
+    const num = Number(raw);
+    if (raw === '' || !Number.isFinite(num)){
+      const err = $('#kidTimerErr');
+      if (err) err.textContent = '0~180 사이 숫자를 입력해 주세요!';
+      if (inp){ try{ inp.focus(); }catch(e){} }
+      return false;
+    }
+    min = clampKidTimerMin(num);                // 범위 밖(999 → 180, -5 → 0)은 안전하게 클램프
+  }
+  S.kidDailyLimitMin = min;
+  kidEnsurePlayTimeDay();
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  syncKidTimerUI();
+  showToast(min > 0 ? '하루 게임 시간을 ' + min + '분으로 정했어요!' : '하루 게임 시간 제한을 없앴어요', 'good');
+  return true;
+}
+function resetKidPlayTimeToday(){
+  S.kidPlayTime = { day: localDateKey(), usedSec: 0 };
+  kidTimerLastMs = null;
+  kidTimerEmitSec = 0;
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  syncKidTimerUI();
+  showToast('오늘 플레이 시간을 초기화했어요', 'good');
+}
+function openKidTimerAdminGate(){
+  openPinModal(function(){ adminUnlocked = true; switchTab('admin'); });
+}
 function normalizeAdultQuests(list, todayKey){
   const today = todayKey || localDateKey();
   const src = Array.isArray(list) ? list : [];
@@ -5034,6 +5382,8 @@ function resetDailyState(now){
       changed = true;
     });
   }
+  // v38 아이 모드 하루 게임 시간: 로컬 날짜가 바뀌면(매일 0시) 오늘 사용 시간을 0으로 초기화 (가림막도 자동 해제)
+  if (kidEnsurePlayTimeDay(now == null ? undefined : now)) changed = true;
   return changed;
 }
 
@@ -5190,6 +5540,8 @@ function renderNav(){
 }
 function switchTab(tab){
   stopAutoClickHold();   // v32: 탭을 옮기면 길게 누르기 자동 클릭 타이머 즉시 해제
+  // v38: 관리자 메뉴에 들어가는 순간 게임 시간을 멈추고 저장한다 (관리자에 있는 동안은 시간이 흐르지 않는다)
+  if (tab === 'admin' && currentTab !== 'admin') kidTimerPause(true);
   // 관리자 탭을 벗어나면 무조건 즉시 잠금 (PIN을 다시 눌러야 들어올 수 있다)
   if (currentTab === 'admin' && tab !== 'admin'){
     adminUnlocked = false;
@@ -5204,6 +5556,8 @@ function switchTab(tab){
   renderPage();
   renderNav();
   try{ window.scrollTo(0, 0); }catch(e){}
+  // v38: 관리자 메뉴에서 나오면 그 시점부터 다시 시간을 센다 (관리자에 있던 동안은 0초)
+  if (tab === 'admin') syncKidTimerUI(); else kidTimerResume();
 }
 function syncMissionFit(){
   // 숙제/퀘스트 탭에서는 화면 높이에 딱 맞춰 게시판이 채워지고 페이지 전체는 스크롤되지 않는다
@@ -5239,6 +5593,7 @@ function renderAll(){
   updateHeader();
   renderNav();
   renderPage();
+  syncKidTimerUI();   // v38: 하루 게임 시간 만료 가림막·남은 시간 배지도 함께 맞춘다
 }
 
 /* ───────────────────────── 홈 화면 ───────────────────────── */
@@ -7818,6 +8173,8 @@ function submitMissionForm(editId){
 
 /* ───────────────────────── 관리자 (엄마아빠 키 / PIN) ───────────────────────── */
 function openPinModal(onSuccess){
+  // v38: PIN 모달이 열린 동안은 게임 시간이 흐르지 않는다 (먼저 멈추고 저장)
+  kidTimerPause(true);
   let buf = '';
   let busy = false;
   function dotsHtml(){
@@ -7883,8 +8240,9 @@ function openPinModal(onSuccess){
       });
       root._pinPress = press;
     },
-    onClose: function(){ $('#modalRoot')._pinPress = null; }
+    onClose: function(){ $('#modalRoot')._pinPress = null; kidTimerResume(); }
   });
+  syncKidTimerUI();   // v38: PIN 모달이 열리면 시간 종료 가림막은 숨긴다
   const oldKey = modalKeyHandler;
   modalKeyHandler = function(ev){
     if (ev.key === 'Escape'){ closeModal(true); return; }
@@ -7912,6 +8270,7 @@ function renderAdmin(){
   const mode = S.missionMode;
   const kidCap = getDailyCap();
   const kidAutoOn = S.kidAutoClick === true;
+  const kidTimerMin = kidTimerLimitMin();   // v38: 하루 게임 시간 제한(분 · 0 = 제한 없음)
 
   // v32: 아이 모드 전용 설정 2종 (마리당 1일 최대 호감도 · 길게 누르기 자동 클릭)
   const kidSettingsHtml = !isAdultMode()
@@ -7943,6 +8302,23 @@ function renderAdmin(){
       +         '<span class="kid-toggle-knob" aria-hidden="true"></span><span class="kid-toggle-state">' + (kidAutoOn ? 'ON' : 'OFF') + '</span>'
       +       '</button>'
       +     '</div>'
+      +   '</section>'
+      +   '<section class="kid-set-card" id="kidTimerSec" aria-label="하루 게임 시간 제한">'
+      +     '<div class="section-title kid-set-title"><span class="kid-timer-ico" aria-hidden="true">' + clockSvg() + '</span> 하루 게임 시간 제한</div>'
+      +     '<div class="kid-cap-row">'
+      +       '<input id="kidTimerInput" class="px-input kid-cap-input" type="number" inputmode="numeric" min="0" max="' + KID_TIMER_MIN_MAX + '" step="1" value="' + kidTimerMin + '" aria-label="하루 게임 시간 제한 (분)">'
+      +       '<span class="kid-cap-unit">분</span>'
+      +       '<button type="button" class="btn primary sm kid-cap-save" data-act="kid-timer-save">적용</button>'
+      +     '</div>'
+      +     '<div class="reward-presets kid-cap-presets kid-timer-presets" role="group" aria-label="하루 게임 시간 프리셋">'
+      +       KID_TIMER_PRESETS.map(function(n){
+              return '<button type="button" class="reward-preset' + (kidTimerMin === n ? ' active' : '') + '" data-act="kid-timer-preset" data-min="' + n + '" aria-pressed="' + (kidTimerMin === n ? 'true' : 'false') + '">' + (n === 0 ? '제한 없음' : n + '분') + '</button>';
+            }).join('')
+      +     '</div>'
+      +     '<div class="form-err" id="kidTimerErr"></div>'
+      +     '<div class="kid-timer-status' + (kidTimerMin <= 0 ? ' is-off' : '') + (isKidTimerExpired() ? ' is-done' : '') + '" id="kidTimerStatus">' + esc(kidTimerStatusText()) + '</div>'
+      +     '<div class="kid-timer-reset-row"><button type="button" class="btn sm kid-timer-reset" data-act="kid-timer-reset">오늘 시간 초기화</button></div>'
+      +     '<div class="kid-set-desc">매일 0시에 자동으로 초기화돼요. 화면을 끄거나 관리자 메뉴에 들어가면 시간이 멈춰요.</div>'
       +   '</section>'
       + '</div>'
       + '</div>'
@@ -8123,6 +8499,7 @@ function adminReset(){
       readyNotified.clear();
       huntDoneSeen.clear();
       huntUiPending = false;
+      kidTimerLastMs = null; kidTimerEmitSec = 0;
       closeModal();
       currentTab = 'home';
       $$('.tab-page').forEach(function(p){ p.classList.toggle('active', p.dataset.page === 'home'); });
@@ -8141,6 +8518,7 @@ function setDevMode(on){
   if (currentTab === 'home') renderHome(); else if (currentTab === 'care') renderCare();
 }
 function openDevPinModal(){
+  kidTimerPause(true);   // v38: PIN 모달이 열린 동안은 게임 시간이 흐르지 않는다
   let buf = '';
   let busy = false;
   function dotsHtml(){
@@ -8198,8 +8576,9 @@ function openDevPinModal(){
       });
       root._pinPress = press;
     },
-    onClose: function(){ $('#modalRoot')._pinPress = null; }
+    onClose: function(){ $('#modalRoot')._pinPress = null; kidTimerResume(); }
   });
+  syncKidTimerUI();
   const oldKey = modalKeyHandler;
   modalKeyHandler = function(ev){
     if (ev.key === 'Escape'){ ev.preventDefault(); return; }   // ESC로는 닫히지 않는다
@@ -8918,6 +9297,7 @@ function applyExternalCommand(command){
     syncCustomSpecies();
     selEggUid = null; adminUnlocked = false; dexFilter = 'all'; readyNotified.clear();
     huntDoneSeen.clear(); huntUiPending = false;
+    kidTimerLastMs = null; kidTimerEmitSec = 0;
     closeModal();
     currentTab = 'home';
     $$('.tab-page').forEach(function(pg){ pg.classList.toggle('active', pg.dataset.page === 'home'); });
@@ -8967,6 +9347,7 @@ function applyExternalCommand(command){
     S = next;
     syncCustomSpecies();
     selEggUid = null; dexFilter = 'all'; adminUnlocked = false;
+    kidTimerLastMs = null; kidTimerEmitSec = 0;
     closeModal();
     readyNotified.clear();
     syncHuntDoneSeen();
@@ -9065,6 +9446,8 @@ function tick(){
       needsRender = true;
     }
   }
+  // v38: 아이 모드 하루 게임 시간 제한 타이머 — 조건이 맞을 때만 흐르고, 다 되면 가림막을 띄운다
+  kidTimerTick(now);
   // 최고의 친구(MAX) 방문 선물: 09/12/15/18/21시 슬롯이 바뀌면 새 방문자 1마리를 배치 (안 받은 선물은 유지 · 최대 1개)
   if (!introSaveLocked && bfVisitSync(now)){
     scheduleSave(true);
@@ -9285,6 +9668,10 @@ function onDocClick(ev){
     case 'kid-cap-save': applyKidDailyCap(null); break;
     case 'kid-cap-preset': applyKidDailyCap(Number(t.dataset.cap)); break;
     case 'kid-auto-toggle': toggleKidAutoClick(); break;
+    case 'kid-timer-save': applyKidTimerLimit(null); break;
+    case 'kid-timer-preset': applyKidTimerLimit(Number(t.dataset.min)); break;
+    case 'kid-timer-reset': resetKidPlayTimeToday(); break;
+    case 'kid-timer-lock-admin': openKidTimerAdminGate(); break;
     case 'dev-menu': openDevMenu(); break;
     case 'dev-off': setDevMode(false); showToast('개발자 모드 OFF'); break;
   }
@@ -9758,9 +10145,14 @@ function init(){
   });
 
   renderAll();
+  kidTimerResume();   // v38: 이미 오늘 시간을 다 쓴 상태로 열었으면 바로 가림막을 띄운다
   setInterval(tick, 1000);
-  window.addEventListener('pagehide', function(){ stopAutoClickHold(); doSave(); });
-  document.addEventListener('visibilitychange', function(){ if (document.hidden){ stopAutoClickHold(); doSave(); } else tick(); });
+  window.addEventListener('pagehide', function(){ stopAutoClickHold(); kidTimerPause(false); doSave(); });
+  window.addEventListener('pageshow', function(){ kidTimerResume(); });
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden){ stopAutoClickHold(); kidTimerPause(false); doSave(); }   // v38: 화면이 꺼지면 게임 시간도 멈춘다
+    else { kidTimerResume(); tick(); }                                           // v38: 다시 켜지면 그 시점부터 (꺼져 있던 시간 0초)
+  });
   emitExternalSave();   // 기존 세이브가 있으면 로드 직후 요약을 한 번 보낸다 (인트로 중이면 건너뜀)
   if (!saved) startIntro('onboarding');   // 세이브가 없을 때만 오박사 인트로 자동 실행 (기존 세이브는 그대로)
 }
