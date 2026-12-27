@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
+<meta name="pkv-build" content="bd940d8500ee" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -5292,14 +5293,16 @@ function stampDoneHtml(){
 function missionCardHtml(m, adminMode){
   const coin = '<span class="ico">' + ICON.coin + '</span>';
   const title = missionTitleHtml(m.title, m.repeatDaily === true);
+  // v37: 관리자 숙제 카드 수정 버튼 (삭제/거절 왼쪽)
+  const editBtn = '<button type="button" class="btn xs" data-act="m-edit" data-id="' + m.id + '">수정</button>';
   if (adminMode){
     if (m.status === 'pending'){
-      return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-approve" data-id="' + m.id + '">승인 지급</button><button type="button" class="btn xs" data-act="m-reject" data-id="' + m.id + '">거절</button></div></div>';
+      return '<div class="mission-card pending"><span class="mission-ico">' + ICON.hourglass + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-approve" data-id="' + m.id + '">승인 지급</button>' + editBtn + '<button type="button" class="btn xs" data-act="m-reject" data-id="' + m.id + '">거절</button></div></div>';
     }
     if (m.status === 'done'){
       return '<div class="mission-card done"><span class="mission-ico">' + ICON.check + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div>' + stampDoneHtml() + '<div class="mission-admin-actions"><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
     }
-    return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-give" data-id="' + m.id + '">완료 지급</button><button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
+    return '<div class="mission-card"><span class="mission-ico">' + ICON.box + '</span><div class="mission-main">' + title + '<span class="mission-reward">' + ICON.coin + ' ' + fmtNum(m.reward) + ' G</span></div><div class="mission-admin-actions"><button type="button" class="btn green xs" data-act="m-give" data-id="' + m.id + '">완료 지급</button>' + editBtn + '<button type="button" class="btn xs" data-act="m-delete" data-id="' + m.id + '">삭제</button></div></div>';
   }
   // kid view
   if (m.status === 'pending'){
@@ -7727,17 +7730,38 @@ function adminDeleteMission(id){
     showToast('숙제를 삭제했어요');
   }, { okClass:'red' });
 }
-function openMissionAddModal(){
-  const presets = [10, 20, 30, 50, 100, 200];
+/* v37: 숙제 추가·수정 공용 폼 (같은 필드·프리셋·유효성 검사) */
+const MISSION_REWARD_PRESETS = [10, 20, 30, 50, 100, 200];
+function missionFormBodyHtml(init){
+  init = init || {};
+  const rewardNum = Number(init.reward != null ? init.reward : 30);
+  const curReward = Number.isFinite(rewardNum) ? Math.round(rewardNum) : 30;
+  const repeat = init.repeatDaily === true;
+  return '<div class="field"><label for="mTitle">숙제 제목</label><input id="mTitle" class="px-input" type="text" maxlength="30" placeholder="예) 이 닦기, 책 읽기" autocomplete="off" value="' + esc(init.title || '') + '"></div>'
+    + '<div class="field"><label for="mReward">보상 금화 (G)</label><input id="mReward" class="px-input" type="number" inputmode="numeric" min="1" max="9999" value="' + curReward + '"></div>'
+    + '<div class="reward-presets" id="mPresets" role="group" aria-label="보상 금화 프리셋">' + MISSION_REWARD_PRESETS.map(function(p){ const on = curReward === p; return '<button type="button" class="reward-preset' + (on ? ' active' : '') + '" data-preset="' + p + '" aria-pressed="' + (on ? 'true' : 'false') + '">' + fmtNum(p) + 'G</button>'; }).join('') + '</div>'
+    + '<label class="daily-check" for="mRepeat"><input type="checkbox" id="mRepeat"' + (repeat ? ' checked' : '') + '><span class="daily-check-txt"><b>매일 반복</b><small>매일 0시에 다시 할 일로 돌아와요</small></span><span class="daily-check-mark" aria-hidden="true">✓</span></label>'
+    + '<div class="form-err" id="mErr"></div>';
+}
+function syncMissionPresetActive(root){
+  const inp = $('#mReward', root);
+  const cur = inp ? Math.round(Number(inp.value)) : NaN;
+  $$('.reward-preset', root).forEach(function(x){
+    const on = Number(x.dataset.preset) === cur;
+    x.classList.toggle('active', on);
+    x.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
+/* editId가 있으면 숙제 수정 모달, 없으면 추가 모달 */
+function openMissionModal(editId){
+  const editing = editId ? S.missions.find(function(x){ return x && x.id === editId; }) : null;
+  if (editId && (!editing || editing.status === 'done')) return;
+  const submit = function(){ submitMissionForm(editId || null); };
   showModal({
-    title: '숙제 추가',
-    body: '<div class="field"><label for="mTitle">숙제 제목</label><input id="mTitle" class="px-input" type="text" maxlength="30" placeholder="예) 이 닦기, 책 읽기" autocomplete="off"></div>'
-      + '<div class="field"><label for="mReward">보상 금화 (G)</label><input id="mReward" class="px-input" type="number" inputmode="numeric" min="1" max="9999" value="30"></div>'
-      + '<div class="reward-presets" id="mPresets">' + presets.map(function(p){ return '<button type="button" class="reward-preset" data-preset="' + p + '">' + fmtNum(p) + 'G</button>'; }).join('') + '</div>'
-      + '<label class="daily-check" for="mRepeat"><input type="checkbox" id="mRepeat"><span class="daily-check-txt"><b>매일 반복</b><small>매일 0시에 다시 할 일로 돌아와요</small></span><span class="daily-check-mark" aria-hidden="true">✓</span></label>'
-      + '<div class="form-err" id="mErr"></div>',
+    title: editing ? '숙제 수정' : '숙제 추가',
+    body: missionFormBodyHtml(editing ? { title: editing.title, reward: editing.reward, repeatDaily: editing.repeatDaily === true } : { title: '', reward: 30, repeatDaily: false }),
     actions: [
-      { label:'등록하기', cls:'green', fn:function(){ submitMission(); } },
+      { label: editing ? '저장' : '등록하기', cls:'green', fn: submit },
       { label:'취소', cls:'', fn:function(){ closeModal(); } }
     ],
     onMount: function(root){
@@ -7747,15 +7771,20 @@ function openMissionAddModal(){
         if (!b) return;
         const inp = $('#mReward', root);
         inp.value = b.dataset.preset;
-        $$('.reward-preset', root).forEach(function(x){ x.classList.toggle('active', x === b); });
+        syncMissionPresetActive(root);
       });
+      const rw = $('#mReward', root);
+      if (rw) rw.addEventListener('input', function(){ syncMissionPresetActive(root); });
       const t = $('#mTitle', root);
-      if (t) t.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); submitMission(); } });
+      if (t) t.addEventListener('keydown', function(ev){ if (ev.key === 'Enter'){ ev.preventDefault(); submit(); } });
       setTimeout(function(){ if (t) t.focus(); }, 60);
     }
   });
 }
-function submitMission(){
+function openMissionAddModal(){ openMissionModal(null); }
+function openMissionEditModal(id){ openMissionModal(id); }
+function submitMission(){ submitMissionForm(null); }
+function submitMissionForm(editId){
   const root = $('#modalRoot');
   const titleEl = $('#mTitle', root), rewardEl = $('#mReward', root), errEl = $('#mErr', root);
   if (!titleEl || !rewardEl) return;
@@ -7765,6 +7794,20 @@ function submitMission(){
   const repeatDaily = !!(repeatEl && repeatEl.checked);
   if (!title){ if (errEl) errEl.textContent = '숙제 제목을 적어 주세요!'; titleEl.focus(); return; }
   if (!Number.isFinite(reward) || reward < 1 || reward > 9999){ if (errEl) errEl.textContent = '보상 금화는 1~' + fmtNum(9999) + ' G 사이로 정해 주세요!'; rewardEl.focus(); return; }
+  if (editId){
+    const m = S.missions.find(function(x){ return x && x.id === editId; });
+    if (!m || m.status === 'done') return;
+    // v37: 제목·보상 금화·매일 반복만 제자리(in-place) 수정 — id·status·createdAt·pendingAt·doneAt·completedDay·missionLog는 그대로
+    m.title = title;
+    m.reward = reward;
+    m.repeatDaily = repeatDaily;
+    scheduleSave(true);
+    closeModal();
+    updateHeader();
+    renderAdmin();
+    showToast('\'' + title + '\' 숙제를 수정했어요! (보상 ' + fmtNum(reward) + ' G' + (repeatDaily ? ' · 매일 반복' : '') + ')', 'good');
+    return;
+  }
   S.missions.push({ id:'m' + uid(), title:title, reward:reward, status:'active', repeatDaily:repeatDaily, createdAt:Date.now() });
   scheduleSave(true);
   closeModal();
@@ -8934,12 +8977,80 @@ function applyExternalCommand(command){
     setTimeout(function(){ try{ location.reload(); }catch(e){} }, 1000);
     return { ok:true, message:'저장 데이터 복원' };
   }
-  return { ok:false, message:'알 수 없는 명령이에요' };
+  // v37: 이 버전이 모르는 명령은 '적용 완료'로 덮지 않도록 deferred — 새로고침(최신 버전) 뒤 다시 받아 처리한다.
+  return { ok:false, deferred:true, message:'알 수 없는 명령이에요' };
 }
+
+/* ───────────────────────── v37: 탭 복귀 시 자동 업데이트 (새 배포 감지 → 저장 후 새로고침) ─────────────────────────
+   - 서버의 version.json 과 이 문서의  가 다를 때만 새 버전으로 판단
+   - 피클 미니앱·로컬 원본처럼 pkv-build 메타가 없거나 http/https 가 아니면 아무 것도 하지 않는다(에러·토스트·리로드 0) */
+const AUTO_UPDATE_CHECK_MS = 10000;     // 탭 복귀 감지 체크 최소 간격
+let lastAutoUpdateCheckAt = 0;
+let autoUpdateFetching = false;
+let pendingAutoUpdateV = '';             // 인트로·진화 연출 중이면 여기 세워 두고 끝난 뒤(tick) 리로드
+function currentBuildId(){
+  try{
+    const m = document.querySelector('meta[name="pkv-build"]');
+    return (m && m.getAttribute('content')) || '';
+  }catch(e){ return ''; }
+}
+function isTransientUiBusy(){
+  try{
+    if (introSaveLocked) return true;
+    if (document.getElementById('evoFsOverlay')) return true;
+    if (document.querySelector('#modalRoot .modal.evo-modal')) return true;
+  }catch(e){}
+  return false;
+}
+function performAutoUpdate(remoteV){
+  try{ sessionStorage.setItem('pkv_reloaded_v', remoteV); }catch(e){}        // 무한 리로드 방지 가드
+  try{ if (typeof S === 'object' && S) localStorage.setItem(STORAGE_KEY, JSON.stringify(S)); }catch(e){}
+  try{ emitExternalSave(true); }catch(e){}
+  try{ showToast('새 버전으로 업데이트할게요!', 'good'); }catch(e){}
+  setTimeout(function(){
+    try{
+      const u = new URL(location.href);
+      u.searchParams.set('v', remoteV);   // 옛 v 쿼리를 새 빌드 값으로 바꿔 브라우저·CDN 캐시까지 뚫는다
+      location.replace(u.toString());
+    }catch(e){ try{ location.reload(); }catch(e2){} }
+  }, 300);
+}
+function checkAutoUpdate(){
+  try{
+    if (!/^https?:$/.test(location.protocol)) return;   // 피클 미니앱·file 등에서는 아무 것도 하지 않는다
+    const cur = currentBuildId();
+    if (!cur) return;                                    // 빌드 id 없는 환경(미니앱·로컬 원본)은 건너뜀
+    if (pendingAutoUpdateV) return;
+    const now = Date.now();
+    if (now - lastAutoUpdateCheckAt < AUTO_UPDATE_CHECK_MS) return;
+    lastAutoUpdateCheckAt = now;
+    if (autoUpdateFetching) return;
+    autoUpdateFetching = true;
+    fetch('version.json?_=' + now, { cache: 'no-store' }).then(function(r){
+      if (!r || !r.ok){ autoUpdateFetching = false; return null; }
+      return r.json();
+    }).then(function(d){
+      autoUpdateFetching = false;
+      const remoteV = (d && typeof d.v === 'string') ? d.v : '';
+      if (!remoteV || remoteV === cur) return;
+      let reloaded = '';
+      try{ reloaded = sessionStorage.getItem('pkv_reloaded_v') || ''; }catch(e){}
+      if (reloaded === remoteV) return;                  // 같은 버전으로 다시는 리로드하지 않는다
+      if (isTransientUiBusy()){ pendingAutoUpdateV = remoteV; return; }
+      performAutoUpdate(remoteV);
+    }).catch(function(){ autoUpdateFetching = false; });
+  }catch(e){ autoUpdateFetching = false; }
+}
+/* 이미 새 버전으로 리로드가 끝났으면 가드를 풀어 둔다(다음 배포 때 다시 감지) */
+try{ const _rv = sessionStorage.getItem('pkv_reloaded_v'); if (_rv && _rv === currentBuildId()) sessionStorage.removeItem('pkv_reloaded_v'); }catch(e){}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checkAutoUpdate(); });
+window.addEventListener('pageshow', function(){ checkAutoUpdate(); });
+window.addEventListener('focus', function(){ checkAutoUpdate(); });
 
 /* ───────────────────────── 1초 타이머 ───────────────────────── */
 let huntUiPending = false;          // 다른 팝업이 열려 있어 미룬 사냥 종료 화면 갱신
 function tick(){
+  if (pendingAutoUpdateV && !isTransientUiBusy()){ const _av = pendingAutoUpdateV; pendingAutoUpdateV = ''; performAutoUpdate(_av); }
   if (!S) return;
   const now = Date.now();
   let needsRender = false;
@@ -9161,6 +9272,7 @@ function onDocClick(ev){
     case 'm-give': adminApprove(t.dataset.id); break;
     case 'm-reject': adminReject(t.dataset.id); break;
     case 'm-delete': adminDeleteMission(t.dataset.id); break;
+    case 'm-edit': openMissionEditModal(t.dataset.id); break;
     case 'm-log-delete': adminDeleteLog(t.dataset.lid || ''); break;
     case 'mission-add': openMissionAddModal(); break;
     case 'go-admin': switchTab('admin'); break;

@@ -749,7 +749,7 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
               <div class="bx-grid bx-g8" id="bxKantoGrid"></div>
               <div class="bx-grid bx-g5" id="bxShinyGrid" style="margin-top:6px"></div>
               <div class="bx-master-wrap" id="bxMasterWrap"></div>
-              <p class="bx-note">관동 뱃지 8종(도감 점수) · ✨ 이로치 뱃지 5종(이로치 도감) · 👑 포켓몬 마스터(13종 모두 획득) — 총 14종. 획득한 뱃지는 선명하게, 조건은 달성했지만 아직 안 받은 뱃지는 <b>받기 가능</b>, 미달성은 흑백으로 보여요. 뱃지를 누르면 자세히 볼 수 있고, 획득한 뱃지의 <b>회수</b> 버튼으로 그 뱃지 수령 상태만 회수할 수 있어요.</p>
+              <p class="bx-note">관동 뱃지 8종(도감 점수) · ✨ 이로치 뱃지 5종(이로치 도감) · 👑 포켓몬 마스터(13종 모두 획득) — 총 14종. 획득한 뱃지는 선명하게, 조건은 달성했지만 아직 안 받은 뱃지는 <b>받기 가능</b>, 미달성은 흑백으로 보여요. 뱃지를 누르면 자세히 볼 수 있고, 획득한 뱃지의 <b>회수</b> 버튼으로 그 뱃지 수령 상태만 회수할 수 있어요. 회수 명령은 상대 기기가 새로고침(최신 버전)되면 반영돼요.</p>
             </section>
 
             <section class="dev-sec" id="shinyDexSec" aria-label="이로치 도감 현황">
@@ -1744,6 +1744,7 @@ function onRevokeBadge(id){
   var extra = invalidMaster
     ? '<br>지금 <b>' + fmtNum(p.badge.claimed13) + ' / 13</b>개만 획득한 상태라 마스터 조건(13개 모두 획득)을 못 채웠어요.<br>마스터 뱃지만 회수하고 나머지 뱃지·도감·호감도·포켓몬은 그대로 둬요.'
     : '<br>이 뱃지의 <b>수령(획득) 상태만</b> 회수해요. 도감·호감도·다른 뱃지·포켓몬은 그대로 둬요.';
+  extra += '<br><span class="bx-revoke-hint">상대 기기가 새로고침(최신 버전)되면 반영돼요.</span>';
   confirmDialog('뱃지 회수', '<b>' + esc(p.name) + '</b> 플레이어의 <b>' + esc(def.name) + '</b> 뱃지를 회수할까요?' + extra, '회수', function(){
     sendCommand('revokeBadge', { badgeId: id });
   });

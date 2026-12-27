@@ -138,7 +138,11 @@ async function processCommand(id, data){
     result = { ok:true, already:true };
   } else {
     result = await runGameCommand(data);
-    if (!result || result.deferred){ inFlight.delete(id); return; }   // 다음 저장 때 다시 시도
+    // v37: 구버전 캐시의 app.js 는 모르는 명령(revokeBadge 등)에 { ok:false, message:'알 수 없는 명령이에요' }를 돌려준다.
+    //      이런 경우 'applied'(적용 완료)로 덮으면 영영 반영되지 않으므로 deferred 와 같이 다음 저장 때 다시 시도한다.
+    //      (그 밖의 일반 실패는 그대로 applied 처리해 무한 대기를 막는다)
+    var unknownCmd = !!(result && result.ok === false && /알 수 없는 명령/.test(String(result.message || '')));
+    if (!result || result.deferred || unknownCmd){ inFlight.delete(id); return; }   // 다음 저장 때 다시 시도
     executed.add(id);
   }
   try{
