@@ -8749,6 +8749,21 @@ function applyExternalCommand(command){
     say('관리자가 뱃지 수령 상태를 초기화했어요');
     return { ok:true, message:'뱃지 수령 초기화' };
   }
+  if (type === 'revokeBadge'){
+    // v36: 개별 뱃지 수령(획득) 상태만 회수 — 도감·호감도·다른 뱃지·포켓몬은 그대로 둔다.
+    //   예) 이로치 뱃지 추가 전에 조건 없이 달성해 둔 'master' 를 관리자가 회수할 때 사용. params.badgeId / command.badgeId
+    const rawBid = (p.badgeId != null) ? p.badgeId : p.id;
+    const badgeId = (typeof rawBid === 'string') ? rawBid.trim() : '';
+    const def = badgeId ? badgeDef(badgeId) : null;
+    if (!badgeId || !def) return { ok:false, message:'알 수 없는 뱃지예요 (' + badgeId + ')' };
+    if (!S.badgesClaimed || typeof S.badgesClaimed !== 'object' || Array.isArray(S.badgesClaimed)) S.badgesClaimed = {};
+    const had = !!S.badgesClaimed[badgeId];
+    if (had) delete S.badgesClaimed[badgeId];
+    badgeTipId = null;
+    scheduleSave(true); renderAll();
+    if (had) say('관리자가 \'' + def.name + '\' 뱃지 수령 상태를 회수했어요');
+    return { ok:true, message:'뱃지 회수 (' + badgeId + ')', badgeId: badgeId, removed: had, badgeName: def.name };
+  }
   if (type === 'giveEgg'){
     let grade = null;
     if (typeof p.grade === 'string' && GRADES[p.grade]) grade = p.grade;

@@ -513,6 +513,29 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .bx-master-wrap .bx-prog{ white-space:normal; word-break:keep-all; }
 .bx-note{ margin:9px 0 0; font-size:11.5px; line-height:1.55; color:var(--muted2); word-break:keep-all; }
 .bx-note b{ color:var(--muted); font-weight:700; }
+/* v36: 개별 뱃지 회수 버튼 · 조건 미달 마스터 강조 */
+.bx-cell{ position:relative; display:flex; min-width:0; }
+.bx-cell > .bx-card{ flex:1; width:100%; }
+.bx-revoke{
+  position:absolute; top:4px; right:4px; z-index:2; padding:1px 5px; border-radius:7px;
+  font-size:9px; font-weight:800; line-height:1.45; font-family:inherit; cursor:pointer; white-space:nowrap;
+  background:rgba(224,86,63,.88); color:#FFF3EE; border:1px solid rgba(255,170,150,.85);
+}
+.bx-revoke:hover{ filter:brightness(1.12); }
+.bx-revoke:active{ transform:scale(.96); }
+.bx-card.state-claimed.invalid{ border-color:#E0563F; box-shadow:0 0 12px rgba(224,86,63,.28); }
+.bx-master-wrap .bx-cell{ gap:6px; align-items:stretch; }
+.bx-master-wrap .bx-revoke{ position:static; align-self:center; padding:8px 11px; font-size:11.5px; border-radius:10px; }
+.bx-warn{
+  display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;
+  margin:8px 0 0; padding:8px 10px; border-radius:11px; font-size:11.5px; line-height:1.5;
+  background:rgba(224,86,63,.14); border:1px solid rgba(224,86,63,.55); color:#FFC7BA;
+}
+.bx-warn .bx-warn-txt{ flex:1; min-width:160px; word-break:keep-all; }
+.bx-warn b{ color:#FFF3EE; font-weight:700; }
+.bx-warn .btn.red{ min-height:34px; font-family:var(--font-title); font-weight:400; }
+.bx-card.master-card.state-claimed.invalid .bx-flag{ background:rgba(224,86,63,.92); border-color:#FFB3A3; color:#FFF3EE; }
+.pc-bchip.master.warn{ background:rgba(224,86,63,.2); border-color:#E0563F; color:#FFC7BA; box-shadow:0 0 10px rgba(224,86,63,.2); }
 .sh-stats{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:6px; }
 .sh-stat{ display:flex; align-items:baseline; gap:6px; flex-wrap:wrap; padding:8px 10px; border-radius:11px; background:rgba(0,0,0,.2); border:1px solid var(--line); font-size:11.5px; color:var(--muted); }
 .sh-stat b{ margin-left:auto; font-family:var(--font-num); font-size:20px; font-weight:800; color:#E6D6FF; letter-spacing:.01em; line-height:1; }
@@ -718,11 +741,15 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
                 </div>
               </div>
               <div class="bx-bar"><i id="bxBar" style="width:0%"></i></div>
+              <div class="bx-warn hidden" id="bxMasterWarn">
+                <span class="bx-warn-txt">⚠ 조건 미달 · 13개 뱃지 중 <b id="bxWarnCount">0</b>개만 획득한 채로 <b>포켓몬 마스터</b> 뱃지를 보유 중이에요.</span>
+                <button type="button" class="btn red sm" id="bxMasterRevoke" data-revoke="master">⚠ 조건 미달 · 마스터 회수</button>
+              </div>
               <div class="bx-unknown-note hidden" id="bxUnknownNote">세이브 스냅샷이 없어 뱃지별 획득 상태는 계산할 수 없어요. 문서 요약값(획득 수·점수)만 표시해요.</div>
               <div class="bx-grid bx-g8" id="bxKantoGrid"></div>
               <div class="bx-grid bx-g5" id="bxShinyGrid" style="margin-top:6px"></div>
               <div class="bx-master-wrap" id="bxMasterWrap"></div>
-              <p class="bx-note">관동 뱃지 8종(도감 점수) · ✨ 이로치 뱃지 5종(이로치 도감) · 👑 포켓몬 마스터(13종 모두 획득) — 총 14종. 획득한 뱃지는 선명하게, 조건은 달성했지만 아직 안 받은 뱃지는 <b>받기 가능</b>, 미달성은 흑백으로 보여요. 뱃지를 누르면 자세히 볼 수 있어요.</p>
+              <p class="bx-note">관동 뱃지 8종(도감 점수) · ✨ 이로치 뱃지 5종(이로치 도감) · 👑 포켓몬 마스터(13종 모두 획득) — 총 14종. 획득한 뱃지는 선명하게, 조건은 달성했지만 아직 안 받은 뱃지는 <b>받기 가능</b>, 미달성은 흑백으로 보여요. 뱃지를 누르면 자세히 볼 수 있고, 획득한 뱃지의 <b>회수</b> 버튼으로 그 뱃지 수령 상태만 회수할 수 있어요.</p>
             </section>
 
             <section class="dev-sec" id="shinyDexSec" aria-label="이로치 도감 현황">
@@ -923,6 +950,7 @@ var selSprite = $('selSprite'), selName = $('selName'), selGender = $('selGender
 var selDevice = $('selDevice'), selUpdated = $('selUpdated'), selUid = $('selUid');
 var selCoins = $('selCoins'), selDex = $('selDex'), selShiny = $('selShiny'), selBadge = $('selBadge'), selMissions = $('selMissions');
 var bxSecCount = $('bxSecCount'), bxScore = $('bxScore'), bxMax = $('bxMax'), bxClaimed13 = $('bxClaimed13'), bxMasterChip = $('bxMasterChip'), bxBar = $('bxBar'), bxUnknownNote = $('bxUnknownNote'), bxKantoGrid = $('bxKantoGrid'), bxShinyGrid = $('bxShinyGrid'), bxMasterWrap = $('bxMasterWrap');
+var bxMasterWarn = $('bxMasterWarn'), bxWarnCount = $('bxWarnCount'), bxMasterRevoke = $('bxMasterRevoke');
 var shSecCount = $('shSecCount'), shCount = $('shCount'), shLegend = $('shLegend'), shLegendTotal = $('shLegendTotal'), shLegendFlag = $('shLegendFlag'), shBar = $('shBar'), shOwned = $('shOwned');
 var affPartnerLabel = $('affPartnerLabel'), silentToggle = $('silentToggle');
 var goldInput = $('goldInput'), goldApply = $('goldApply');
@@ -1416,7 +1444,9 @@ function renderPlayerList(){
       +   '</span>'
       +   '<span class="pc-chips">'
       +     '<span class="pc-bchip" title="' + esc(badgesTitle) + '" aria-label="획득한 뱃지 ' + fmtNum(bi.claimed13) + ' / 13">🏅 <b>' + fmtNum(bi.claimed13) + '</b>/13</span>'
-      +     '<span class="pc-bchip master' + (bi.master ? '' : ' off') + '" title="' + (bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13종 모두 획득)' : '포켓몬 마스터 미획득')) + '">👑 마스터</span>'
+      +     (bi.master && bi.ok && bi.claimed13 < 13
+              ? '<span class="pc-bchip master warn" title="⚠ 조건 미달 — 13개 중 ' + fmtNum(bi.claimed13) + '개만 획득한 채로 포켓몬 마스터를 보유 중이에요. 상세에서 회수할 수 있어요.">⚠ 마스터 회수</span>'
+              : '<span class="pc-bchip master' + (bi.master ? '' : ' off') + '" title="' + (bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13종 모두 획득)' : '포켓몬 마스터 미획득')) + '">👑 마스터</span>')
       +   '</span>'
       +   '<span class="pc-foot"><span>완료 숙제 ' + fmtNum(p.missionsDoneCount) + (p.missionsTodoCount ? ' · 진행 ' + fmtNum(p.missionsTodoCount) : '') + '</span>'
       +     '<span class="pc-time"' + relAttr + '>' + rel + '</span></span>'
@@ -1467,22 +1497,30 @@ function badgeCardHtml(def, p){
   var bi = p.badge;
   var st = (bi && bi.states && bi.states[def.id]) ? bi.states[def.id] : { state:'unknown', cur:0, req:def.req, at:null };
   var isMaster = def.id === 'master';
-  var cls = 'bx-card state-' + st.state + (isMaster ? ' master-card' : '');
+  var invalidMaster = isMaster && st.state === 'claimed' && bi.ok && bi.claimed13 < BADGE13_DEFS.length;
+  var cls = 'bx-card state-' + st.state + (isMaster ? ' master-card' : '') + (invalidMaster ? ' invalid' : '');
   var flagTxt = st.state === 'claimed' ? '획득' : (st.state === 'claimable' ? '받기 가능' : '');
   var flag = '<span class="bx-flag">' + flagTxt + '</span>';
   var label = def.name + ' · ' + badgeStateLabel(st.state) + ' · ' + badgeProgText(def, st);
+  var card;
   if (isMaster){
-    return '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+    card = '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
       + '<span class="bx-ico"><img src="' + def.img + '" alt="" draggable="false"></span>'
       + '<span class="bx-mtext"><span class="bx-mname">👑 ' + esc(def.name) + ' <small>MASTER</small></span>'
       + '<span class="bx-prog">' + esc(badgeCondText(def)) + ' · ' + esc(badgeProgText(def, st)) + '</span>'
       + flag + '</span></button>';
+  } else {
+    card = '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
+      + '<span class="bx-ico"><img src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false"></span>'
+      + flag
+      + '<span class="bx-name">' + esc(def.name) + '</span>'
+      + '<span class="bx-prog">' + esc(badgeProgText(def, st)) + '</span></button>';
   }
-  return '<button type="button" class="' + cls + '" data-badge="' + def.id + '" title="' + esc(label) + '" aria-label="' + esc(label) + '">'
-    + '<span class="bx-ico"><img src="' + def.img + '" alt="' + esc(def.name) + '" draggable="false"></span>'
-    + flag
-    + '<span class="bx-name">' + esc(def.name) + '</span>'
-    + '<span class="bx-prog">' + esc(badgeProgText(def, st)) + '</span></button>';
+  // v36: 획득(수령)한 뱃지에만 개별 회수 버튼 — 조건 미달 master 는 강조 문구
+  var revoke = st.state === 'claimed'
+    ? '<button type="button" class="bx-revoke" data-revoke="' + def.id + '" title="' + esc(def.name) + ' 뱃지 회수" aria-label="' + esc(def.name) + ' 뱃지 회수">' + (invalidMaster ? '⚠ 마스터 회수' : '회수') + '</button>'
+    : '';
+  return '<span class="bx-cell">' + card + revoke + '</span>';
 }
 function renderBadgeSection(p){
   var bi = p.badge;
@@ -1492,8 +1530,11 @@ function renderBadgeSection(p){
   bxBar.style.width = Math.max(0, Math.min(100, bi.score / BADGE_MAX_SCORE * 100)).toFixed(1) + '%';
   bxClaimed13.innerHTML = '🏅 <b>' + fmtNum(bi.claimed13) + '</b>/13';
   bxClaimed13.title = bi.ok ? ('획득(수령)한 뱃지 ' + bi.claimed13 + ' / 13') : '문서 요약값 기준 (세이브 스냅샷 없음)';
-  bxMasterChip.className = 'pc-bchip master' + (bi.master ? '' : ' off');
-  bxMasterChip.title = bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13개 모두 획득)' : '포켓몬 마스터 미획득');
+  var invalidMaster = !!(bi.ok && bi.master && bi.claimed13 < BADGE13_DEFS.length);
+  bxMasterChip.className = 'pc-bchip master' + (bi.master ? (invalidMaster ? ' warn' : '') : ' off');
+  bxMasterChip.title = invalidMaster ? ('⚠ 조건 미달 — 13개 중 ' + bi.claimed13 + '개만 획득한 채로 포켓몬 마스터 보유 중') : (bi.master ? '포켓몬 마스터 획득!' : (bi.masterState === 'claimable' ? '포켓몬 마스터 받기 가능 (13개 모두 획득)' : '포켓몬 마스터 미획득'));
+  bxWarnCount.textContent = fmtNum(bi.claimed13);
+  bxMasterWarn.classList.toggle('hidden', !invalidMaster);
   bxUnknownNote.classList.toggle('hidden', !!bi.ok);
   bxKantoGrid.innerHTML = KANTO_BADGES.map(function(def){ return badgeCardHtml(def, p); }).join('');
   bxShinyGrid.innerHTML = SHINY_BADGES.map(function(def){ return badgeCardHtml(def, p); }).join('');
@@ -1578,6 +1619,10 @@ function cmdLabel(c){
     case 'unlockNextBadge': return '다음 뱃지 수령 가능하게 채우기';
     case 'claimAllBadges': return '뱃지 9종 전체 수령';
     case 'resetBadges': return '뱃지 수령 초기화';
+    case 'revokeBadge': {
+      var rvDef = (typeof badgeDefById === 'function') ? badgeDefById(p.badgeId) : null;
+      return '뱃지 회수 · ' + (rvDef ? rvDef.name : (p.badgeId || '?'));
+    }
     case 'giveEgg': return (EGG_LABEL[Number(p.rarity)] || '알') + ' 알 선물';
     case 'spawnPokemon': {
       var sp = SP[Number(p.id)];
@@ -1687,8 +1732,26 @@ cmdHistory.addEventListener('click', function(ev){
   });
 });
 
+/* v36: 개별 뱃지 회수 — 확인 후 revokeBadge 원격 명령 전송 (그 뱃지 수령 상태만 삭제) */
+function onRevokeBadge(id){
+  var p = getSelectedPlayer();
+  if (!p) return;
+  var def = badgeDefById(id);
+  if (!def) return;
+  var st = (p.badge && p.badge.states && p.badge.states[id]) ? p.badge.states[id] : null;
+  if (!st || st.state !== 'claimed'){ showToast('이미 회수됐거나 보유하지 않은 뱃지예요', true); return; }
+  var invalidMaster = (id === 'master' && p.badge.ok && p.badge.claimed13 < BADGE13_DEFS.length);
+  var extra = invalidMaster
+    ? '<br>지금 <b>' + fmtNum(p.badge.claimed13) + ' / 13</b>개만 획득한 상태라 마스터 조건(13개 모두 획득)을 못 채웠어요.<br>마스터 뱃지만 회수하고 나머지 뱃지·도감·호감도·포켓몬은 그대로 둬요.'
+    : '<br>이 뱃지의 <b>수령(획득) 상태만</b> 회수해요. 도감·호감도·다른 뱃지·포켓몬은 그대로 둬요.';
+  confirmDialog('뱃지 회수', '<b>' + esc(p.name) + '</b> 플레이어의 <b>' + esc(def.name) + '</b> 뱃지를 회수할까요?' + extra, '회수', function(){
+    sendCommand('revokeBadge', { badgeId: id });
+  });
+}
 /* 패널 버튼 (이벤트 위임) */
 devPanel.addEventListener('click', function(ev){
+  var rv = ev.target.closest('[data-revoke]');
+  if (rv){ onRevokeBadge(rv.getAttribute('data-revoke')); return; }
   var bcard = ev.target.closest('.bx-card');
   if (bcard){ openBadgeModal(bcard.getAttribute('data-badge')); return; }
   var btn = ev.target.closest('button[data-cmd]');
