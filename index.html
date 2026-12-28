@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="ba092130ba9f" />
+<meta name="pkv-build" content="b14dfe7a54f5" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3283,11 +3283,15 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   max-height:75vh; max-height:75dvh;
   background: linear-gradient(180deg,#EBD6AB 0%, #DEC393 55%, #CFB07A 100%);
   border:3px solid #5A3417; border-radius:9px;
-  padding:11px 8px 11px;
+  padding:15px 8px 11px;
   box-shadow: 0 6px 0 rgba(0,0,0,.34), inset 0 2px 0 rgba(255,244,214,.6), inset 0 -2px 0 rgba(90,52,23,.25);
 }
 /* v42b: 타이틀은 기존 게임 플라크 타이틀 .panel-head(내 포켓몬·알 부화기·알 케어 아이템 등) 스타일을 그대로 사용하고,
    닫기 버튼은 기존 빨간 원형 .modal-close 를 그대로 사용한다 (팝업 전용 타이틀·닫기 스타일 없음). */
+/* v42c: 타이틀 판을 위로 올려(padding-top 11→15, 리본 top -14→-22.5px) 리본 하단 테두리가 흰 .patch-paper 상단을
+   침범하지 않고 2.25px 외곽 여백이 보이게 하고, 닫기 × 는 리본과 같은 높이선·카드 우상단 모서리 위(right -13px)로 이동. */
+.patch-ribbon{ top:-22.5px; }
+.patch-card > .modal-close{ top:-22px; right:-13px; }
 .patch-paper{
   flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   background: linear-gradient(180deg,#FFFBEF 0%, #F7EED6 100%);
@@ -3332,7 +3336,7 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   .patch-stage{ padding-top:106px; }
   .patch-bubble{ width:144px; font-size:12px; padding:6px 9px 7px; }
   .patch-oak{ left:-12px; width:120px; }
-  .patch-card{ margin:0 6px 0 25%; padding:10px 7px 10px; }
+  .patch-card{ margin:0 6px 0 25%; padding:15px 7px 10px; }
   .patch-greet{ font-size:12px; }
   .patch-item-t{ font-size:12.5px; }
   .patch-item-d{ font-size:10.8px; }
