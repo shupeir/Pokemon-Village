@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="baa44c1fa577" />
+<meta name="pkv-build" content="b03f716dc210" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3231,8 +3231,6 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
 /* ───────────────────────── v42 오박사의 패치 노트 ───────────────────────── */
 /* 홈 우측 배경 버튼 아래 두루마리(소식) 아이콘 버튼 */
 .scene-pick-btn.patch-note-btn{ top:48px; right:6px; }
-.scene-pick-ico.patch-note-ico{ width:32px; height:32px; }
-.patch-note-ico svg{ width:19px; height:19px; display:block; filter: drop-shadow(0 1px 0 rgba(0,0,0,.35)); }
 
 /* v42d: 팝업 뒤 배경 — 일반 모달에 가까운 어두운 dim(블러 없이 깔끔하게)으로 카드와 오박사에 시선을 집중 */
 .modal-root.patch-open{
@@ -3264,7 +3262,7 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
 
 /* 오른쪽 양피지 패치 노트 카드 — v42b: 최대 높이 75dvh · 세로 flex(리본/×·확인 고정, 양피지만 내부 스크롤) */
 .patch-card{
-  position:relative; margin:0 12px 0 26%;
+  position:relative; margin:0 9px 0 calc(26% - 3px);
   display:flex; flex-direction:column;
   max-height:75vh; max-height:75dvh;
   background: linear-gradient(180deg,#EBD6AB 0%, #DEC393 55%, #CFB07A 100%);
@@ -3320,7 +3318,7 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
 
 @media (max-width: 374px){
   .patch-oak{ left:-12px; width:120px; }
-  .patch-card{ margin:0 6px 0 25%; padding:15px 7px 10px; }
+  .patch-card{ margin:0 3px 0 calc(25% - 3px); padding:15px 7px 10px; }
   .patch-greet{ font-size:12px; }
   .patch-item-t{ font-size:12.5px; }
   .patch-item-d{ font-size:10.8px; }
@@ -5661,7 +5659,7 @@ function patchNotesHtml(){
   return '<div class="patch-stage' + (isAdultMode() ? '' : ' is-kid') + '">'
     + '<img class="patch-oak" src="sprites/oak-patch.png" alt="오박사" draggable="false">'
     + '<div class="patch-card">'
-    +   '<div class="panel-head patch-ribbon"><span>오박사의 패치 노트</span></div>'
+    +   '<div class="panel-head patch-ribbon"><span>오박사님의 새 소식</span></div>'
     +   '<button type="button" class="modal-close" data-modal-close aria-label="패치 노트 닫기">✕</button>'
     +   '<div class="patch-paper">'
     +     '<div class="patch-ver">' + patchNoteBallSvg() + '<span>' + note.title + '</span></div>'
@@ -5921,7 +5919,7 @@ function renderHome(){
   const bgImg = '<img class="scene-bg' + (bgChanged ? ' enter' : '') + '" src="' + bg.file + '" data-bg-type="' + esc(bg.type) + '" alt="" aria-hidden="true" draggable="false">';
   const veils = '<div class="scene-shade" aria-hidden="true"></div>';
   const bgBtn = '<button type="button" class="scene-pick-btn" id="scenePickBtn" data-act="bg-pick" aria-label="홈 배경 선택" title="홈 배경 선택"><span class="scene-pick-ico">' + ICON.frame + '</span></button>'
-    + '<button type="button" class="scene-pick-btn patch-note-btn" id="btnPatchNotes" data-act="patch-notes" aria-label="패치 노트" title="패치 노트"><span class="scene-pick-ico patch-note-ico">' + PATCH_NOTE_ICON + '</span></button>';
+    + '<button type="button" class="scene-pick-btn patch-note-btn" id="btnPatchNotes" data-act="patch-notes" aria-label="오박사님의 새 소식" title="오박사님의 새 소식"><span class="scene-pick-ico patch-note-ico">' + PATCH_NOTE_ICON + '</span></button>';
   const sceneOpen = '<div class="scene home-hero" id="scene" data-bg-key="' + bg.key + '" data-bg-type="' + esc(bg.type) + '" data-bg-auto="' + (bg.auto ? '1' : '0') + '"' + (bgChanged ? ' style="background-image:url(\'' + prevFile + '\')"' : '') + '>';
   // 최고의 친구(MAX) 방문 선물: 홈 대표 포켓몬 영역 우하단에 작게 플로팅 + 말풍선(안내문 ↔ ♥ 교대)
   const bfv = (S.bestFriendVisit && !S.bestFriendVisit.claimed && bfVisitIsValid(S.bestFriendVisit)) ? S.bestFriendVisit : null;
