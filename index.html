@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="beb6593e7387" />
+<meta name="pkv-build" content="be1fe18117e5" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3276,37 +3276,20 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   filter: drop-shadow(0 3px 0 rgba(0,0,0,.28));
 }
 
-/* 오른쪽 양피지 패치 노트 카드 */
+/* 오른쪽 양피지 패치 노트 카드 — v42b: 최대 높이 75dvh · 세로 flex(리본/×·확인 고정, 양피지만 내부 스크롤) */
 .patch-card{
   position:relative; margin:0 12px 0 26%;
+  display:flex; flex-direction:column;
+  max-height:75vh; max-height:75dvh;
   background: linear-gradient(180deg,#EBD6AB 0%, #DEC393 55%, #CFB07A 100%);
   border:3px solid #5A3417; border-radius:9px;
   padding:11px 8px 11px;
   box-shadow: 0 6px 0 rgba(0,0,0,.34), inset 0 2px 0 rgba(255,244,214,.6), inset 0 -2px 0 rgba(90,52,23,.25);
 }
-.patch-ribbon{
-  position:absolute; top:-20px; left:50%; transform:translateX(-50%); z-index:4;
-  width:88%; white-space:nowrap; text-align:center; box-sizing:border-box;
-  background: linear-gradient(180deg,#E7B97E 0%, #CB9558 52%, #B47D44 100%);
-  border:3px solid #3A200C; border-radius:7px; padding:5px 6px 6px;
-  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:17px; line-height:1.2;
-  color:#FFF3D6; letter-spacing:.3px;
-  text-shadow:-1px 0 0 #5A3417, 1px 0 0 #5A3417, 0 -1px 0 #5A3417, 0 2px 0 #4A2A12;
-  box-shadow: 0 3px 0 #2A1607, inset 0 2px 0 rgba(255,236,202,.55);
-}
-.patch-rstar{ color:#FFD95A; }
-.patch-x{
-  position:absolute; top:-18px; right:-6px; z-index:6; width:32px; height:32px; padding:0;
-  display:flex; align-items:center; justify-content:center;
-  border:2.5px solid #3A200C; border-radius:6px; cursor:pointer;
-  background: linear-gradient(180deg,#E7B97E 0%, #C18A4E 60%, #A9713C 100%);
-  color:#FFF3D6; font-family:'Jua','Pretendard',sans-serif; font-size:18px; line-height:1;
-  text-shadow:0 1px 0 #4A2A12;
-  box-shadow:0 2px 0 #2A1607, inset 0 2px 0 rgba(255,236,202,.55);
-  touch-action:manipulation;
-}
-.patch-x:active{ transform:translateY(1px); box-shadow:0 1px 0 #2A1607; }
+/* v42b: 타이틀은 기존 게임 플라크 타이틀 .panel-head(내 포켓몬·알 부화기·알 케어 아이템 등) 스타일을 그대로 사용 —
+   별도 .patch-ribbon / .patch-rstar 스타일 없음. 닫기 버튼도 기존 빨간 원형 .modal-close 를 그대로 사용(.patch-x 제거). */
 .patch-paper{
+  flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   background: linear-gradient(180deg,#FFFBEF 0%, #F7EED6 100%);
   border:2px solid #B08A54; border-radius:5px; padding:10px 9px 10px 16px;
   box-shadow: inset 0 0 0 2px #FFFDF4, 0 1px 0 rgba(90,52,23,.25);
@@ -3336,7 +3319,7 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
 }
 .patch-item-d strong{ color:#B4530A; font-weight:800; }
 .patch-ok{
-  display:block; margin:12px auto 0; min-width:112px; padding:8px 30px 9px;
+  display:block; flex:0 0 auto; margin:12px auto 0; min-width:112px; padding:8px 30px 9px;
   border:3px solid #3B220D; border-radius:9px; cursor:pointer;
   background: linear-gradient(180deg,#FFE680 0%, #F6B733 58%, #E59A18 100%);
   color:#4A2A12; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:17px; line-height:1.2;
@@ -3350,24 +3333,15 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   .patch-bubble{ width:144px; font-size:12px; padding:6px 9px 7px; }
   .patch-oak{ left:-12px; width:120px; }
   .patch-card{ margin:0 6px 0 25%; padding:10px 7px 10px; }
-  .patch-ribbon{ font-size:15.5px; }
   .patch-greet{ font-size:12px; }
   .patch-item-t{ font-size:12.5px; }
   .patch-item-d{ font-size:10.8px; }
   .patch-paper{ padding:9px 8px 9px 15px; }
 }
 
-/* 아이 모드: 카드가 길어 말풍선이 오박사 머리 위에 붙어 따라 내려간다 (카드는 살짝 오른쪽으로) */
-.patch-stage.is-kid .patch-card{ margin-left:33%; }
-.patch-stage.is-kid .patch-bubble{
-  top:auto; bottom:calc(300px - 6px); width:140px;
-  font-size:11.8px; line-height:1.34; padding:6px 9px 7px;
-}
-.patch-stage.is-kid .patch-bubble::after{ left:46px; }
-@media (max-width: 374px){
-  .patch-stage.is-kid .patch-bubble{ width:132px; font-size:11.2px; bottom:calc(273px - 6px); }
-  .patch-stage.is-kid .patch-card{ margin-left:33%; }
-}
+/* v42b: 아이 모드 전용 카드 폭·말풍선 오버라이드 제거 — 어른/아이 모드 모두 같은 카드 폭·위치,
+   말풍선은 카드 위 왼쪽(오박사 머리 위)에 같은 자리로 고정된다. (.patch-stage.is-kid 는 마크업 호환용으로만 남김) */
+
 
 </style>
 </head>
@@ -5701,8 +5675,8 @@ function patchNotesHtml(){
     + '<div class="patch-bubble"><div class="patch-bubble-speaker">오박사:</div><div class="patch-bubble-line">허허, 드디어 새로운</div><div class="patch-bubble-line">패치 소식이라네!</div><div class="patch-bubble-line">한 번 확인해 보게나!</div></div>'
     + '<img class="patch-oak" src="sprites/oak-patch.png" alt="오박사" draggable="false">'
     + '<div class="patch-card">'
-    +   '<div class="patch-ribbon"><span class="patch-rstar" aria-hidden="true">★</span> 오박사의 패치 노트 <span class="patch-rstar" aria-hidden="true">★</span></div>'
-    +   '<button type="button" class="patch-x" data-modal-close aria-label="패치 노트 닫기">✕</button>'
+    +   '<div class="panel-head patch-ribbon"><span>오박사의 패치 노트</span></div>'
+    +   '<button type="button" class="modal-close" data-modal-close aria-label="패치 노트 닫기">✕</button>'
     +   '<div class="patch-paper">'
     +     '<div class="patch-ver">' + patchNoteBallSvg() + '<span>' + note.title + '</span></div>'
     +     '<p class="patch-greet">' + data.greeting + '</p>'
