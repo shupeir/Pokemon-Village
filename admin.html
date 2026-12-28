@@ -236,6 +236,13 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 .pc-main{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .pc-top{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; }
 .pc-name{ font-family:var(--font-title); font-size:17px; font-weight:400; color:var(--cream); line-height:1.25; word-break:break-all; }
+/* v43: UID 기반 관리자 별명 — 목록에서 별명이 메인, 인게임 닉네임은 보조 */
+.pc-name.pc-alias-name{ color:var(--gold2); }
+.pc-nick{
+  display:inline-flex; align-items:center; max-width:100%; padding:1px 6px; border-radius:999px;
+  font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.5; white-space:nowrap;
+  overflow:hidden; text-overflow:ellipsis; background:rgba(0,0,0,.22); border:1px solid var(--line);
+}
 .pc-stats{ display:flex; align-items:baseline; gap:3px 9px; flex-wrap:wrap; font-size:12px; color:var(--ink); }
 .pc-stats b{ color:var(--cream); font-weight:700; }
 .pc-gold{ font-family:var(--font-num); font-size:17px; font-weight:800; color:var(--gold); line-height:1; letter-spacing:.01em; font-variant-numeric:tabular-nums; }
@@ -293,6 +300,35 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 .dev-meta{ display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-top:4px; font-size:11px; color:var(--muted); }
 .dev-updated{ font-family:var(--font-mono); font-size:10.5px; color:var(--muted2); }
 .dev-uid{ margin-top:3px; font-family:var(--font-mono); font-size:9.5px; color:var(--muted2); word-break:break-all; }
+.dev-nick{
+  display:inline-flex; align-items:center; padding:1px 6px; border-radius:999px;
+  font-family:var(--font-body); font-size:10.5px; font-weight:700; color:var(--muted); line-height:1.5;
+  background:rgba(0,0,0,.22); border:1px solid var(--line); white-space:nowrap;
+}
+.dev-name.alias-on #selName{ color:var(--gold2); }
+/* v43: 관리자 별명 입력/저장/삭제 */
+.alias-box{
+  display:flex; flex-direction:column; gap:5px; padding:9px 10px; border-radius:12px;
+  background:rgba(0,0,0,.2); border:1px solid var(--line);
+}
+.alias-row{ display:flex; align-items:center; gap:6px; }
+.alias-input{
+  flex:1; min-width:0; height:38px; padding:0 11px;
+  background:#102420; border:1.5px solid var(--line); border-radius:10px;
+  color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.alias-input::placeholder{ color:#5B776C; font-size:12.5px; }
+.alias-input:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
+.alias-row .btn{ min-height:38px; padding:0 12px; flex:0 0 auto; }
+.alias-note{ font-size:11px; line-height:1.45; color:var(--muted2); word-break:keep-all; }
+.alias-sync{ font-size:11px; line-height:1.45; color:var(--muted); word-break:keep-all; }
+.alias-sync.ok{ color:#9BE58A; }
+.alias-sync.warn{ color:#FFD784; }
+.alias-rule-code{
+  margin-top:6px; padding:7px 9px; border-radius:9px; background:rgba(0,0,0,.28);
+  border:1px dashed var(--line2); font-family:var(--font-mono); font-size:11px; line-height:1.55;
+  color:#FFE9A8; user-select:all; word-break:break-all;
+}
 .dev-quick{ display:flex; flex-wrap:wrap; gap:6px; }
 .dev-quick span{
   display:inline-flex; align-items:baseline; gap:4px; padding:5px 9px; border-radius:9px;
@@ -633,6 +669,7 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
   animation:toastIn .18s ease-out; max-width:90vw; text-align:center;
 }
 .toast.bad{ background:#3A2622; border-color:#C0563F; color:#FFC7BA; }
+.toast.warn{ background:#3A3222; border-color:#C99A3F; color:#FFE2A8; }
 
 @keyframes pulse{ 0%{ box-shadow:0 0 0 0 rgba(93,187,71,.55); } 70%{ box-shadow:0 0 0 7px rgba(93,187,71,0); } 100%{ box-shadow:0 0 0 0 rgba(93,187,71,0); } }
 @keyframes toastIn{ from{ opacity:0; transform:translateY(6px) scale(.97); } to{ opacity:1; transform:none; } }
@@ -715,6 +752,7 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 
   <main class="wrap">
     <div id="accessBanner" class="banner hidden" role="alert"></div>
+    <div id="aliasCloudBanner" class="banner info hidden" role="status"></div>
 
     <section class="stats" aria-label="전체 현황">
       <div class="stat-card"><span class="stat-label">총 플레이어</span><b id="statTotal">0</b></div>
@@ -725,7 +763,7 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
     <div class="toolbar">
       <div class="search-box">
         <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>
-        <input id="searchInput" type="search" placeholder="이름 · 기기 검색" aria-label="플레이어 검색" autocomplete="off" />
+        <input id="searchInput" type="search" placeholder="이름 · 별명 · 기기 검색" aria-label="플레이어 검색" autocomplete="off" />
       </div>
       <div class="live-note"><i class="live-dot" id="liveDot"></i><span id="liveNote">실시간 연결</span></div>
     </div>
@@ -744,10 +782,19 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
             <div class="dev-player">
               <span id="selSprite" class="px-sprite dev-sprite empty" aria-hidden="true"></span>
               <div class="dev-who">
-                <div class="dev-name"><span id="selName">-</span><span id="selGender" class="chip gender hidden"></span></div>
+                <div class="dev-name" id="selNameRow"><span id="selName">-</span><span id="selNick" class="dev-nick hidden"></span><span id="selGender" class="chip gender hidden"></span></div>
                 <div class="dev-meta"><span id="selDevice" class="chip">-</span><span id="selUpdated" class="dev-updated"></span></div>
                 <div class="dev-uid" id="selUid"></div>
               </div>
+            </div>
+            <div class="alias-box" id="aliasBox">
+              <div class="alias-row">
+                <input id="aliasInput" class="alias-input" type="text" maxlength="20" autocomplete="off" placeholder="관리자 별명 입력 (예: 조카, 민수 엄마)" aria-label="관리자 별명 입력 (최대 20자)" />
+                <button type="button" class="btn gold sm" id="aliasSave">저장</button>
+                <button type="button" class="btn red sm hidden" id="aliasDel">삭제</button>
+              </div>
+              <div class="alias-note">UID 기준으로 저장돼 닉네임이 바뀌어도 유지됩니다.</div>
+              <div class="alias-sync" id="aliasSync"></div>
             </div>
             <div class="dev-quick">
               <span>골드 <b id="selCoins">0</b> G</span>
@@ -983,6 +1030,8 @@ var playerList = $('playerList'), emptyList = $('emptyList');
 var panelEmpty = $('panelEmpty'), devPanel = $('devPanel');
 var selSprite = $('selSprite'), selName = $('selName'), selGender = $('selGender');
 var selDevice = $('selDevice'), selUpdated = $('selUpdated'), selUid = $('selUid');
+var selNameRow = $('selNameRow'), selNick = $('selNick');
+var aliasCloudBanner = $('aliasCloudBanner'), aliasInput = $('aliasInput'), aliasSave = $('aliasSave'), aliasDel = $('aliasDel'), aliasSync = $('aliasSync');
 var selCoins = $('selCoins'), selDex = $('selDex'), selShiny = $('selShiny'), selBadge = $('selBadge'), selMissions = $('selMissions');
 var bxSecCount = $('bxSecCount'), bxScore = $('bxScore'), bxMax = $('bxMax'), bxClaimed13 = $('bxClaimed13'), bxMasterChip = $('bxMasterChip'), bxBar = $('bxBar'), bxUnknownNote = $('bxUnknownNote'), bxKantoGrid = $('bxKantoGrid'), bxShinyGrid = $('bxShinyGrid'), bxMasterWrap = $('bxMasterWrap');
 var bxMasterWarn = $('bxMasterWarn'), bxWarnCount = $('bxWarnCount'), bxMasterRevoke = $('bxMasterRevoke');
@@ -1012,6 +1061,203 @@ var commands = [];
 var playersUnsub = null, commandsUnsub = null, authUnsub = null;
 var cmdError = null;
 var cmSpriteDataUrl = '', cmSpriteName = '', cmSpriteBytes = 0;
+
+/* ── v43: UID 기반 관리자 별명 ─────────────────────────────────
+   · 별명은 인게임 닉네임(p.name)이 아니라 uid(p.uid || p.docId)에 묶는다 → 닉네임이 바뀌어도 유지.
+   · 저장 위치 1순위: Firestore 최상위 컬렉션 adminAliases/{uid} (관리자 전용 · 게임 클라이언트가 건드리지 않음).
+     ※ players/{uid} 에 넣지 않는 이유: 게임의 firebase-sync.js 가 setDoc(..., merge 없음)으로 문서를 통째로 덮어써
+       adminAlias 필드가 사라질 수 있고, 현재 firestore.rules 도 players/{uid} update 는 소유자만 허용한다.
+   · Firestore 를 읽거나 쓸 권한이 없으면 permission-denied 를 감지해 localStorage(pkv_admin_aliases_v1)에
+     즉시 저장·유지하고, 서버에 저장되지 않은 사실을 토스트·배너·상태줄에 숨김 없이 표시한다. */
+var ALIAS_LS_KEY = 'pkv_admin_aliases_v1';
+var ALIAS_MAX_LEN = 20;
+var aliasLocal = {};                 // { [uid]: alias } — 이 브라우저 저장값(localStorage 미러)
+var aliasLocalOk = true;
+var aliasCloud = {};                 // { [uid]: alias } — Firestore adminAliases 스냅샷
+var aliasCloudState = 'connecting';  // connecting | ok | denied | error
+var aliasCloudErr = null;
+var aliasCloudWriteDenied = false;
+var aliasUnsub = null;
+var aliasFormUid = null, aliasEditDirty = false;
+
+function aliasKeyOf(p){ return (p && (p.uid || p.docId)) ? String(p.uid || p.docId) : ''; }
+function aliasNormalize(raw){
+  return String(raw == null ? '' : raw)
+    .replace(/[\u0000-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, ALIAS_MAX_LEN);
+}
+function aliasLoadLocal(){
+  var out = {};
+  try{
+    var raw = window.localStorage.getItem(ALIAS_LS_KEY);
+    if (raw){
+      var obj = JSON.parse(raw);
+      if (obj && typeof obj === 'object' && !Array.isArray(obj)){
+        Object.keys(obj).forEach(function(uid){
+          var a = aliasNormalize(obj[uid]);
+          if (uid && a) out[uid] = a;
+        });
+      }
+    }
+    aliasLocalOk = true;
+  }catch(e){ aliasLocalOk = false; }
+  aliasLocal = out;
+}
+function aliasPersistLocal(){
+  try{
+    window.localStorage.setItem(ALIAS_LS_KEY, JSON.stringify(aliasLocal));
+    aliasLocalOk = true;
+    return true;
+  }catch(e){ aliasLocalOk = false; return false; }
+}
+/* uid 의 현재 별명 — Firestore 읽기가 가능하면 서버값 우선, 없으면 이 브라우저 저장값 */
+function aliasOf(uid){
+  uid = String(uid || '');
+  if (!uid) return '';
+  if (aliasCloudState === 'ok' && Object.prototype.hasOwnProperty.call(aliasCloud, uid)) return aliasCloud[uid];
+  return aliasLocal[uid] || '';
+}
+function aliasLabel(name, uid){
+  var a = aliasOf(uid);
+  return a ? (a + ' (' + name + ')') : name;
+}
+function showAliasCloudBanner(kind){
+  if (!aliasCloudBanner) return;
+  if (kind === 'denied'){
+    aliasCloudBanner.innerHTML = '관리자 별명은 지금 <b>이 브라우저(localStorage)에만</b> 저장돼요 — Firestore 규칙에 <b>adminAliases</b> 읽기·쓰기 허용이 없어 서버 동기화는 꺼진 상태예요. 여러 기기에서 같이 쓰려면 Firebase 콘솔 → Firestore Database → Rules 에 아래를 추가해 주세요.'
+      + '<div class="alias-rule-code">match /adminAliases/{uid} {<br>&nbsp;&nbsp;allow read, write: if isAdmin();<br>}</div>';
+    aliasCloudBanner.classList.remove('hidden');
+  } else if (kind === 'error'){
+    aliasCloudBanner.innerHTML = '관리자 별명의 Firestore 연결에 문제가 있어 <b>이 브라우저 저장값</b>을 표시하고 있어요. 네트워크 상태를 확인한 뒤 다시 로그인해 주세요.';
+    aliasCloudBanner.classList.remove('hidden');
+  } else {
+    aliasCloudBanner.classList.add('hidden');
+    aliasCloudBanner.innerHTML = '';
+  }
+}
+function aliasSyncInfo(){
+  if (!aliasLocalOk) return { cls:'warn', txt:'브라우저 저장소를 쓸 수 없어 새로고침하면 별명이 사라져요' };
+  if (!FB || !FB.auth || !FB.auth.currentUser) return { cls:'warn', txt:'로그인 전 — 이 브라우저에만 저장돼요' };
+  if (aliasCloudState === 'denied') return { cls:'warn', txt:'이 브라우저(localStorage)에만 저장됨 · Firestore 동기화 꺼짐' };
+  if (aliasCloudState === 'error') return { cls:'warn', txt:'Firestore 연결 오류 · 이 브라우저 저장값을 표시 중' };
+  if (aliasCloudState === 'ok'){
+    if (aliasCloudWriteDenied) return { cls:'warn', txt:'Firestore 읽기 전용 · 저장은 이 브라우저에만 돼요' };
+    return { cls:'ok', txt:'Firestore에 저장됨 · 다른 기기와 동기화' };
+  }
+  return { cls:'', txt:'Firestore 연결 확인 중…' };
+}
+function aliasUnsubscribe(){
+  if (aliasUnsub){ try{ aliasUnsub(); }catch(e){} aliasUnsub = null; }
+}
+function subscribeAliases(){
+  aliasUnsubscribe();
+  aliasCloud = {}; aliasCloudState = 'connecting'; aliasCloudErr = null; aliasCloudWriteDenied = false;
+  if (!FB || !FB.auth || !FB.auth.currentUser) return;
+  var fsMod = FB.fsMod;
+  try{
+    aliasUnsub = fsMod.onSnapshot(fsMod.collection(FB.db, 'adminAliases'), function(snap){
+      var next = {};
+      try{
+        snap.docs.forEach(function(d){
+          var data = d.data() || {};
+          var a = aliasNormalize(data.alias);
+          if (a) next[d.id] = a;
+        });
+      }catch(e){}
+      aliasCloud = next;
+      aliasCloudState = 'ok';
+      aliasCloudErr = null;
+      showAliasCloudBanner(null);
+      renderAll();
+    }, function(err){
+      aliasCloud = {};
+      aliasCloudErr = err;
+      var code = err && err.code;
+      if (code === 'permission-denied'){
+        aliasCloudState = 'denied';
+        showAliasCloudBanner('denied');
+      } else {
+        aliasCloudState = 'error';
+        showAliasCloudBanner('error');
+      }
+      renderAll();
+    });
+  }catch(e){
+    aliasCloudState = 'error';
+    aliasCloudErr = e;
+    showAliasCloudBanner('error');
+  }
+}
+function writeAliasCloud(uid, alias){
+  var fsMod = FB.fsMod;
+  var ref = fsMod.doc(FB.db, 'adminAliases', uid);
+  if (alias){
+    var data = {
+      uid: uid,
+      alias: alias,
+      updatedAt: fsMod.serverTimestamp(),
+      updatedBy: (FB.auth.currentUser && FB.auth.currentUser.email) ? FB.auth.currentUser.email : ''
+    };
+    return Promise.resolve(fsMod.setDoc(ref, data));
+  }
+  return Promise.resolve(fsMod.deleteDoc(ref));
+}
+function saveAliasForSelected(raw){
+  var p = getSelectedPlayer();
+  if (!p){ showToast('플레이어를 먼저 선택해 주세요', true); return; }
+  var uid = aliasKeyOf(p);
+  if (!uid){ showToast('UID를 찾을 수 없어요', true); return; }
+  var alias = aliasNormalize(raw);
+  var was = aliasOf(uid);
+  if (alias === was && aliasInput && aliasInput.value.trim() === alias){
+    aliasEditDirty = false;
+    showToast(alias ? '이미 같은 별명이에요' : '저장된 별명이 없어요');
+    return;
+  }
+  aliasEditDirty = false;
+  if (aliasInput) aliasInput.value = alias;
+  if (alias) aliasLocal[uid] = alias; else delete aliasLocal[uid];
+  var localSaved = aliasPersistLocal();
+  if (aliasCloudState === 'ok'){
+    if (alias) aliasCloud[uid] = alias; else delete aliasCloud[uid];
+  }
+  renderAll();
+  if (!localSaved){
+    showToast('브라우저 저장소(localStorage)에 저장하지 못했어요', true);
+  }
+  if (!FB || !FB.auth || !FB.auth.currentUser){
+    showToast(alias ? '별명을 저장했어요 (로그인 전 · 이 화면에만)' : '별명을 삭제했어요 (로그인 전)', 'warn');
+    return;
+  }
+  if (aliasCloudState === 'denied'){
+    showToast(alias ? '이 브라우저에만 저장했어요 — Firestore 권한이 없어 서버에는 저장되지 않았어요'
+                    : '이 브라우저에서만 삭제했어요 — Firestore 권한이 없어 서버에는 반영되지 않았어요', 'warn');
+    return;
+  }
+  writeAliasCloud(uid, alias).then(function(){
+    aliasCloudWriteDenied = false;
+    var synced = (aliasCloudState === 'ok');
+    showToast((alias ? ('별명 "' + alias + '" 저장했어요') : '별명을 삭제했어요') + (synced ? ' · Firestore 동기화' : ''));
+    renderAll();
+  }, function(err){
+    var code = err && err.code;
+    if (code === 'permission-denied'){
+      aliasCloudWriteDenied = true;
+      if (aliasCloudState !== 'ok'){
+        aliasCloudState = 'denied';
+        showAliasCloudBanner('denied');
+      }
+      showToast(alias ? '이 브라우저에만 저장했어요 — Firestore 권한이 없어 서버에는 저장되지 않았어요'
+                      : '이 브라우저에서만 삭제했어요 — Firestore 권한이 없어 서버에는 반영되지 않았어요', 'warn');
+    } else {
+      showToast('이 브라우저에는 반영했지만 Firestore에 저장하지 못했어요: ' + firestoreErrorKo(err), true);
+    }
+    renderAll();
+  });
+}
+aliasLoadLocal();
 
 function spName(id){ var sp = SP[Number(id)]; return sp ? sp.name : ''; }
 /* v33: app.js와 같은 10열×8행(80칸) 2장 시트(sheet1·sheet2) 공식 — 1~80번 sheet1, 81~151번 sheet2 */
@@ -1316,13 +1562,13 @@ function getSelectedPlayer(){
 }
 
 /* ── 토스트 / 모달 / 배너 ─────────────────────────────────────── */
-function showToast(msg, bad){
+function showToast(msg, kind){
   while (toastWrap.children.length >= 2) toastWrap.removeChild(toastWrap.firstChild);
   var t = document.createElement('div');
-  t.className = 'toast' + (bad ? ' bad' : '');
+  t.className = 'toast' + (kind === 'warn' ? ' warn' : (kind ? ' bad' : ''));
   t.textContent = msg;
   toastWrap.appendChild(t);
-  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 2600);
+  setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 3200);
 }
 function openModal(html){
   modalRoot.innerHTML = '<div class="modal">' + html + '</div>';
@@ -1396,6 +1642,7 @@ logoutBtn.addEventListener('click', function(){
 function cleanupSubscriptions(){
   if (playersUnsub){ try{ playersUnsub(); }catch(e){} playersUnsub = null; }
   if (commandsUnsub){ try{ commandsUnsub(); }catch(e){} commandsUnsub = null; }
+  aliasUnsubscribe();
 }
 function resetViewState(){
   players = []; playersLoaded = false; selectedKey = null; commands = []; cmdError = null;
@@ -1415,6 +1662,11 @@ function resetViewState(){
   cmResetForm();
   tsReset();
   tsRenderSources(null);
+  aliasCloud = {}; aliasCloudState = 'connecting'; aliasCloudErr = null; aliasCloudWriteDenied = false;
+  aliasFormUid = null; aliasEditDirty = false;
+  if (aliasInput) aliasInput.value = '';
+  if (aliasSync){ aliasSync.textContent = ''; aliasSync.className = 'alias-sync'; }
+  showAliasCloudBanner(null);
 }
 function onAuthState(user){
   if (user){
@@ -1424,6 +1676,7 @@ function onAuthState(user){
     adminEmail.title = user.email || user.uid;
     resetViewState();
     subscribePlayers();
+    subscribeAliases();
   } else {
     cleanupSubscriptions();
     resetViewState();
@@ -1496,7 +1749,8 @@ function renderPlayerList(){
   var q = (searchInput.value || '').trim().toLowerCase();
   var list = players.filter(function(p){
     if (!q) return true;
-    return (p.name + ' ' + p.userAgent + ' ' + p.uid + ' ' + p.partnerName).toLowerCase().indexOf(q) !== -1;
+    var al = aliasOf(aliasKeyOf(p));
+    return (p.name + ' ' + al + ' ' + p.userAgent + ' ' + p.uid + ' ' + p.partnerName).toLowerCase().indexOf(q) !== -1;
   });
   if (!list.length){
     playerList.innerHTML = '';
@@ -1526,10 +1780,14 @@ function renderPlayerList(){
       ALL_BADGE_DEFS.forEach(function(def){ if (bi.states[def.id] && bi.states[def.id].state === 'claimed') names.push(def.name); });
       if (names.length) badgesTitle = '획득: ' + names.join(', ');
     }
+    var al = aliasOf(aliasKeyOf(p));
+    var nameHtml = al
+      ? '<b class="pc-name pc-alias-name">' + esc(al) + '</b><span class="pc-nick" title="인게임 닉네임 · 별명은 UID에 저장돼 닉이 바뀌어도 유지돼요">닉: ' + esc(p.name) + '</span>'
+      : '<b class="pc-name">' + esc(p.name) + '</b>';
     return '<button type="button" class="player-card' + (sel ? ' selected' : '') + '" data-uid="' + esc(p.docId) + '" aria-pressed="' + (sel ? 'true' : 'false') + '">'
       + '<span class="pc-avatar">' + sprite + '<span class="pc-sprite-name">' + esc(pname) + '</span></span>'
       + '<span class="pc-main">'
-      +   '<span class="pc-top"><b class="pc-name">' + esc(p.name) + '</b>'
+      +   '<span class="pc-top">' + nameHtml
       +     '<span class="chip">' + esc(p.userAgent) + '</span>'
       +     (p.gender && GENDER_KO[p.gender] ? '<span class="chip gender">' + GENDER_KO[p.gender] + '</span>' : '')
       +   '</span>'
@@ -1550,12 +1808,39 @@ function renderPlayerList(){
       + '</span></button>';
   }).join('');
 }
+function renderAliasForm(p){
+  if (!aliasInput) return;
+  var uid = p ? aliasKeyOf(p) : '';
+  var cur = uid ? aliasOf(uid) : '';
+  if (p){
+    if (cur){
+      selName.textContent = cur;
+      selName.title = '관리자 별명 · 인게임 닉네임: ' + p.name;
+      if (selNameRow) selNameRow.classList.add('alias-on');
+      if (selNick){ selNick.textContent = '닉: ' + p.name; selNick.classList.remove('hidden'); }
+    } else {
+      selName.textContent = p.name;
+      selName.title = '';
+      if (selNameRow) selNameRow.classList.remove('alias-on');
+      if (selNick){ selNick.textContent = ''; selNick.classList.add('hidden'); }
+    }
+  }
+  if (aliasFormUid !== uid){ aliasFormUid = uid; aliasEditDirty = false; aliasInput.value = cur; }
+  else if (!aliasEditDirty && aliasInput.value !== cur){ aliasInput.value = cur; }
+  if (aliasDel) aliasDel.classList.toggle('hidden', !cur);
+  if (aliasSync){
+    var info = aliasSyncInfo();
+    aliasSync.textContent = info.txt;
+    aliasSync.className = 'alias-sync' + (info.cls ? ' ' + info.cls : '');
+  }
+}
 function updatePanel(){
   var p = getSelectedPlayer();
   if (!p){
     panelEmpty.classList.remove('hidden');
     devPanel.classList.add('hidden');
     cmRenderOwned(null);
+    renderAliasForm(null);
     return;
   }
   panelEmpty.classList.add('hidden');
@@ -1564,10 +1849,14 @@ function updatePanel(){
   if (has){ selSprite.style.cssText = spriteStyle(p.partnerId); selSprite.classList.remove('empty'); }
   else { selSprite.style.cssText = ''; selSprite.classList.add('empty'); }
   selName.textContent = p.name;
+  selName.title = '';
+  if (selNameRow) selNameRow.classList.remove('alias-on');
+  if (selNick){ selNick.classList.add('hidden'); selNick.textContent = ''; }
   if (p.gender && GENDER_KO[p.gender]){ selGender.textContent = GENDER_KO[p.gender]; selGender.classList.remove('hidden'); }
   else selGender.classList.add('hidden');
   selDevice.textContent = p.userAgent;
   selUid.textContent = 'UID ' + p.uid;
+  renderAliasForm(p);
   selCoins.textContent = fmtNum(p.coins);
   var bi = p.badge;
   var dexShown = bi.ok ? bi.dexCount : p.dexCount;
@@ -1845,6 +2134,22 @@ playerList.addEventListener('click', function(ev){
 });
 searchInput.addEventListener('input', renderPlayerList);
 
+/* ── v43: 관리자 별명 입력/저장/삭제 ── */
+if (aliasSave) aliasSave.addEventListener('click', function(){
+  saveAliasForSelected(aliasInput ? aliasInput.value : '');
+});
+if (aliasDel) aliasDel.addEventListener('click', function(){
+  if (aliasInput) aliasInput.value = '';
+  aliasEditDirty = false;
+  saveAliasForSelected('');
+});
+if (aliasInput){
+  aliasInput.addEventListener('input', function(){ aliasEditDirty = true; });
+  aliasInput.addEventListener('keydown', function(ev){
+    if (ev.key === 'Enter'){ ev.preventDefault(); if (aliasSave) aliasSave.click(); }
+  });
+}
+
 /* ── 명령 보내기 ──────────────────────────────────────────────── */
 function sendCommand(type, params){
   if (!FB || !selectedKey) return Promise.resolve();
@@ -2117,7 +2422,7 @@ function tsRenderSources(p){
     if (p && pl.docId === p.docId) return;   // 본인 제외
     var hasSnap = (typeof pl.saveSnapshot === 'string' && pl.saveSnapshot.length > 0) || (typeof pl.save === 'string' && pl.save.length > 0);
     if (cur && pl.docId === cur && hasSnap) keep = true;
-    opts.push('<option value="' + esc(pl.docId) + '">' + esc(pl.name) + ' · ' + fmtNum(pl.coins) + ' G · 도감 ' + fmtNum(pl.dexCount) + '/151' + (hasSnap ? '' : ' · 스냅샷 없음') + '</option>');
+    opts.push('<option value="' + esc(pl.docId) + '">' + esc(aliasLabel(pl.name, aliasKeyOf(pl))) + ' · ' + fmtNum(pl.coins) + ' G · 도감 ' + fmtNum(pl.dexCount) + '/151' + (hasSnap ? '' : ' · 스냅샷 없음') + '</option>');
   });
   tsSource.innerHTML = opts.join('');
   tsSource.value = keep ? cur : '';
@@ -2165,11 +2470,12 @@ if (tsSend) tsSend.addEventListener('click', function(){
   if (tsSource && tsSource.value && tsSource.value !== p.docId){
     var sp = null;
     players.forEach(function(pl){ if (pl.docId === tsSource.value) sp = pl; });
-    if (sp) srcName = sp.name;
+    if (sp) srcName = aliasLabel(sp.name, aliasKeyOf(sp));
   }
   var compact = res.compact, bytes = res.bytes;
+  var tgtName = aliasLabel(p.name, aliasKeyOf(p));
   confirmDialog('저장 데이터 덮어쓰기',
-    '<b>기존 저장 데이터를 모두 덮어씁니다.</b><br>대상: <b>' + esc(p.name) + '</b> / 원본: <b>' + esc(line) + '</b>' + (srcName ? ' (' + esc(srcName) + ')' : '') + '.<br>진행할까요?',
+    '<b>기존 저장 데이터를 모두 덮어씁니다.</b><br>대상: <b>' + esc(tgtName) + '</b> / 원본: <b>' + esc(line) + '</b>' + (srcName ? ' (' + esc(srcName) + ')' : '') + '.<br>진행할까요?',
     '덮어쓰기 전송',
     function(){ sendCommand('restoreSave', { saveJson: compact, bytes: bytes }); });
 });
@@ -2294,12 +2600,13 @@ function openDeletePlayerModal(p){
     ['완료 숙제', fmtNum(p.missionsDoneCount)],
     ['UID', esc(p.uid)]
   ];
+  var al = aliasOf(aliasKeyOf(p));
   var summary = rows.map(function(r){
     return '<div class="delete-summary-row"><span>' + r[0] + '</span>' + (r[1].charAt(0) === '<' ? r[1] : '<b>' + r[1] + '</b>') + '</div>';
   }).join('');
   openModal('<h2>플레이어 삭제 <small class="modal-sub danger">되돌릴 수 없어요</small></h2>'
     + '<p><b>' + esc(p.name) + '</b> 플레이어를 정말 삭제할까요? Firestore의 플레이어 문서와 원격 명령 기록을 모두 지워요.</p>'
-    + '<div class="delete-summary">' + summary + '</div>'
+    + '<div class="delete-summary">' + summary + (al ? '<div class="delete-summary-row"><span>관리자 별명</span><b>' + esc(al) + '</b></div>' : '') + '</div>'
     + '<div class="delete-warn">아이 기기의 게임 세이브(localStorage)는 지워지지 않아요. 그 기기에서 게임을 계속하면 다시 플레이어로 등록될 수 있어요.</div>'
     + '<div class="modal-actions"><button type="button" class="btn" id="mCancel">취소</button>'
     + '<button type="button" class="btn red" id="mDelete">삭제</button></div>');
