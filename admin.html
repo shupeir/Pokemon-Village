@@ -311,9 +311,9 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
   display:flex; flex-direction:column; gap:5px; padding:9px 10px; border-radius:12px;
   background:rgba(0,0,0,.2); border:1px solid var(--line);
 }
-.alias-row{ display:flex; align-items:center; gap:6px; }
+.alias-row{ display:flex; align-items:center; gap:6px; flex-wrap:wrap; min-width:0; }
 .alias-input{
-  flex:1; min-width:0; height:38px; padding:0 11px;
+  flex:1 1 120px; width:0; min-width:0; height:38px; padding:0 11px;
   background:#102420; border:1.5px solid var(--line); border-radius:10px;
   color:var(--cream); font-size:16px; outline:none; transition:border-color .15s, box-shadow .15s;
 }
@@ -675,7 +675,7 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 @keyframes toastIn{ from{ opacity:0; transform:translateY(6px) scale(.97); } to{ opacity:1; transform:none; } }
 
 @media (max-width: 900px){
-  .layout{ grid-template-columns:1fr; }
+  .layout{ grid-template-columns:minmax(0, 1fr); }
   .list-col{ max-height:none; overflow:visible; padding-right:2px; }
   .panel-col{ position:static; max-height:none; overflow:visible; padding-bottom:0; }
 }
