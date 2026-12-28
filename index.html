@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="be1fe18117e5" />
+<meta name="pkv-build" content="ba092130ba9f" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3286,8 +3286,8 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   padding:11px 8px 11px;
   box-shadow: 0 6px 0 rgba(0,0,0,.34), inset 0 2px 0 rgba(255,244,214,.6), inset 0 -2px 0 rgba(90,52,23,.25);
 }
-/* v42b: 타이틀은 기존 게임 플라크 타이틀 .panel-head(내 포켓몬·알 부화기·알 케어 아이템 등) 스타일을 그대로 사용 —
-   별도 .patch-ribbon / .patch-rstar 스타일 없음. 닫기 버튼도 기존 빨간 원형 .modal-close 를 그대로 사용(.patch-x 제거). */
+/* v42b: 타이틀은 기존 게임 플라크 타이틀 .panel-head(내 포켓몬·알 부화기·알 케어 아이템 등) 스타일을 그대로 사용하고,
+   닫기 버튼은 기존 빨간 원형 .modal-close 를 그대로 사용한다 (팝업 전용 타이틀·닫기 스타일 없음). */
 .patch-paper{
   flex:1 1 auto; min-height:0; overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
   background: linear-gradient(180deg,#FFFBEF 0%, #F7EED6 100%);
@@ -3340,7 +3340,7 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
 }
 
 /* v42b: 아이 모드 전용 카드 폭·말풍선 오버라이드 제거 — 어른/아이 모드 모두 같은 카드 폭·위치,
-   말풍선은 카드 위 왼쪽(오박사 머리 위)에 같은 자리로 고정된다. (.patch-stage.is-kid 는 마크업 호환용으로만 남김) */
+   말풍선은 카드 위 왼쪽(오박사 머리 위)에 같은 자리로 고정된다. */
 
 
 </style>
