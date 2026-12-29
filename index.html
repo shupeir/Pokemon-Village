@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b157129e2724" />
+<meta name="pkv-build" content="bef4735fbccf" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3893,15 +3893,10 @@ body.ranch-open{ overflow:hidden; }
   .admin-key{ min-width:42px; padding:3px 2px 2px; }
 }
 
-/* 꾸미기 마커 가격 칩 — 아이=목재 칩 하나 / 어른=골드 · 목재 2줄 칩 */
+/* v47c: 꾸미기 마커 가격 칩 — 아이·어른 모두 목재 칩 하나 (어른 모드 골드 가격 태그·2줄 칩 스타일 제거) */
 .ranch-deco-marker .rdm-price .rdm-ico{ width:12px; height:12px; flex:0 0 auto; }
-.ranch-deco-marker .rdm-price.rdm-stack{
-  flex-direction:column; align-items:center; gap:1px; padding:2px 6px 2px; line-height:1.05;
-}
-.ranch-deco-marker .rdm-price .rdm-line{ display:inline-flex; align-items:center; gap:2px; white-space:nowrap; line-height:1.05; }
-.ranch-deco-marker .rdm-price.rdm-stack .rdm-ico{ width:11px; height:11px; }
 .ranch-deco-marker .rdm-price.rdm-wood-only{ gap:3px; }
-/* v44g: 재료 부족(목재·어른 골드) 가격 숫자 빨간 폰트 — 크림 칩·밝은 종이 위 대비 #C62828 · 충분하면 기존 색 그대로 */
+/* v44g: 재료 부족(목재) 가격 숫자 빨간 폰트 — 크림 칩·밝은 종이 위 대비 #C62828 · 충분하면 기존 색 그대로 */
 .ranch-deco-marker .rdm-price .rdm-num.is-short, .rd-modal-price .rdm-num.is-short{ color:#C62828; }
 
 /* v44h: 재료 부족 오브젝트(is-short) 흑백·비활성 톤 — 미리보기 스프라이트 · 실루엣 점선 SVG · + 배지 · 가격 칩(배경·테두리·아이콘·단위만).
@@ -4027,12 +4022,8 @@ body.ranch-open{ overflow:hidden; }
 }
 .bf-get-item:nth-child(2) .tier-sprite.bf-get-tier{ animation-delay:.07s; }
 .bf-get-item:nth-child(3) .tier-sprite.bf-get-tier{ animation-delay:.14s; }
-/* 어른 모드 2줄 비용 칩 — 높이·폭을 낮춰 마커끼리 겹치지 않게 (plus 원 20px + 10.5px 2줄) */
-.ranch-deco-marker.is-both-cost .rdm-plus{ width:20px; height:20px; font-size:15px; border-width:2px; }
-.ranch-deco-marker .rdm-price.rdm-stack{ font-size:10.5px; gap:0; padding:1px 4px 1px; line-height:1; }
-.ranch-deco-marker .rdm-price.rdm-stack .rdm-line{ line-height:1; gap:1.5px; }
-.ranch-deco-marker .rdm-price.rdm-stack .rdm-ico{ width:10px; height:10px; }
-/* 단위 붙임 — "15,000 G" · "300개" 간격을 살짝 조인다 (flex gap 4px → 1px) */
+/* v47c: 어른 모드 2줄 비용 칩(골드·목재) 스타일 삭제 — 아이·어른 모두 목재 단일 칩 */
+/* 단위 붙임 — "300개" 간격을 살짝 조인다 (flex gap 4px → 1px) */
 .rd-modal-price .rd-unit{ margin-left:-3px; }
 
 /* ───────────────────────── v44d 홈 '나만의 목장' 원형 팝아웃 아이콘(새 원본 280×280) ───────────────────────── */
@@ -11422,9 +11413,9 @@ const RANCH_DECO_OUTLINES = [
   [184, 153, 'M172,30 166,29 164,26 157,27 148,18 148,15 142,18 138,17 136,13 131,14 125,10 127,6 121,10 116,5 111,7 112,4 109,1 105,7 100,7 96,10 91,7 91,12 81,20 67,20 69,22 67,24 63,23 57,29 52,29 51,27 52,30 41,38 38,37 36,41 18,40 23,44 14,49 6,49 4,51 9,53 4,64 7,66 2,69 3,71 8,71 8,78 5,81 8,83 8,86 3,92 7,93 6,97 9,100 4,103 6,106 10,106 5,117 11,117 12,120 20,122 21,126 26,127 17,131 18,129 19,131 28,131 32,128 44,136 52,138 53,142 61,143 63,145 60,147 65,149 70,144 77,143 92,133 94,134 97,130 105,130 112,124 127,118 143,107 163,101 166,97 170,98 169,91 171,86 168,83 169,78 173,76 169,73 169,69 173,67 169,64 168,54 171,53 171,50 168,49 168,43 172,44 173,42 165,34Z'], /* hay */
   [114, 207, 'M21,1 17,4 17,16 8,17 7,19 8,33 16,33 18,40 17,145 10,152 10,188 7,187 6,189 11,199 14,196 18,201 25,200 28,203 32,198 33,203 42,195 41,150 34,145 34,55 56,31 63,32 66,39 65,42 47,60 52,69 53,89 51,93 61,103 76,103 84,97 87,92 85,89 87,65 91,63 91,60 72,41 74,32 81,31 86,26 84,17 77,17 73,13 67,16 36,16 34,2Z M45,31 35,43 34,33 36,31Z'] /* lantern */
 ];
-/* v44b: 비용표 상향 — 아이 모드 = 목재만(0 G) / 어른 모드 = 골드 + 목재.
-   wood = 두 모드 모두 소모하는 목재(🪵 · 사냥에서만 획득) · price = 어른 모드 전용 골드
-   v44g: 필요 목재 12종 전부 ×3 상향 (합계: 목재 3,900개 · 어른 69,500 G 그대로 / 아이 0 G) */
+/* v47c: 목장 오브젝트 최초 설치도 아이·어른 모두 목재 전용 — 골드 비용 전면 제거(ranchDecoGoldCost = 0).
+   wood = 두 모드 모두 소모하는 목재(🪵 · 사냥에서만 획득) · price = 옛 어른 모드 골드 표기값(v47c부터 미사용)
+   v44g: 필요 목재 12종 전부 ×3 상향 (합계: 목재 3,900개) */
 const RANCH_DECO_DEFS = [
   { key:'cabin',     name:'오두막',        price:15000, wood:900, cx:296.6, by:404, sc:0.97,  floor:false, kind:'func',
     effect:'목장 칸 +20칸! (20 → 40칸)', desc:'아늑한 오두막이 목장을 넓혀 줘요. 목장 친구를 40마리까지 보관할 수 있어요.' },
@@ -11440,13 +11431,13 @@ const RANCH_DECO_DEFS = [
     effect:'따뜻한 캠프파이어', desc:'장작이 타닥타닥! 목장 한쪽을 따뜻하게 밝혀 줘요.' },
   { key:'picnic',    name:'피크닉 돗자리', price:4000,  wood:210,  cx:714.8, by:824, sc:0.892, floor:true,  kind:'deco', mk:[-41, -62],
     effect:'체크무늬 돗자리와 바구니', desc:'빨간 체크무늬 돗자리와 간식 바구니가 놓여 있어요.' },
-  { key:'bench',     name:'나무 벤치',     price:2500,  wood:150,  cx:919.2, by:681, sc:0.708, floor:false, kind:'deco', mk:[6, -105], mkA:[6, -89], lvPos:'left',
+  { key:'bench',     name:'나무 벤치',     price:2500,  wood:150,  cx:919.2, by:681, sc:0.708, floor:false, kind:'deco', mk:[6, -105], lvPos:'left',
     effect:'앉아 쉬고 싶은 벤치', desc:'나무로 만든 아늑한 벤치예요.' },
   { key:'flowerbed', name:'꽃밭',          price:2500,  wood:150,  cx:508.9, by:742, sc:0.52,  floor:false, kind:'deco',
     effect:'울타리 안 알록달록 꽃밭', desc:'노란 꽃과 분홍 꽃이 활짝 핀 작은 꽃밭이에요.' },
   { key:'signpost',  name:'나무 표지판',   price:1000,  wood:60,  cx:255.4, by:576, sc:0.509, floor:false, kind:'deco', mk:[-40, -91],
     effect:'목장을 안내하는 표지판', desc:'나무로 깎은 앙증맞은 표지판이에요.' },
-  { key:'hay',       name:'건초 더미',     price:1500,  wood:90,  cx:336.1, by:578, sc:0.53,  floor:false, kind:'deco', mk:[35, -29], mkA:[35, -38],
+  { key:'hay',       name:'건초 더미',     price:1500,  wood:90,  cx:336.1, by:578, sc:0.53,  floor:false, kind:'deco', mk:[35, -29],
     effect:'노릇노릇 건초 더미', desc:'잘 마른 건초를 차곡차곡 묶어 둔 더미예요.' },
   { key:'lantern',   name:'가로등',        price:2000,  wood:120,  cx:469.9, by:352, sc:0.518, floor:false, kind:'deco',
     effect:'은은한 불빛 가로등', desc:'따뜻한 불빛이 은은하게 퍼지는 가로등이에요.' }
@@ -11507,8 +11498,8 @@ function ranchDecoOn(key){
   const d = S && S.ranchDeco && S.ranchDeco[key];
   return !!(d && d.owned && d.on !== false);
 }
-/* v44b: 모드별 비용 — 아이 = 목재만(골드 0) / 어른 = 골드 + 목재 */
-function ranchDecoGoldCost(def){ return isAdultMode() ? def.price : 0; }
+/* v47c: 목장 오브젝트 골드 비용 전면 제거 — 아이·어른 모두 최초 설치·강화 전부 목재 전용 (골드 비용 항상 0) */
+function ranchDecoGoldCost(def){ return 0; }
 function ranchDecoWoodCost(def){ return def.wood; }
 /* ───────── v45: 목장 오브젝트 강화 (Lv.1 → Lv.100 · 이로치 확률 버프) ─────────
    · S.ranchDecoLv[key] = 1..100 (보유한 key만 · 없으면 Lv.1) · 비주얼(스프라이트·크기·배치)은 레벨과 무관하게 그대로
@@ -11585,8 +11576,7 @@ function renderRanchDecos(){
     const lab = editing ? '목장 꾸미기 완료' : '목장 꾸미기';
     toggle.setAttribute('aria-label', lab); toggle.setAttribute('title', lab);
   }
-  /* v44g: 재료 부족 판정 — 보유 목재(·어른 모드 골드)가 가격보다 적으면 그 가격 숫자를 빨간 폰트로 */
-  const myCoins = Math.max(0, Math.round(Number(S && S.coins) || 0));
+  /* v47c: 재료 부족 판정 — 보유 목재가 필요 목재보다 적으면 그 가격 숫자를 빨간 폰트로 (골드 비용 없음) */
   const myWood = Math.max(0, Math.round(Number(S && S.wood) || 0));
   let html = '', marks = '';
   for (let i = 0; i < RANCH_DECO_DEFS.length; i++){
@@ -11598,11 +11588,10 @@ function renderRanchDecos(){
     const cx = cov.ox + def.cx * cov.s, cy = cov.oy + def.by * cov.s;
     const left = cx - w / 2, top = cy - h;
     const z = editing ? 40000 : (def.floor ? 1 : Math.round(cy));
-    /* v44h: 재료 부족 판정 — 미보유 오브젝트 중 목재 S.wood < def.wood 또는 (어른 모드 && S.coins < def.price)이면 is-short */
-    const gc = ranchDecoGoldCost(def), wc = ranchDecoWoodCost(def);
-    const gShort = gc > 0 && myCoins < gc;
+    /* v47c: 재료 부족 판정 — 미보유 오브젝트 중 목재 S.wood < def.wood 이면 is-short (골드 비용·골드 부족 없음) */
+    const wc = ranchDecoWoodCost(def);
     const wShort = myWood < wc;
-    const short = !owned && (gShort || wShort);
+    const short = !owned && wShort;
     let cls = 'ranch-deco ' + def.key + (owned ? ' is-owned' : ' is-unowned') + ((owned && on) ? ' is-on' : ' is-off') + (short ? ' is-short' : '');
     cls += editing ? ' in-edit' : ' in-view';
     if (def.floor) cls += ' is-floor';
@@ -11616,8 +11605,8 @@ function renderRanchDecos(){
     html += '<div class="' + cls + '" data-deco="' + def.key + '" data-idx="' + i + '" data-owned="' + (owned ? '1' : '0') + '" data-on="' + (on ? '1' : '0') + '" data-ax="' + cx.toFixed(1) + '" data-ay="' + cy.toFixed(1) + '" style="left:' + left.toFixed(2) + 'px;top:' + top.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px;z-index:' + z + '">' + inner + '</div>';
     if (editing){
       /* 마커(미보유 + / 보유 ON·OFF)는 소품 박스와 별도로 레이어 위에 독립 배치 — 겹침 없이 탭하기 쉽게 */
-      /* v44b: 어른 모드는 2줄 비용 칩(골드·목재)이라 마커가 조금 커진다 — 겹치는 벤치·건초만 mkA 로 미세 보정 */
-      const mkv = (isAdultMode() && def.mkA) ? def.mkA : def.mk;
+      /* v47c: 아이·어른 모두 같은 목재 단일 칩이라 마커 위치·크기도 동일 (def.mk 그대로) */
+      const mkv = def.mk;
       const mkx = cov.ox + (def.cx + (mkv ? mkv[0] : 0)) * cov.s;
       const mky = cov.oy + (def.by + (mkv ? mkv[1] : -m[3] * def.sc / 2)) * cov.s;
       if (owned){
@@ -11628,22 +11617,12 @@ function renderRanchDecos(){
           + '<button type="button" class="rdm-lv-btn' + (lvMax ? ' is-max' : '') + (on ? '' : ' is-off') + '" data-act="deco-upgrade" data-deco="' + def.key + '" data-lv="' + dlv + '" aria-label="' + esc(def.name) + ' 강화 · ' + (lvMax ? 'Lv.100 MAX' : 'Lv.' + dlv + ' → Lv.' + (dlv + 1)) + (on ? '' : ' · 지금 숨김') + '">' + (lvMax ? 'MAX' : 'Lv.' + dlv) + '</button>'
           + '</span>';   /* v46: 미표출 감은 눈 칩(.rdm-off-eye) 제거 — 미표출은 반투명/흐림 + 회색 점선 + 회색 Lv 배지로 구분 */
       } else {
-        /* v44b: 아이 모드 = 목재만(목재 칩 하나) / 어른 모드 = 골드 + 목재 2줄 칩(마커끼리 겹치지 않는 폭)
-           v44g: 부족한 재화의 가격 숫자(.rdm-num)에 is-short → 빨간 폰트 (충분하면 기존 색 그대로)
+        /* v47c: 아이·어른 모두 목재만 — 목재 칩 하나(+ 배지 + 목재 아이콘 + 필요 목재 숫자), 골드 가격 태그 없음
+           v44g: 부족한 가격 숫자(.rdm-num)에 is-short → 빨간 폰트 (충분하면 기존 색 그대로)
            v44h: 재료 부족(short)이면 마커에도 is-short → + 배지·칩을 흑백·비활성 톤으로 (탭하면 팝업은 계속 열린다) */
         const wIco = '<span class="tier-sprite wood rdm-ico" style="background-position:0% 0" aria-hidden="true"></span>';
-        let priceChip, ariaPrice;
-        if (gc > 0){
-          priceChip = '<span class="rdm-price rdm-stack" data-gold="' + gc + '" data-wood="' + wc + '">'
-            + '<span class="rdm-line rdm-g"><span class="tier-sprite gold rdm-ico" style="background-position:0% 0" aria-hidden="true"></span><span class="rdm-val"><span class="rdm-num' + (gShort ? ' is-short' : '') + '">' + fmtNum(gc) + '</span> G</span></span>'
-            + '<span class="rdm-line rdm-w">' + wIco + '<span class="rdm-val"><span class="rdm-num' + (wShort ? ' is-short' : '') + '">' + fmtNum(wc) + '</span></span></span>'
-            + '</span>';
-          ariaPrice = fmtNum(gc) + ' G · 목재 ' + fmtNum(wc) + '개';
-        } else {
-          priceChip = '<span class="rdm-price rdm-wood-only" data-gold="0" data-wood="' + wc + '">' + wIco + '<span class="rdm-val"><span class="rdm-num' + (wShort ? ' is-short' : '') + '">' + fmtNum(wc) + '</span></span></span>';
-          ariaPrice = '목재 ' + fmtNum(wc) + '개';
-        }
-        marks += '<button type="button" class="ranch-deco-marker buy' + (gc > 0 ? ' is-both-cost' : ' is-wood-cost') + (short ? ' is-short' : '') + '" data-act="deco-buy" data-deco="' + def.key + '" data-short="' + (short ? '1' : '0') + '" data-gold="' + gc + '" data-wood="' + wc + '" aria-label="' + esc(def.name) + ' 설치 · ' + ariaPrice + '" style="left:' + mkx.toFixed(1) + 'px;top:' + mky.toFixed(1) + 'px;z-index:' + (40010 + i) + '"><span class="rdm-plus" aria-hidden="true">+</span>' + priceChip + '</button>';
+        const priceChip = '<span class="rdm-price rdm-wood-only" data-wood="' + wc + '">' + wIco + '<span class="rdm-val"><span class="rdm-num' + (wShort ? ' is-short' : '') + '">' + fmtNum(wc) + '</span></span></span>';
+        marks += '<button type="button" class="ranch-deco-marker buy is-wood-cost' + (short ? ' is-short' : '') + '" data-act="deco-buy" data-deco="' + def.key + '" data-short="' + (short ? '1' : '0') + '" data-wood="' + wc + '" aria-label="' + esc(def.name) + ' 설치 · 목재 ' + fmtNum(wc) + '개" style="left:' + mkx.toFixed(1) + 'px;top:' + mky.toFixed(1) + 'px;z-index:' + (40010 + i) + '"><span class="rdm-plus" aria-hidden="true">+</span>' + priceChip + '</button>';
       }
     }
   }
@@ -11692,37 +11671,29 @@ function doRanchDecoReset(){
   }
   showToast('목장 오브젝트를 초기화했어요!', 'good');
 }
-/* 구매 확인 팝업 — 이름 · 효과 · 비용(아이=목재만 / 어른=골드+목재) · 보유/부족 안내 → '설치하기' 1탭 */
+/* v47c: 구매 확인 팝업 — 이름 · 효과 · 비용(아이·어른 모두 목재만 · 골드 없음) · 보유/부족 안내 → '설치하기' 1탭 */
 function openRanchDecoModal(key){
   const def = RANCH_DECO_BY_KEY[key];
   if (!def || !S) return;
   if (ranchDecoOwned(key)){ openRanchDecoUpgradeModal(key); return; }
   const idx = RANCH_DECO_DEFS.indexOf(def), m = RANCH_DECO_META[idx];
-  const adult = isAdultMode();
-  const goldCost = ranchDecoGoldCost(def), woodCost = ranchDecoWoodCost(def);
-  const coins = Math.max(0, Math.round(Number(S.coins) || 0));
+  const woodCost = ranchDecoWoodCost(def);
   const wood = Math.max(0, Math.round(Number(S.wood) || 0));
-  const gShort = adult ? Math.max(0, goldCost - coins) : 0;
   const wShort = Math.max(0, woodCost - wood);
-  const shortAny = gShort > 0 || wShort > 0;   /* v44h: 재료 부족 → '설치하기' 버튼 disabled + 흑백/회색 비활성 스타일 */
+  const shortAny = wShort > 0;   /* v44h: 재료 부족 → '설치하기' 버튼 disabled + 흑백/회색 비활성 스타일 (v47c: 목재 부족만) */
   const sP = Math.min(112 / m[2], 112 / m[3]);
   const pw = m[2] * sP, ph = m[3] * sP;
-  const gIco = '<span class="tier-sprite gold rd-modal-ico" style="background-position:0% 0" aria-hidden="true"></span>';
   const wIco = '<span class="tier-sprite wood rd-modal-ico" style="background-position:0% 0" aria-hidden="true"></span>';
-  const priceParts = [];
-  if (adult) priceParts.push('<span class="rd-modal-price gold" data-cost-gold="' + goldCost + '">' + gIco + '<span class="rdm-num' + (gShort > 0 ? ' is-short' : '') + '">' + fmtNum(goldCost) + '</span><span class="rd-unit"> G</span></span>');
-  priceParts.push('<span class="rd-modal-price wood" data-cost-wood="' + woodCost + '">' + wIco + '<span class="rdm-num' + (wShort > 0 ? ' is-short' : '') + '">' + fmtNum(woodCost) + '</span><span class="rd-unit">개</span></span>');
-  const haveLines = [];
-  if (adult) haveLines.push('<span class="rd-modal-have' + (gShort > 0 ? ' is-short' : '') + '" data-have="gold">보유 금화 ' + fmtNum(coins) + ' G' + (gShort > 0 ? ' · 금화 ' + fmtNum(gShort) + ' G 부족' : '') + '</span>');
-  haveLines.push('<span class="rd-modal-have' + (wShort > 0 ? ' is-short' : '') + '" data-have="wood">보유 목재 ' + fmtNum(wood) + '개' + (wShort > 0 ? ' · 목재 ' + fmtNum(wShort) + '개 부족' : '') + '</span>');
+  const priceHtml = '<span class="rd-modal-price wood" data-cost-wood="' + woodCost + '">' + wIco + '<span class="rdm-num' + (wShort > 0 ? ' is-short' : '') + '">' + fmtNum(woodCost) + '</span><span class="rd-unit">개</span></span>';
+  const haveHtml = '<span class="rd-modal-have' + (wShort > 0 ? ' is-short' : '') + '" data-have="wood">보유 목재 ' + fmtNum(wood) + '개' + (wShort > 0 ? ' · 목재 ' + fmtNum(wShort) + '개 부족' : '') + '</span>';
   const body =
-    '<div class="rd-modal' + (adult ? ' is-adult' : ' is-kid') + '">'
+    '<div class="rd-modal">'
     + '<div class="rd-modal-art-wrap"><div class="rd-modal-art" style="width:' + pw.toFixed(1) + 'px;height:' + ph.toFixed(1) + 'px;' + ranchDecoArtCss(idx, sP) + '"></div></div>'
     + '<div class="rd-modal-effect"><span class="rdm-tag">' + (def.kind === 'func' ? '기능 건물' : '꾸미기 소품') + '</span>' + esc(def.effect) + '</div>'
     + '<div class="rd-modal-desc">' + esc(def.desc) + '</div>'
     + '<div class="rd-modal-shiny" data-shiny-lv1="1"><span aria-hidden="true">✨</span> 이로치 획득 확률 +' + fmtShinyBp(ranchDecoShinyBuffBp(1)) + '% 증가</div>'
-    + '<div class="rd-modal-price-row' + (adult ? ' is-both' : ' is-wood') + '">' + priceParts.join('<span class="rd-modal-sep" aria-hidden="true">·</span>') + '</div>'
-    + '<div class="rd-modal-have-row">' + haveLines.join('') + '</div>'
+    + '<div class="rd-modal-price-row is-wood">' + priceHtml + '</div>'
+    + '<div class="rd-modal-have-row">' + haveHtml + '</div>'
     + '</div>';
   showModal({
     title: def.name + ' 설치',
@@ -11739,22 +11710,15 @@ function buyRanchDeco(key){
   const def = RANCH_DECO_BY_KEY[key];
   if (!def || !S) return;
   if (ranchDecoOwned(key)){ closeModal(); return; }
-  const adult = isAdultMode();
-  const goldCost = ranchDecoGoldCost(def), woodCost = ranchDecoWoodCost(def);
-  const coins = Math.max(0, Math.round(Number(S.coins) || 0));
+  const woodCost = ranchDecoWoodCost(def);
   const wood = Math.max(0, Math.round(Number(S.wood) || 0));
-  const gShort = adult ? Math.max(0, goldCost - coins) : 0;
   const wShort = Math.max(0, woodCost - wood);
-  if (gShort > 0 || wShort > 0){
-    const parts = [];
-    if (gShort > 0) parts.push('금화 ' + fmtNum(gShort) + ' G');
-    if (wShort > 0) parts.push('목재 ' + fmtNum(wShort) + '개');
-    showToast(parts.join(' · ') + '가 부족해요!', 'bad');
-    if (gShort > 0){ flashRanchWallet('gold'); flashCoin('shake'); }
-    if (wShort > 0) flashRanchWallet('wood');
+  if (wShort > 0){
+    showToast('목재 ' + fmtNum(wShort) + '개가 부족해요!', 'bad');
+    flashRanchWallet('wood');
     return;
   }
-  if (goldCost > 0) S.coins = coins - goldCost;
+  /* v47c: 골드 비용 전면 제거 — S.coins는 건드리지 않고 S.wood만 정확히 차감 */
   S.wood = wood - woodCost;
   updateHeader(true);
   updateRanchWallet();
