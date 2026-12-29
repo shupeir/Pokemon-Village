@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="bef4735fbccf" />
+<meta name="pkv-build" content="bea9371d2184" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -2522,6 +2522,11 @@ body.mission-fit main{ min-height:0; overflow:hidden; padding-top:0; padding-bot
 .prism-confirm-sprite .prism-confirm-poke{ width:84px; height:84px; filter: drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
 .prism-confirm-name{ display:flex; align-items:center; gap:5px; font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:19px; line-height:1.25; color:#4A2A12; }
 .prism-confirm .modal-msg{ font-size:14px; }
+/* v47d: 프리즘 알 지정 부화 — 일반 / ✨ 이로치 선택 토글(도감 정보 팝업의 .dex-shiny-toggle 재사용) + 이로치 확인 팝업 */
+.prism-shiny-toggle{ margin-top:0; width:100%; }
+.prism-shiny-toggle .dex-shiny-btn{ font-size:13.5px; }
+.prism-confirm-sprite.is-shiny .prism-confirm-poke{ filter: drop-shadow(0 0 10px rgba(255,200,60,.85)) drop-shadow(0 2px 0 rgba(60,35,12,.22)); }
+.prism-confirm-name .prism-shiny-chip{ font-size:11.5px; padding:2px 6px; line-height:1.2; }
 @media (max-width: 375px){
   .dev-spawn-grid{ gap:5px; }
   .dev-spawn-cell{ min-height:88px; padding:15px 3px 4px; }
@@ -10532,12 +10537,14 @@ function speciesSearchList(q){
   if (num >= 0) list.sort(function(a, b){ return (a.id === num ? 0 : 1) - (b.id === num ? 0 : 1) || a.id - b.id; });
   return list;
 }
-function speciesPickGridHtml(list, act, verb, showDex, shinyPreview){
+function speciesPickGridHtml(list, act, verb, showDex, shinyPreview, shinyDex){
   const dex = (S && S.dex) ? S.dex : {};
+  const dexShiny = (S && S.dexShiny) ? S.dexShiny : {};
   return list.map(function(s){
-    const owned = !!(showDex && dex[s.id]);
     const sh = shinyPreview === true && Number(s.id) >= 1 && Number(s.id) <= BASE_SPECIES_MAX;
-    return '<button type="button" class="dev-spawn-cell' + (owned ? ' in-dex' : '') + (sh ? ' is-shiny' : '') + '" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + (owned ? ' · 도감 등록' : '') + (sh ? ' · 이로치' : '') + '">'
+    /* v47d: ✨ 이로치 선택(shinyDex)일 때는 ✨ 이로치 도감(S.dexShiny) 기준으로 ✓ 도감 칩을 표시한다(커스텀 #152+는 이로치 없음) */
+    const owned = showDex ? (shinyDex === true ? !!(sh && dexShiny[s.id]) : !!dex[s.id]) : false;
+    return '<button type="button" class="dev-spawn-cell' + (owned ? ' in-dex' : '') + (sh ? ' is-shiny' : '') + '" data-act="' + act + '" data-id="' + s.id + '" aria-label="#' + pad3(s.id) + ' ' + esc(s.name) + ' ' + verb + (owned ? (shinyDex === true ? ' · 이로치 도감 등록' : ' · 도감 등록') : '') + (sh ? ' · 이로치' : '') + '">'
       + '<span class="no">#' + pad3(s.id) + '</span>'
       + (sh ? '<span class="dev-shiny-mark" aria-hidden="true">✨</span>' : '')
       + (owned ? '<span class="dex-own-badge" aria-hidden="true">✓ 도감</span>' : '')
@@ -10615,12 +10622,34 @@ function devSpawnSpecies(id){
    부화기의 '부화하기!' → openPrismPickModal(알 uid) → 종 선택 → 짧은 확인 → openHatchModal(기존 부화 연출).
    선택 모달을 닫기/×로 닫으면 알(result 없음)은 소비되지 않고 부화기에 그대로 남는다. */
 let prismPickEggUid = null;
+let prismPickShiny = false;     // v47d: 프리즘 알 지정 부화 — false = 일반 / true = ✨ 이로치 직접 선택
+function prismPickInfoText(){
+  if (prismPickShiny) return '✨ 이로치로 원하는 포켓몬 1마리를 골라 부화시켜요';
+  return fmtNum(allSpeciesList().length) + '종 중 원하는 포켓몬 1마리를 골라 부화시켜요';
+}
+function prismPickSetShiny(on){
+  prismPickShiny = on === true;
+  const tg = document.getElementById('prismShinyToggle');
+  if (tg){
+    $$('.dex-shiny-btn', tg).forEach(function(b){
+      const active = (b.dataset.mode === 'shiny') === prismPickShiny;
+      b.classList.toggle('active', active);
+      b.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+  const info = document.getElementById('prismPickInfo');
+  if (info) info.textContent = prismPickInfoText();
+  const leg = document.getElementById('prismLegendText');
+  if (leg) leg.textContent = prismPickShiny ? '표시는 이미 ✨ 이로치 도감에 등록한 포켓몬이에요' : '표시는 이미 도감에 등록한 포켓몬이에요';
+  const inp = document.getElementById('prismPickSearch');
+  prismPickRenderResults(inp ? inp.value : '');
+}
 function prismPickRenderResults(q){
   const grid = document.getElementById('prismPickGrid');
   if (!grid) return;
   const none = document.getElementById('prismPickNone');
   const list = speciesSearchList(q);
-  grid.innerHTML = speciesPickGridHtml(list, 'prism-pick', '부화', true);
+  grid.innerHTML = speciesPickGridHtml(list, 'prism-pick', '부화', true, prismPickShiny, prismPickShiny);
   if (none) none.classList.toggle('hidden', list.length > 0);
   const scroller = document.querySelector('#modalRoot .modal-body');
   if (scroller) scroller.scrollTop = 0;
@@ -10630,16 +10659,22 @@ function openPrismPickModal(eggUid){
   if (!egg || egg.grade !== 'prism') return;
   if (egg.endsAt - Date.now() > 0){ showToast('아직 부화 시간이 남았어요!'); return; }
   prismPickEggUid = egg.uid;
+  prismPickShiny = false;     // v47d: 모달을 열 때마다 기본은 일반 선택
   showModal({
     title: '프리즘 알 — 원하는 포켓몬',
     modalClass: 'dev-modal dev-spawn-modal prism-pick-modal',
     body: '<div class="dev-spawn">'
       + '<div class="dev-spawn-head">'
       +   '<input id="prismPickSearch" class="px-input" type="search" placeholder="도감 번호·이름 검색 (예: 151, 뮤)" autocomplete="off" enterkeyhint="search" aria-label="도감 번호 또는 이름 검색">'
-      +   '<div class="dev-spawn-info" id="prismPickInfo">' + fmtNum(allSpeciesList().length) + '종 중 원하는 포켓몬 1마리를 골라 부화시켜요</div>'
-      +   '<div class="prism-pick-legend"><span class="prism-legend-chip" aria-hidden="true">✓ 도감</span> 표시는 이미 도감에 등록한 포켓몬이에요</div>'
+      +   '<div class="dex-shiny-toggle prism-shiny-toggle" id="prismShinyToggle" role="group" aria-label="일반 · 이로치 선택">'
+      +     '<button type="button" class="dex-shiny-btn active" data-act="prism-shiny-mode" data-mode="normal" aria-pressed="true">일반</button>'
+      +     '<span class="dex-shiny-arrow" aria-hidden="true">↔</span>'
+      +     '<button type="button" class="dex-shiny-btn shiny" data-act="prism-shiny-mode" data-mode="shiny" aria-pressed="false">✨ 이로치</button>'
+      +   '</div>'
+      +   '<div class="dev-spawn-info" id="prismPickInfo">' + prismPickInfoText() + '</div>'
+      +   '<div class="prism-pick-legend"><span class="prism-legend-chip" aria-hidden="true">✓ 도감</span><span id="prismLegendText">표시는 이미 도감에 등록한 포켓몬이에요</span></div>'
       + '</div>'
-      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(allSpeciesList(), 'prism-pick', '부화', true) + '</div>'
+      + '<div class="dev-spawn-grid" id="prismPickGrid">' + speciesPickGridHtml(allSpeciesList(), 'prism-pick', '부화', true, false, false) + '</div>'
       + '<div class="dev-spawn-none hidden" id="prismPickNone">검색 결과가 없어요</div>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }],
@@ -10647,25 +10682,31 @@ function openPrismPickModal(eggUid){
       const inp = $('#prismPickSearch', root);
       if (inp) inp.addEventListener('input', function(){ prismPickRenderResults(inp.value); });
     },
-    onClose: function(){ prismPickEggUid = null; }
+    onClose: function(){ prismPickEggUid = null; prismPickShiny = false; }
   });
 }
 function prismPickChoose(id){
   const sp = SP[id];
   const egg = prismPickEggUid ? findEgg(prismPickEggUid) : null;
+  /* v47d: ✨ 이로치 선택 상태는 공식 1~151종에만 적용(커스텀 #152+는 이로치 스프라이트가 없어 일반 부화) */
+  const pickShiny = prismPickShiny === true && id >= 1 && id <= BASE_SPECIES_MAX;
   prismPickEggUid = null;
+  prismPickShiny = false;
   if (!sp || !egg || egg.grade !== 'prism') return;
   if (egg.endsAt - Date.now() > 0){ showToast('아직 부화 시간이 남았어요!'); return; }
   confirmModal('이 포켓몬으로 부화할까요?',
-    '<div class="prism-confirm">'
-    + '<div class="prism-confirm-sprite">' + spriteHtml(id, 'prism-confirm-poke') + '</div>'
-    + '<div class="prism-confirm-name">' + esc(sp.name) + gradeChip(sp.grade) + '</div>'
-    + '<div class="modal-msg release-msg">프리즘 알에서 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '을', '를') + ' 부화시켜요!</div>'
+    '<div class="prism-confirm' + (pickShiny ? ' is-shiny' : '') + '">'
+    + '<div class="prism-confirm-sprite' + (pickShiny ? ' is-shiny' : '') + '">' + spriteHtml(id, 'prism-confirm-poke', '', '', pickShiny) + '</div>'
+    + '<div class="prism-confirm-name">' + esc(sp.name) + (pickShiny ? '<span class="chip shiny-chip prism-shiny-chip">✨ 이로치</span>' : '') + gradeChip(sp.grade) + '</div>'
+    + '<div class="modal-msg release-msg">' + (pickShiny
+        ? '프리즘 알에서 ✨ 이로치 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '을', '를') + ' 부화시켜요!'
+        : '프리즘 알에서 <b>' + esc(sp.name) + '</b>' + josa(sp.name, '을', '를') + ' 부화시켜요!') + '</div>'
     + '<div class="modal-fine jua-fine">프리즘 알은 한 번만 쓰여요. 다른 포켓몬으로는 바꿀 수 없어요.</div>'
     + '</div>', '부화하기!', function(){
       const cur = findEgg(egg.uid);
       if (!cur || cur.grade !== 'prism'){ closeModal(); return; }
-      cur.result = { id: id, grade: sp.grade, upgraded: false, baseGrade: sp.grade, shiny: rollShinyForEgg('prism', id) };
+      /* v47d: ✨ 이로치 직접 선택이면 shiny:true 확정 · 일반 선택은 기존처럼 rollShinyForEgg('prism', id) 랜덤 */
+      cur.result = { id: id, grade: sp.grade, upgraded: false, baseGrade: sp.grade, shiny: pickShiny ? true : rollShinyForEgg('prism', id) };
       scheduleSave(true);
       closeModal();
       openHatchModal(cur);
@@ -12933,6 +12974,7 @@ function onDocClick(ev){
       if (mactAct === 'dev-bf-visit'){ if (devMode){ closeModal(); devSpawnBestFriendVisit(); } return; }
       if (mactAct === 'dev-auto-click'){ if (devMode) toggleDevAutoClick(); return; }
       if (mactAct === 'dev-ranch-reset'){ if (devMode) openRanchDecoResetModal(); return; }   /* v46: 목장 오브젝트 초기화(개발자 도구 11) */
+      if (mactAct === 'prism-shiny-mode'){ prismPickSetShiny(mact.dataset.mode === 'shiny'); return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
     }
