@@ -616,6 +616,83 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .ms-state.active{ background:rgba(93,155,240,.14); color:#9CC6FF; border:1px solid rgba(93,155,240,.35); }
 .ms-state.pending{ background:rgba(242,179,61,.15); color:#FFD784; border:1px solid rgba(242,179,61,.42); }
 .ms-state.done{ background:rgba(93,187,71,.16); color:#9BE58A; border:1px solid rgba(93,187,71,.42); }
+/* ── v48: 목장 현황 & 중복 체크 (목록 카드 칩 · 상세 섹션) ── */
+.pc-rchip{
+  display:inline-flex; align-items:center; gap:3px; padding:1px 7px; border-radius:999px;
+  font-size:10.5px; font-weight:700; white-space:nowrap; line-height:1.55;
+  background:rgba(93,187,71,.12); color:#A8E897; border:1px solid rgba(93,187,71,.4);
+}
+.pc-rchip b{ font-family:var(--font-num); font-size:12.5px; font-weight:800; letter-spacing:.02em; }
+.pc-rchip.dup{
+  background:rgba(224,86,63,.24); color:#FFE1DA; border-color:#F07862;
+  box-shadow:0 0 0 1px rgba(224,86,63,.25), 0 0 12px rgba(224,86,63,.3);
+}
+.pc-rchip.dup b{ color:#FFF7F4; }
+.rn-chips{ display:flex; flex-wrap:wrap; gap:5px; }
+.rn-chip{
+  display:inline-flex; align-items:center; gap:3px; padding:3px 9px; border-radius:999px; max-width:100%;
+  font-size:11px; font-weight:700; line-height:1.45; white-space:nowrap;
+  background:rgba(0,0,0,.22); border:1px solid var(--line); color:var(--muted);
+}
+.rn-chip b{ font-family:var(--font-num); font-size:15px; font-weight:800; color:var(--cream); letter-spacing:.02em; line-height:1.1; }
+.rn-chip.wood{ background:rgba(201,138,18,.14); border-color:rgba(255,200,61,.38); color:#FFE27A; }
+.rn-chip.wood b{ color:var(--gold2); }
+.rn-chip.aff{ background:rgba(242,162,200,.12); border-color:rgba(242,162,200,.38); color:#FFB8D9; }
+.rn-chip.aff b{ color:#FFD3E8; }
+.rn-chip.ok{ background:rgba(93,187,71,.14); border-color:rgba(93,187,71,.5); color:#9BE58A; }
+.rn-chip.bad{ background:rgba(224,86,63,.2); border-color:#E0563F; color:#FFD9D0; box-shadow:0 0 10px rgba(224,86,63,.25); }
+.rn-chip.bad b{ color:#fff; }
+.rn-dupbox{
+  margin-top:8px; padding:9px 10px; border-radius:12px; min-width:0;
+  background:linear-gradient(180deg, rgba(224,86,63,.16) 0%, rgba(224,86,63,.06) 100%);
+  border:1.5px solid rgba(224,86,63,.55);
+}
+.rn-dup-title{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 6px; margin-bottom:6px; font-size:12px; font-weight:700; color:#FFC7BA; line-height:1.45; }
+.rn-dup-title b{ color:#FFF3EE; font-weight:800; }
+.rn-dup-title .rn-dup-extra{ font-family:var(--font-num); font-size:14px; font-weight:800; color:#FFE27A; }
+.rn-dup-list{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px; }
+.rn-dup-row{ padding:7px 8px; border-radius:10px; background:rgba(0,0,0,.24); border:1px solid rgba(224,86,63,.35); min-width:0; }
+.rn-dup-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 6px; min-width:0; }
+.rn-dup-name{ font-family:var(--font-title); font-size:14px; font-weight:400; color:var(--cream); line-height:1.25; word-break:break-all; }
+.rn-dup-id{ font-family:var(--font-mono); font-size:10.5px; color:var(--muted); }
+.rn-dup-total{ margin-left:auto; font-family:var(--font-num); font-size:17px; font-weight:800; color:#FFD9D0; line-height:1; }
+.rn-dup-tags{ display:flex; flex-wrap:wrap; gap:3px; margin-top:4px; min-width:0; }
+.rn-dtag{
+  display:inline-flex; align-items:center; gap:2px; max-width:100%; padding:1px 6px; border-radius:999px;
+  font-size:10px; font-weight:700; line-height:1.55; white-space:nowrap;
+  background:rgba(0,0,0,.24); border:1px solid var(--line); color:var(--muted);
+}
+.rn-dtag b{ font-family:var(--font-num); font-size:12px; font-weight:800; color:var(--cream); }
+.rn-dtag.long{ white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.rn-dtag.normal{ color:#CFE3D8; }
+.rn-dtag.shiny{ color:#E6D6FF; border-color:rgba(178,132,255,.45); background:rgba(178,132,255,.12); }
+.rn-dtag.exact{ color:#FFF3C4; border-color:rgba(224,86,63,.6); background:rgba(224,86,63,.2); }
+.rn-dtag.uidu{ color:#FFD9D0; border-color:#E0563F; background:rgba(224,86,63,.24); white-space:normal; overflow-wrap:anywhere; text-align:left; }
+.rn-dtag.uidok{ color:var(--muted2); }
+.rn-uidlist{ margin-top:7px; padding-top:7px; border-top:1px dashed rgba(224,86,63,.4); display:flex; flex-direction:column; gap:4px; }
+.rn-uidrow{ font-size:11px; line-height:1.5; color:#FFC7BA; overflow-wrap:anywhere; min-width:0; }
+.rn-uidrow code{ font-family:var(--font-mono); font-size:10px; color:#FFF3EE; background:rgba(0,0,0,.3); padding:1px 4px; border-radius:4px; }
+.rn-empty{ margin-top:8px; padding:10px; border-radius:11px; text-align:center; font-size:12px; color:var(--muted); background:rgba(0,0,0,.18); border:1px dashed var(--line); }
+.rn-all{ margin-top:8px; border:1px solid var(--line); border-radius:11px; background:rgba(0,0,0,.16); overflow:hidden; }
+.rn-all > summary{ cursor:pointer; list-style:none; display:flex; align-items:center; gap:6px; padding:8px 10px; font-size:12px; font-weight:700; color:var(--ink); user-select:none; }
+.rn-all > summary::-webkit-details-marker{ display:none; }
+.rn-all > summary::before{ content:'\25B8'; color:var(--gold); font-size:11px; transition:transform .12s ease; }
+.rn-all[open] > summary::before{ transform:rotate(90deg); }
+.rn-all-count{ margin-left:auto; font-family:var(--font-mono); font-size:10.5px; color:var(--muted2); }
+.rn-list{ display:flex; flex-direction:column; gap:4px; max-height:232px; overflow-y:auto; padding:2px 6px 7px; }
+.rn-list::-webkit-scrollbar{ width:8px; }
+.rn-list::-webkit-scrollbar-thumb{ background:#31584F; border-radius:99px; }
+.rn-item{ display:flex; align-items:center; gap:5px 6px; flex-wrap:wrap; padding:5px 7px; border-radius:9px; background:rgba(0,0,0,.2); border:1px solid transparent; min-width:0; }
+.rn-item.dup{ border-color:rgba(224,86,63,.45); background:rgba(224,86,63,.08); }
+.rn-ico{ flex:0 0 28px; width:28px; height:28px; border-radius:8px; background-color:rgba(255,255,255,.05); border:1px solid rgba(63,111,99,.5); }
+.rn-ico.shiny{ border-color:rgba(178,132,255,.55); }
+.rn-ico.empty{ display:flex; align-items:center; justify-content:center; font-family:var(--font-title); font-size:13px; color:var(--muted2); }
+.rn-iname{ font-size:12px; font-weight:700; color:var(--cream); line-height:1.35; word-break:break-all; min-width:0; }
+.rn-iid{ font-family:var(--font-mono); font-size:10px; color:var(--muted2); }
+.rn-iaff{ margin-left:auto; font-family:var(--font-num); font-size:13px; font-weight:800; color:#FFB8D9; letter-spacing:.02em; white-space:nowrap; }
+.rn-iuid{ flex:1 1 80px; min-width:0; font-family:var(--font-mono); font-size:9.5px; color:var(--muted2); text-align:right; overflow-wrap:anywhere; line-height:1.35; }
+.rn-note{ margin:8px 0 0; font-size:11px; line-height:1.55; color:var(--muted2); word-break:keep-all; }
+.rn-note code{ font-family:var(--font-mono); font-size:10px; color:var(--muted); }
 /* 뱃지 상세 모달 */
 .bm-top{ display:flex; align-items:center; gap:14px; margin-bottom:6px; }
 .bm-img{ flex:0 0 112px; width:112px; height:112px; object-fit:contain; filter:drop-shadow(0 5px 0 rgba(0,0,0,.3)); }
@@ -845,6 +922,18 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
               <div class="ms-list" id="msList"><span class="ms-empty">플레이어를 선택하면 보유 숙제를 보여줘요.</span></div>
             </section>
 
+            <section class="dev-sec" id="ranchSec" aria-label="목장 현황 및 중복 체크">
+              <h3>🏡 목장 현황 &amp; 중복 체크 <small>RANCH</small> <span class="sec-count" id="rnSecCount"></span></h3>
+              <div class="rn-chips" id="rnChips"></div>
+              <div class="rn-dupbox hidden" id="rnDupBox"></div>
+              <div class="rn-empty hidden" id="rnEmpty">목장에 친구가 없어요</div>
+              <details class="rn-all hidden" id="rnAllWrap">
+                <summary>보유 목장 친구 전체 목록 <span class="rn-all-count" id="rnAllCount"></span></summary>
+                <div class="rn-list" id="rnAllList"></div>
+              </details>
+              <p class="rn-note">목장(<code>ranch</code>)은 내 보관소에서 '내 목장에서 휴식하기'로 옮긴 친구들이에요. 같은 도감 번호가 2마리 이상이면 일반·이로치 구분 없이 <b>중복</b>으로 세고, 일반/이로치 조합과 <code>uid</code>까지 같은 경우는 따로 표시해요.</p>
+            </section>
+
             <section class="dev-sec">
               <h3>골드 <small>GOLD</small></h3>
               <div class="btn-grid">
@@ -1037,6 +1126,7 @@ var bxSecCount = $('bxSecCount'), bxScore = $('bxScore'), bxMax = $('bxMax'), bx
 var bxMasterWarn = $('bxMasterWarn'), bxWarnCount = $('bxWarnCount'), bxMasterRevoke = $('bxMasterRevoke');
 var shSecCount = $('shSecCount'), shCount = $('shCount'), shLegend = $('shLegend'), shLegendTotal = $('shLegendTotal'), shLegendFlag = $('shLegendFlag'), shBar = $('shBar'), shOwned = $('shOwned');
 var msSecCount = $('msSecCount'), msMode = $('msMode'), msList = $('msList');
+var rnSecCount = $('rnSecCount'), rnChips = $('rnChips'), rnDupBox = $('rnDupBox'), rnEmpty = $('rnEmpty'), rnAllWrap = $('rnAllWrap'), rnAllCount = $('rnAllCount'), rnAllList = $('rnAllList');
 var affPartnerLabel = $('affPartnerLabel'), silentToggle = $('silentToggle');
 var goldInput = $('goldInput'), goldApply = $('goldApply');
 var spawnInput = $('spawnInput'), spawnApply = $('spawnApply'), spawnSprite = $('spawnSprite'), spawnName = $('spawnName');
@@ -1506,6 +1596,134 @@ function parseMissionInfo(raw){
 function resolveMissionInfo(p){
   return parseMissionInfo(p.saveSnapshot) || parseMissionInfo(p.save);
 }
+/* ── v48: 목장 현황 & 중복 체크 (S.ranch · S.ranchCap · S.wood) ─────────────
+   · S.ranch[] 항목 실제 저장 필드(app.js 기준): uid · id · shiny(true=이로치) · intimacy(호감도 점수) · bornAt · locked ...
+     등급은 species.js 의 grade, 히든 포켓몬(#152+) 이름·등급은 save.customMons[id] 에서 보완한다.
+   · 중복 판정 3가지
+       1) 같은 id(도감 번호) 2마리 이상 — 일반/이로치 구분 없음 → dupCount(중복된 종 수) · dupExtraTotal(초과 마리 합, ×3이면 +2)
+       2) (id, shiny) 조합이 2마리 이상 — 완전 중복 → comboDups (예: 피카츄(일반) ×2 · 피카츄(✨) ×2)
+       3) 같은 uid 가 2번 이상 — 개체 중복 의심 → uidDups
+   · 세이브 JSON 이 없으면 null → 요약 문서만으로는 목장 현황을 계산하지 않는다. */
+function analyzeRanch(save){
+  if (!save || typeof save !== 'object' || Array.isArray(save)) return null;
+  if (!('ranch' in save) && !('ranchCap' in save) && !('wood' in save) && !('slots' in save) && !('coins' in save) && !('dex' in save)) return null;
+  var raw = Array.isArray(save.ranch) ? save.ranch : [];
+  var custom = (save.customMons && typeof save.customMons === 'object' && !Array.isArray(save.customMons)) ? save.customMons : {};
+  var capRaw = Number(save.ranchCap);
+  var cap = (isFinite(capRaw) && capRaw > 0) ? Math.round(capRaw) : 20;
+  var woodRaw = Number(save.wood);
+  var wood = (isFinite(woodRaw) && woodRaw > 0) ? Math.round(woodRaw) : 0;
+
+  var items = [], intimacySum = 0;
+  raw.forEach(function(x, idx){
+    if (!x || typeof x !== 'object') return;
+    var id = Number(x.id);
+    if (!isFinite(id) || id <= 0) id = 0; else id = Math.round(id);
+    var sp = SP[id];
+    var cm = (id && custom[String(id)]) ? custom[String(id)] : null;
+    var name = sp ? sp.name : ((cm && typeof cm.name === 'string' && cm.name) ? cm.name : (id ? ('#' + id) : '알 수 없음'));
+    var grade = sp ? sp.grade : ((cm && typeof cm.grade === 'string') ? cm.grade : '');
+    var uid = (typeof x.uid === 'string') ? x.uid : (x.uid != null ? String(x.uid) : '');
+    var shiny = x.shiny === true;
+    var affRaw = Number(x.intimacy);
+    var aff = (isFinite(affRaw) && affRaw > 0) ? Math.floor(affRaw) : 0;
+    intimacySum += aff;
+    items.push({ idx: idx, uid: uid, id: id, name: name, grade: grade, shiny: shiny, intimacy: aff, custom: !sp && !!cm });
+  });
+
+  /* 1) 같은 id(도감 번호) 묶음 */
+  var byId = {}, idOrder = [];
+  items.forEach(function(it){
+    var k = it.id;
+    if (!byId[k]){
+      byId[k] = { id: it.id, name: it.name, grade: it.grade, count: 0, normalCount: 0, shinyCount: 0, items: [], uidCounts: {} };
+      idOrder.push(k);
+    }
+    var g = byId[k];
+    g.count += 1;
+    if (it.shiny) g.shinyCount += 1; else g.normalCount += 1;
+    g.items.push(it);
+    if (it.uid) g.uidCounts[it.uid] = (g.uidCounts[it.uid] || 0) + 1;
+  });
+  var species = idOrder.map(function(k){
+    var g = byId[k];
+    var combos = [];
+    [false, true].forEach(function(sh){
+      var list = g.items.filter(function(it){ return it.shiny === sh; });
+      if (!list.length) return;
+      var uc = {};
+      list.forEach(function(it){ if (it.uid) uc[it.uid] = (uc[it.uid] || 0) + 1; });
+      combos.push({
+        shiny: sh,
+        label: g.name + (sh ? '(✨)' : '(일반)'),
+        count: list.length,
+        dup: list.length >= 2,
+        extra: Math.max(0, list.length - 1),
+        uids: Object.keys(uc).filter(function(u){ return uc[u] >= 2; }).map(function(u){ return { uid: u, count: uc[u] }; })
+      });
+    });
+    var dupUids = Object.keys(g.uidCounts).filter(function(u){ return g.uidCounts[u] >= 2; }).map(function(u){ return { uid: u, count: g.uidCounts[u] }; });
+    return {
+      id: g.id, name: g.name, grade: g.grade, count: g.count,
+      normalCount: g.normalCount, shinyCount: g.shinyCount,
+      dup: g.count >= 2, extra: Math.max(0, g.count - 1),
+      combos: combos,
+      comboDups: combos.filter(function(c){ return c.dup; }),
+      uidDups: dupUids, uidDupCount: dupUids.length
+    };
+  });
+  var dupGroups = species.filter(function(g){ return g.dup; }).sort(function(a, b){ return (b.count - a.count) || (a.id - b.id); });
+  var comboDups = [];
+  species.forEach(function(g){
+    g.comboDups.forEach(function(c){ comboDups.push({ id: g.id, name: g.name, shiny: c.shiny, label: c.label, count: c.count, extra: c.extra, uids: c.uids }); });
+  });
+  comboDups.sort(function(a, b){ return (b.count - a.count) || (a.id - b.id) || ((a.shiny ? 1 : 0) - (b.shiny ? 1 : 0)); });
+
+  /* 2) 같은 uid(개체) 중복 — 목장 전체 기준 */
+  var uidMap = {};
+  items.forEach(function(it){ if (!it.uid) return; (uidMap[it.uid] = uidMap[it.uid] || []).push(it); });
+  var uidDups = Object.keys(uidMap).filter(function(u){ return uidMap[u].length >= 2; }).map(function(u){
+    return { uid: u, count: uidMap[u].length, items: uidMap[u].map(function(it){ return { id: it.id, name: it.name, shiny: it.shiny }; }) };
+  });
+  uidDups.sort(function(a, b){ return (b.count - a.count) || (a.uid < b.uid ? -1 : (a.uid > b.uid ? 1 : 0)); });
+
+  var dupCount = dupGroups.length;
+  var dupExtraTotal = 0;
+  dupGroups.forEach(function(g){ dupExtraTotal += g.extra; });
+  var missingUid = items.filter(function(it){ return !it.uid; }).length;
+
+  return {
+    ok: true,
+    total: raw.length,
+    totalValid: items.length,
+    cap: cap,
+    wood: wood,
+    intimacySum: intimacySum,
+    items: items,
+    species: species,
+    dupGroups: dupGroups,
+    comboDups: comboDups,
+    uidDups: uidDups,
+    dupCount: dupCount,
+    dupExtraTotal: dupExtraTotal,
+    missingUid: missingUid,
+    hasDup: dupCount > 0 || comboDups.length > 0 || uidDups.length > 0
+  };
+}
+window.analyzeRanch = analyzeRanch;      // 검증·디버그용 (읽기 전용 분석 헬퍼)
+var ranchParseCache = new Map();
+function parseRanchInfo(raw){
+  if (typeof raw !== 'string' || !raw) return null;
+  if (ranchParseCache.has(raw)) return ranchParseCache.get(raw);
+  var info = null;
+  try{ info = analyzeRanch(parseSaveObject(raw)); }catch(e){ info = null; }
+  if (ranchParseCache.size >= 150) ranchParseCache.clear();
+  ranchParseCache.set(raw, info);
+  return info;
+}
+function resolveRanchInfo(p){
+  return parseRanchInfo(p.saveSnapshot) || parseRanchInfo(p.save);
+}
 function badgeStateLabel(st){ return st === 'claimed' ? '획득 완료' : (st === 'claimable' ? '받기 가능' : (st === 'locked' ? '미달성' : '알 수 없음')); }
 function badgeCondText(def){
   if (def.id === 'master') return '관동 8종 + 이로치 5종 = 13개 뱃지 모두 획득';
@@ -1543,6 +1761,7 @@ function normalizePlayer(docId, d){
   };
   p.badge = resolveBadgeInfo(p);
   p.missionInfo = resolveMissionInfo(p);
+  p.ranchInfo = resolveRanchInfo(p);
   return p;
 }
 function normalizeCommand(id, d){
@@ -1781,6 +2000,18 @@ function renderPlayerList(){
       if (names.length) badgesTitle = '획득: ' + names.join(', ');
     }
     var al = aliasOf(aliasKeyOf(p));
+    var ri = p.ranchInfo;
+    var ranchChips = '';
+    if (ri){
+      if (ri.dupCount > 0){
+        ranchChips += '<span class="pc-rchip dup" title="목장 중복 ' + fmtNum(ri.dupCount) + '종 · 초과 +' + fmtNum(ri.dupExtraTotal) + '마리' + (ri.uidDups.length ? ' · UID 중복 ' + fmtNum(ri.uidDups.length) + '건' : '') + '">목장 중복 <b>' + fmtNum(ri.dupCount) + '</b>종</span>';
+      } else if (ri.uidDups.length > 0){
+        ranchChips += '<span class="pc-rchip dup" title="같은 uid 가 목장에 2번 이상 있어요">목장 UID 중복 <b>' + fmtNum(ri.uidDups.length) + '</b>건</span>';
+      }
+      if (ri.total > 0){
+        ranchChips += '<span class="pc-rchip" title="목장 보관 ' + fmtNum(ri.total) + ' / ' + fmtNum(ri.cap) + '마리 · 목재 ' + fmtNum(ri.wood) + '개 · 호감도 ' + fmtNum(ri.intimacySum) + '점">🏡 목장 <b>' + fmtNum(ri.total) + '</b>마리</span>';
+      }
+    }
     var nameHtml = al
       ? '<b class="pc-name pc-alias-name">' + esc(al) + '</b><span class="pc-nick" title="인게임 닉네임 · 별명은 UID에 저장돼 닉이 바뀌어도 유지돼요">닉: ' + esc(p.name) + '</span>'
       : '<b class="pc-name">' + esc(p.name) + '</b>';
@@ -1798,6 +2029,7 @@ function renderPlayerList(){
       +     '<span>뱃지 <b>' + fmtNum(bi.score) + '점</b></span>'
       +   '</span>'
       +   '<span class="pc-chips">'
+      +     ranchChips
       +     '<span class="pc-bchip" title="' + esc(badgesTitle) + '" aria-label="획득한 뱃지 ' + fmtNum(bi.claimed13) + ' / 13">🏅 <b>' + fmtNum(bi.claimed13) + '</b>/13</span>'
       +     (bi.master && bi.ok && bi.claimed13 < 13
               ? '<span class="pc-bchip master warn" title="⚠ 조건 미달 — 13개 중 ' + fmtNum(bi.claimed13) + '개만 획득한 채로 포켓몬 마스터를 보유 중이에요. 상세에서 회수할 수 있어요.">⚠ 마스터 회수</span>'
@@ -1867,6 +2099,7 @@ function updatePanel(){
   renderBadgeSection(p);
   renderShinySection(p);
   renderMissionSection(p);
+  renderRanchSection(p);
   affPartnerLabel.textContent = '대표 ' + (p.partnerName || (has ? spName(p.partnerId) : '없음'));
   cmRenderOwned(p);
   tsRenderSources(p);
@@ -1999,6 +2232,112 @@ function renderMissionSection(p){
   }
   msSecCount.textContent = fmtNum(mi.missions.length) + '개';
   msList.innerHTML = mi.missions.map(missionItemHtml).join('');
+}
+/* ── v48: 목장 현황 & 중복 체크 섹션 렌더링 ───────────────────── */
+function renderRanchSection(p){
+  if (!rnChips) return;
+  var ri = p ? p.ranchInfo : null;
+  /* 플레이어를 바꾸면 '보유 목장 친구 전체 목록' 은 기본 접힘으로 되돌린다 (같은 플레이어 실시간 갱신 중에는 펼침 유지) */
+  if (p && rnAllWrap.getAttribute('data-ranch-for') !== String(p.docId)){
+    rnAllWrap.open = false;
+    rnAllWrap.setAttribute('data-ranch-for', String(p.docId));
+  }
+  if (!ri){
+    rnSecCount.textContent = '–';
+    rnChips.innerHTML = '<span class="rn-chip">세이브 스냅샷이 없어 목장 현황을 불러올 수 없어요</span>';
+    rnDupBox.classList.add('hidden'); rnDupBox.innerHTML = '';
+    rnEmpty.classList.add('hidden');
+    rnAllWrap.classList.add('hidden'); rnAllList.innerHTML = ''; rnAllWrap.open = false;
+    return;
+  }
+  rnSecCount.textContent = fmtNum(ri.total) + '마리' + (ri.dupCount > 0 ? ' · 중복 ' + fmtNum(ri.dupCount) + '종' : (ri.uidDups.length ? ' · UID 중복 ' + fmtNum(ri.uidDups.length) + '건' : ''));
+
+  /* 상단 요약 칩: 보관 N / M마리 · 목재 X개 · 호감도 Y점 · 중복 없음(초록) / 중복 N종(빨강) */
+  var chips = '';
+  chips += '<span class="rn-chip">🏡 보관 <b>' + fmtNum(ri.total) + '</b> / ' + fmtNum(ri.cap) + '마리</span>';
+  chips += '<span class="rn-chip wood">🪵 목재 <b>' + fmtNum(ri.wood) + '</b>개</span>';
+  chips += '<span class="rn-chip aff">♥ 호감도 <b>' + fmtNum(ri.intimacySum) + '</b>점</span>';
+  if (ri.dupCount > 0){
+    chips += '<span class="rn-chip bad" title="중복 ' + fmtNum(ri.dupCount) + '종 · 초과 +' + fmtNum(ri.dupExtraTotal) + '마리">⚠ 중복 <b>' + fmtNum(ri.dupCount) + '</b>종</span>';
+    if (ri.uidDups.length > 0) chips += '<span class="rn-chip bad" title="같은 uid 가 목장에 2번 이상 있어요">UID 중복 <b>' + fmtNum(ri.uidDups.length) + '</b>건</span>';
+  } else if (ri.uidDups.length > 0){
+    chips += '<span class="rn-chip bad" title="같은 uid 가 목장에 2번 이상 있어요">⚠ UID 중복 <b>' + fmtNum(ri.uidDups.length) + '</b>건</span>';
+  } else {
+    chips += '<span class="rn-chip ok">✓ 중복 없음</span>';
+  }
+  rnChips.innerHTML = chips;
+
+  /* 중복 강조 박스 */
+  if (!ri.hasDup){
+    rnDupBox.classList.add('hidden'); rnDupBox.innerHTML = '';
+  } else {
+    var h = '';
+    var bits = [];
+    if (ri.dupCount > 0) bits.push('중복 <b>' + fmtNum(ri.dupCount) + '</b>종 · 초과 <span class="rn-dup-extra">+' + fmtNum(ri.dupExtraTotal) + '마리</span>');
+    if (ri.uidDups.length > 0) bits.push('UID 중복 <b>' + fmtNum(ri.uidDups.length) + '</b>건');
+    h += '<div class="rn-dup-title"><span>⚠ 중복 발견</span> <span>' + bits.join(' · ') + '</span></div>';
+    if (ri.dupGroups.length){
+      h += '<ul class="rn-dup-list">';
+      ri.dupGroups.forEach(function(g){
+        h += '<li class="rn-dup-row" data-dup-id="' + g.id + '">';
+        h += '<div class="rn-dup-head"><b class="rn-dup-name">' + esc(g.name) + '</b><span class="rn-dup-id">#' + g.id + '</span><span class="rn-dup-total" title="목장에 같은 도감 번호 ' + fmtNum(g.count) + '마리">×' + fmtNum(g.count) + '</span></div>';
+        h += '<div class="rn-dup-tags">';
+        if (g.normalCount > 0) h += '<span class="rn-dtag normal">일반 <b>×' + fmtNum(g.normalCount) + '</b></span>';
+        if (g.shinyCount > 0) h += '<span class="rn-dtag shiny">✨ 이로치 <b>×' + fmtNum(g.shinyCount) + '</b></span>';
+        if (g.uidDupCount > 0) h += '<span class="rn-dtag uidu">UID 중복 · ' + esc(g.uidDups.map(function(u){ return u.uid + ' ×' + u.count; }).join(', ')) + '</span>';
+        else h += '<span class="rn-dtag uidok">uid 중복 없음</span>';
+        h += '</div>';
+        h += '<div class="rn-dup-tags">';
+        g.combos.forEach(function(c){
+          h += '<span class="rn-dtag long' + (c.dup ? ' exact' : '') + '">' + (c.dup ? '완전 중복 · ' : '') + esc(c.label) + ' ×' + fmtNum(c.count) + '</span>';
+        });
+        h += '</div>';
+        h += '</li>';
+      });
+      h += '</ul>';
+    }
+    if (ri.uidDups.length){
+      h += '<div class="rn-uidlist">';
+      ri.uidDups.forEach(function(u){
+        h += '<div class="rn-uidrow">UID 중복 <code>' + esc(u.uid) + '</code> ×' + fmtNum(u.count) + ' — ' + u.items.map(function(it){ return '#' + it.id + ' ' + esc(it.name) + (it.shiny ? '(✨)' : '(일반)'); }).join(' · ') + '</div>';
+      });
+      h += '</div>';
+    }
+    rnDupBox.innerHTML = h;
+    rnDupBox.classList.remove('hidden');
+  }
+
+  /* 목장에 친구가 없을 때 */
+  if (!ri.items.length){
+    rnEmpty.classList.remove('hidden');
+    rnAllWrap.classList.add('hidden');
+    rnAllList.innerHTML = ''; rnAllWrap.open = false;
+    return;
+  }
+  rnEmpty.classList.add('hidden');
+  rnAllWrap.classList.remove('hidden');
+  rnAllCount.textContent = fmtNum(ri.items.length) + '마리';
+
+  /* 전체 목록 — 도감 번호 순 · 중복(같은 종/같은 uid)은 붉게 강조 */
+  var dupIdSet = {}, dupUidSet = {};
+  ri.dupGroups.forEach(function(g){ dupIdSet[g.id] = true; });
+  ri.uidDups.forEach(function(u){ dupUidSet[u.uid] = true; });
+  var sorted = ri.items.slice().sort(function(a, b){ return (a.id - b.id) || ((a.shiny ? 1 : 0) - (b.shiny ? 1 : 0)) || (a.idx - b.idx); });
+  rnAllList.innerHTML = sorted.map(function(it){
+    var isDup = !!dupIdSet[it.id] || (it.uid && !!dupUidSet[it.uid]);
+    var spOk = it.id >= 1 && it.id <= BASE_MAX_ID;
+    var ico = spOk
+      ? '<span class="px-sprite rn-ico' + (it.shiny ? ' shiny' : '') + '" style="' + (it.shiny ? shinyStyle(it.id) : spriteStyle(it.id)) + '" aria-hidden="true"></span>'
+      : '<span class="rn-ico empty" aria-hidden="true">?</span>';
+    return '<div class="rn-item' + (isDup ? ' dup' : '') + '" data-ranch-uid="' + esc(it.uid) + '" data-ranch-id="' + it.id + '" data-shiny="' + (it.shiny ? '1' : '0') + '">'
+      + ico
+      + '<span class="rn-iname">' + esc(it.name) + '</span>'
+      + '<span class="rn-iid">#' + it.id + '</span>'
+      + (it.shiny ? '<span class="rn-dtag shiny">✨ 이로치</span>' : '<span class="rn-dtag normal">일반</span>')
+      + '<span class="rn-iaff" title="호감도">♥ ' + fmtNum(it.intimacy) + '</span>'
+      + (it.uid ? '<span class="rn-iuid" title="uid ' + esc(it.uid) + '">' + esc(it.uid) + '</span>' : '<span class="rn-iuid">uid 없음</span>')
+      + '</div>';
+  }).join('');
 }
 function openBadgeModal(id){
   var p = getSelectedPlayer();
