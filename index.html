@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="bea9371d2184" />
+<meta name="pkv-build" content="b02416c4a19d" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3379,6 +3379,8 @@ body.has-kid-timer.mission-fit #page-mission.tab-page.active{ padding-top:30px; 
   margin-top:5px; text-align:center; letter-spacing:-.1px;
   font-family:'Jua', sans-serif; font-weight:400; font-size:11px; line-height:1.45; color:#6B4423;
 }
+/* v47e: 목장에 같은 (id, 이로치) 친구가 있어 휴식이 막힐 때의 안내 — 기본 안내색은 그대로 */
+.ranch-send-hint.is-dup{ color:#B23A2B; }
 
 /* 목장 전용 풀스크린 오버레이 — 토스트(150)·모달(120) 아래, 하단 탭(45)·상단바(40) 위 */
 .ranch-overlay{ position:fixed; inset:0; z-index:60; display:flex; justify-content:center; background:#1E1308; }
@@ -7766,6 +7768,9 @@ function careCardHtml(item){
   const hunting = isHunting(item, now);
   const huntDone = isHuntDone(item, now);
   const huntBusy = hunting || huntDone;
+  const ranchDup = ranchHasSameMon(item.id, item.shiny);   // v47e: 목장에 같은 (id, 이로치) 친구가 있으면 휴식 불가
+  const restBlocked = huntBusy || ranchDup;
+  const restWhy = ranchDup ? ranchDupMsg(item.shiny) : (huntBusy ? '사냥 중에는 목장에 보낼 수 없어요. 사냥 보상을 받고 나서 보내 주세요!' : '');
   const feedOwn = S.inventory.feed || 0;
   function careSub(k){
     const mins = Math.round(CARE[k].cd / 60);
@@ -7813,7 +7818,7 @@ function careCardHtml(item){
     +     (EVOLUTIONS[sp.id] ? '<button type="button" class="btn xs evo-act care-evo' + (evoState(item).ok ? ' ready' : '') + '" data-act="evo-open" data-uid="' + item.uid + '">진화</button>' : '')
     +   '</div>'
     +   '<div class="cf-btns">'
-    +     '<button type="button" class="btn xs ranch-rest-btn" data-act="ranch-send" data-uid="' + item.uid + '" aria-label="내 목장에서 쉬게하기"' + (huntBusy ? ' disabled' : '') + '>내 목장에서 휴식</button>'
+    +     '<button type="button" class="btn xs ranch-rest-btn" data-act="ranch-send" data-uid="' + item.uid + '" aria-label="' + (ranchDup ? esc(restWhy) : '내 목장에서 쉬게하기') + '"' + (restWhy ? ' title="' + esc(restWhy) + '"' : '') + (restBlocked ? ' disabled' : '') + '>내 목장에서 휴식</button>'
     +     '<button type="button" class="btn xs green prof-btn" data-act="prof-send" data-uid="' + item.uid + '"' + ((isPartner || huntBusy || item.locked) ? ' disabled' : '') + '>박사님께 보내기</button>'
     +   '</div>'
     + '</div>'
@@ -9051,7 +9056,10 @@ function openDetail(uid){
   const actions = [];
   const locked = !!item.locked;
   const blocked = detailBlockedOf(item);
-  const restBlocked = isHuntBusy(item, now);   // v47b: 사냥 중·보상 대기 중에는 '내 목장에서 휴식하기' 비활성
+  const huntBusy = isHuntBusy(item, now);
+  const ranchDup = ranchHasSameMon(item.id, item.shiny);   // v47e: 목장에 같은 (id, 이로치) 친구가 있으면 휴식 불가
+  const restBlocked = huntBusy || ranchDup;   // v47b/v47e: 사냥 중·보상 대기·목장 중복이면 '내 목장에서 휴식하기' 비활성
+  const restWhy = ranchDup ? ranchDupMsg(item.shiny) : (huntBusy ? '사냥 중에는 목장에 보낼 수 없어요. 사냥 보상을 받고 나서 보내 주세요!' : '');
   if (!isPartner){
     actions.push({ label:'★ 대표로 지정', cls:'primary', fn:function(){ setPartner(uid); } });
   }
@@ -9087,8 +9095,8 @@ function openDetail(uid){
       +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 ' + profRewardMinCount(si.idx) + '~' + profRewardMaxCount(si.idx) + '개</span></div>'
       + '</div>'
       + '<div class="detail-note">' + detailNoteOf(item) + '</div>'
-      + '<button type="button" class="btn ranch-send-btn" id="btnRanchSend" data-act="ranch-send" data-uid="' + uid + '"' + (restBlocked ? ' disabled' : '') + '><span class="ranch-send-tx">내 목장에서 휴식하기</span></button>'
-      + '<div class="ranch-send-hint" id="ranchSendHint">언제든 다시 데려올 수 있어요 ·<br class="ranch-send-br"> 호감도와 현재 상태 그대로 보관해요!</div>',
+      + '<button type="button" class="btn ranch-send-btn" id="btnRanchSend" data-act="ranch-send" data-uid="' + uid + '"' + (restWhy ? ' title="' + esc(restWhy) + '" aria-label="' + esc(restWhy) + '"' : '') + (restBlocked ? ' disabled' : '') + '><span class="ranch-send-tx">내 목장에서 휴식하기</span></button>'
+      + '<div class="ranch-send-hint' + (ranchDup ? ' is-dup' : '') + '" id="ranchSendHint">' + (ranchDup ? esc(ranchDupMsg(item.shiny)) : '언제든 다시 데려올 수 있어요 ·<br class="ranch-send-br"> 호감도와 현재 상태 그대로 보관해요!') + '</div>',
     actions: actions
   });
 }
@@ -9156,8 +9164,21 @@ function syncDetailHuntDom(item){
   }
   const note = body.querySelector('.detail-note');
   if (note) note.innerHTML = detailNoteOf(item);
-  const restBtn = body.querySelector('#btnRanchSend');   // v47b: 사냥 시작/종료·보상 수령에 맞춰 휴식 버튼 비활성 동기화
-  if (restBtn) restBtn.disabled = isHuntBusy(item);
+  const restBtn = body.querySelector('#btnRanchSend');   // v47b/v47e: 사냥 시작/종료·보상 수령·목장 중복 여부에 맞춰 휴식 버튼 비활성 동기화
+  if (restBtn){
+    const huntB = isHuntBusy(item);
+    const dupB = ranchHasSameMon(item.id, item.shiny);
+    restBtn.disabled = huntB || dupB;
+    const whyB = dupB ? ranchDupMsg(item.shiny) : (huntB ? '사냥 중에는 목장에 보낼 수 없어요. 사냥 보상을 받고 나서 보내 주세요!' : '');
+    if (whyB){ restBtn.setAttribute('title', whyB); restBtn.setAttribute('aria-label', whyB); }
+    else { restBtn.removeAttribute('title'); restBtn.removeAttribute('aria-label'); }
+  }
+  const hint = body.querySelector('#ranchSendHint');   // v47e: 목장 중복 안내 문구도 제자리에서 반영
+  if (hint){
+    const dupH = ranchHasSameMon(item.id, item.shiny);
+    hint.classList.toggle('is-dup', dupH);
+    hint.innerHTML = dupH ? esc(ranchDupMsg(item.shiny)) : '언제든 다시 데려올 수 있어요 ·<br class="ranch-send-br"> 호감도와 현재 상태 그대로 보관해요!';
+  }
   // 진화의 돌 슬롯·진화 버튼 강조도 제자리에서 맞춘다(사냥 보상으로 돌을 얻은 직후)
   if (evoHasStoneNeed(item.id)){
     const spriteWrap = body.querySelector('.detail-sprite');
@@ -12858,6 +12879,15 @@ function onRanchPointerDown(ev){
   else ranchRunTo(px, py);
   hideRanchHint();
 }
+/* v47e: 목장 중복 불가 — (종족 id, 이로치 여부) 기준. 일반과 ✨ 이로치는 서로 다른 친구로 본다 */
+function ranchHasSameMon(id, shiny){
+  if (!S || !Array.isArray(S.ranch)) return false;
+  const targetId = Number(id), targetShiny = !!shiny;
+  return S.ranch.some(function(r){ return r && Number(r.id) === targetId && !!r.shiny === targetShiny; });
+}
+function ranchDupMsg(shiny){
+  return shiny ? '이미 목장에 같은 ✨ 이로치 친구가 있어요!' : '이미 목장에 같은 친구가 있어요!';
+}
 /* 상세 모달 '목장에 보내기' — 슬롯 → 목장 (무손실 이동) */
 function ranchSend(uid){
   if (!S) return;
@@ -12867,6 +12897,7 @@ function ranchSend(uid){
   if (!item || item.type !== 'pokemon') return;
   const sp = SP[item.id];
   if (!sp) return;
+  if (ranchHasSameMon(item.id, item.shiny)){ showToast(ranchDupMsg(item.shiny), 'bad'); return false; }   // v47e: 중복 입소 가드
   if (!Array.isArray(S.ranch)) S.ranch = [];
   if (!Number.isFinite(S.ranchCap) || S.ranchCap < 1) S.ranchCap = 20;
   if (isHuntBusy(item)){ showToast('사냥 중에는 목장에 보낼 수 없어요. 사냥 보상을 받고 나서 보내 주세요!', 'bad'); return; }
