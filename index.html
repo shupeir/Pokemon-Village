@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b5a294bd6a04" />
+<meta name="pkv-build" content="b816edd42372" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -5903,7 +5903,7 @@ let lastSceneBgFile = null;
 const readyNotified = new Set();
 /* v32/v34: 길게 누르기 자동 클릭 상태 (v34: 어른 모드 S.devAutoClick · 아이 모드 S.kidAutoClick || S.devAutoClick) */
 let autoClickStartTimer = null;    // pointerdown 후 280ms 대기 타이머
-let autoClickRepeatTimer = null;   // 160ms 간격 반복 타이머
+let autoClickRepeatTimer = null;   // 길게 누르기 자동 클릭 반복 타이머 (v47g: 개발자 모드 ON 35ms · 관리자 설정만 ON 160ms)
 let autoClickRunning = false;      // 자동 클릭 진행 중 여부
 let autoClickPointerId = null;     // 홀드를 시작한 포인터 id
 let autoClickPoint = { x: 0, y: 0 };
@@ -6245,7 +6245,10 @@ function bfVisitSync(now){
   const cur = bfVisitSlotOf(now);
   let v = S.bestFriendVisit;
   let changed = false;
-  if (v && !bfVisitIsValid(v)){ S.bestFriendVisit = v = null; changed = true; }
+  /* v47g: claimed === true 인 슬롯 기록은 bfVisitIsValid() 로 절대 지우지 않는다 — 받은 종이 S.slots 로 들어오면
+     '이번 슬롯 이미 받음' 기록이 날아가 같은 3시간 슬롯에 새 방문자가 또 뜨던 버그 수정 */
+  if (v && !v.claimed && !bfVisitIsValid(v)){ S.bestFriendVisit = v = null; changed = true; }
+  if (v && v.claimed && v.date === cur.date && v.slotIdx === cur.slotIdx) return changed;   // v47g: 이번 슬롯은 이미 받음
   if (v && !v.claimed) return changed;                        // 아직 안 받은 선물이 있으면 교체하지 않는다 (최대 1개)
   if (cur.slotIdx < 0) return changed;                        // 09:00 이전
   if (v && v.date === cur.date && v.slotIdx === cur.slotIdx) return changed;   // 이번 슬롯 선물은 이미 받음
@@ -6613,6 +6616,9 @@ const KID_DAILY_CAP_MAX = 500;
 const KID_CAP_PRESETS = [30, 50, 100];
 const AUTO_CLICK_HOLD_MS = 280;
 const AUTO_CLICK_INTERVAL_MS = 160;
+/* v47g: 개발자 도구 10번(S.devAutoClick === true) 자동 클릭은 35ms 간격(초당 약 28.5회 · 4.6배 가속).
+   아이 모드 관리자 설정(S.kidAutoClick)만 ON일 때는 기존 160ms 그대로 유지. */
+const DEV_AUTO_CLICK_INTERVAL_MS = 35;
 function clampKidDailyCap(v){
   if (v === null || v === undefined || v === '') return KID_DAILY_CAP_DEFAULT;
   const n = Math.round(Number(v));
@@ -7684,7 +7690,7 @@ function onPoke(ev){
 
 /* ── v32/v34: 길게 누르기 자동 클릭 (홈 메인 포켓몬 · isHoldAutoClickOn()일 때만) ──
    v34: 어른 모드 S.devAutoClick · 아이 모드 S.kidAutoClick || S.devAutoClick.
-   pointerdown 후 280ms 대기 → 160ms 간격으로 onPoke와 완전히 같은 클릭 로직 실행(호감도 +1 · 어른 모드 클릭 골드 +1 · 하트 파티클 · 통통 애니메이션 · 효과음 · 일일 상한 시 자동 정지 + 토스트).
+   pointerdown 후 280ms 대기 → v47g: S.devAutoClick === true 면 35ms · 아니면 160ms 간격으로 onPoke와 완전히 같은 클릭 로직 실행(호감도 +1 · 어른 모드 클릭 골드 +1 · 하트 파티클 · 통통 애니메이션 · 효과음 · 일일 상한 시 자동 정지 + 토스트).
    pointerup · pointercancel · pointerleave · blur · visibilitychange · 모달 오픈 · 탭 전환 · 홈 재렌더에서 타이머를 반드시 즉시 해제한다. */
 function autoClickTimerActive(){ return !!(autoClickStartTimer || autoClickRepeatTimer || autoClickRunning); }
 function clearAutoClickTimers(){
@@ -7730,7 +7736,7 @@ function startAutoClickHold(ev){
     autoClickRunning = true;
     autoClickTick();                                              // 280ms 뒤 첫 자동 클릭
     if (autoClickRunning && !autoClickRepeatTimer){
-      autoClickRepeatTimer = setInterval(autoClickTick, AUTO_CLICK_INTERVAL_MS);
+      autoClickRepeatTimer = setInterval(autoClickTick, (S && S.devAutoClick === true) ? DEV_AUTO_CLICK_INTERVAL_MS : AUTO_CLICK_INTERVAL_MS);   // v47g: 개발자 모드 자동 클릭 ON 35ms · 관리자 설정만 ON 160ms
     }
   }, AUTO_CLICK_HOLD_MS);
 }
@@ -10459,7 +10465,7 @@ function openDevMenu(){
       + '<button type="button" class="btn blue wide dev-menu-btn" data-act="dev-spawn"><b>7. 특정 몬스터 소환</b><small>도감 번호나 이름으로 찾아 마을에 바로 데려와요</small></button>'
       + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-prism-egg"><b>8. 프리즘 알 지급</b><small>빈자리에 프리즘 알 1개를 바로 넣어요 (12시간 · 원하는 포켓몬 지정)</small></button>'
       + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-bf-visit"><b>9. 최고의 친구 선물 방문</b><small>최고의 친구 1마리를 지금 바로 홈에 불러요</small></button>'
-      + '<button type="button" class="btn wide dev-menu-btn dev-auto-click-btn' + (devAutoOn ? ' green dev-auto-on' : '') + '" id="devAutoClickBtn" data-act="dev-auto-click" aria-pressed="' + (devAutoOn ? 'true' : 'false') + '"><b>10. 길게 누르기 자동 클릭</b><small>' + (devAutoOn ? '현재 ON — 포켓몬을 꾹 누르면 자동으로 쓰다듬어요 (누르면 OFF)' : '현재 OFF — 누르면 ON으로 켜져요') + '</small></button>'
+      + '<button type="button" class="btn wide dev-menu-btn dev-auto-click-btn' + (devAutoOn ? ' green dev-auto-on' : '') + '" id="devAutoClickBtn" data-act="dev-auto-click" aria-pressed="' + (devAutoOn ? 'true' : 'false') + '"><b>10. 길게 누르기 자동 클릭</b><small>' + (devAutoOn ? '현재 ON — 포켓몬을 꾹 누르면 초고속으로 쓰다듬어요 (누르면 OFF)' : '현재 OFF — 누르면 ON으로 켜져요') + '</small></button>'
       + '<button type="button" class="btn red wide dev-menu-btn dev-ranch-reset-btn" id="devRanchResetBtn" data-act="dev-ranch-reset"><b>11. 목장 오브젝트 초기화</b><small>목장에 설치한 오브젝트 12종과 강화 레벨을 모두 초기화해요</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
@@ -11531,7 +11537,7 @@ const RANCH_DECO_DEFS = [
   { key:'tree',      name:'사과나무',      price:10000, wood:540, cx:779.4, by:393, sc:0.96,  floor:false, kind:'func',
     effect:'하루 1회 탭 → 무료 간식 1개', desc:'빨갛게 익은 사과가 열려 있어요! 하루에 한 번 톡 누르면 영양제나 먹이를 받을 수 있어요.' },
   { key:'fountain',  name:'몬스터볼 분수', price:12000, wood:660, cx:607.0, by:594, sc:0.752, floor:false, kind:'func',
-    effect:'친구들이 분수 주변에서 하트 인사!', desc:'시원한 물줄기가 솟는 분수예요. 목장 친구들이 가끔 분수로 달려와 하트를 보내요.' },
+    effect:'모두에게 인사하기 쿨타임 단축!', desc:'시원한 물줄기가 솟는 분수예요. 5레벨마다 인사 쿨타임이 6초씩 줄어들고(10분 → 8분), 친구들이 분수 주변에서 하트 인사를 보내요.' },
   { key:'tent',      name:'텐트',          price:8000,  wood:420, cx:891.3, by:526, sc:0.79,  floor:false, kind:'func',
     effect:'친구들이 텐트에서 편안한 휴식!', desc:'포근한 캠핑 텐트예요. 목장 친구들이 가끔 텐트 앞에서 낮잠을 자요.' },
   { key:'pond',      name:'연못',          price:6000,  wood:330, cx:245.8, by:753, sc:0.962, floor:true,  kind:'deco',
