@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b02416c4a19d" />
+<meta name="pkv-build" content="b5a294bd6a04" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3092,6 +3092,10 @@ body.kid-auto-click .partner-btn, body.kid-auto-click .partner-btn *{ touch-acti
 .dex-shiny-btn.shiny.active{ background:linear-gradient(180deg,#FFF0A8 0%, #FFD24A 55%, #F2A81F 100%); box-shadow: inset 0 0 0 1.5px #8A5410, 0 1px 0 rgba(60,35,12,.35); }
 .dex-shiny-arrow{ flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-size:13px; color:#8A6238; line-height:1; }
 .modal.dex-info-modal.is-shiny .detail-sprite.is-shiny .px-sprite{ filter: drop-shadow(0 0 12px rgba(255,200,60,.85)) drop-shadow(0 3px 0 rgba(60,35,12,.2)); }
+/* v47f: 도감 ✨ 이로치 다시 부르기 버튼 — '✨ 이로치 부르기 (N G)' 문구가 좁은 화면에서도 버튼 밖으로 넘치지 않게 */
+.modal-actions .btn.dex-recall-btn.is-shiny-recall{ font-size:13px; letter-spacing:-.3px; padding-left:4px; padding-right:4px; }
+@media (max-width: 375px){ .modal-actions .btn.dex-recall-btn.is-shiny-recall{ font-size:11.5px; } }
+@media (max-width: 340px){ .modal-actions .btn.dex-recall-btn.is-shiny-recall{ font-size:11px; letter-spacing:-.4px; } }
 
 /* 홈 · 내 포켓몬 · 상세 팝업의 이로치 표시 */
 .slot.is-shiny{ --bc:#E8A400; background:linear-gradient(180deg,#FFF9DD 0%, #FFE79B 100%); box-shadow: inset 0 0 0 2px #FFF9E9, 0 0 0 2px #E8A400, 0 0 12px rgba(255,200,60,.7), 0 2px 0 rgba(40,20,5,.5); }
@@ -8895,20 +8899,23 @@ function renderDex(){
 }
 /* 최고의 친구(MAX) 다시 부르기 — 도감 상세 팝업 하단 버튼.
    비용은 그 포켓몬의 최고의 친구(MAX) 단계 방목 비용(releaseValue(등급 최대 호감도))과 같고,
-   호감도 MAX 상태의 새 개체로 S.slots 에 추가된다. 이미 보유·만석·골드 부족이면 비활성. */
-/* v46: 목장(S.ranch)에 같은 종이 쉬고 있는지 — 기존 보유 판정(S.slots · id 기준 · 이로치 구분 없음)과 같은 기준.
-   도감 '다시 부르기'는 S.slots 뿐 아니라 S.ranch도 보유로 취급해 복제를 막는다. */
-function isSpeciesInRanch(id){
-  if (!S) return false;
-  const num = Number(id);
-  return (Array.isArray(S.ranch) ? S.ranch : []).some(function(x){ return x && x.type === 'pokemon' && Number(x.id) === num; });
+   호감도 MAX 상태의 새 개체로 S.slots 에 추가된다. 이미 보유·만석·골드 부족이면 비활성.
+   v47f: 모든 판정과 생성을 (id, !!shiny) 기준으로 분리한다 — 일반 탭은 일반 도감(MAX)·일반 개체만,
+   ✨ 이로치 탭은 이로치 도감(S.dexShiny 등록 + 이로치 MAX)·이로치 개체만 보고, 생성도 shiny:true 로 한다. */
+/* v46/v47f: 목장(S.ranch)에 같은 (id, !!shiny) 친구가 쉬고 있는지 — ranchHasSameMon과 같은 기준(일반/이로치 별개 취급).
+   도감 '다시 부르기'는 S.slots 뿐 아니라 S.ranch도 (id, shiny) 기준으로 보유로 취급해 복제를 막는다. */
+function isSpeciesInRanch(id, shiny){
+  return ranchHasSameMon(id, shiny);
 }
-function dexRecallInfo(id){
+function dexRecallInfo(id, shiny){
   const sp = SP[id];
-  const maxed = !!sp && isDexMaxDone(id, false);   // 최고의 친구 다시 부르기는 일반 도감(MAX) 기준
+  const wantShiny = shiny === true;
+  const maxed = !!sp && (wantShiny
+    ? (isShinyDexOwned(id) && isDexMaxDone(id, true))   // ✨ 이로치 탭: S.dexShiny[id] 등록 + 이로치 도감(MAX) 기준 (미등록 이로치 강제 호출 방어)
+    : isDexMaxDone(id, false));                         // 일반 탭: 일반 도감(MAX) 기준
   const cost = sp ? releaseValue(sp, gradeMaxPts(sp.grade)) : 0;
-  const owned = !!sp && (S.slots || []).some(function(x){ return x && x.type === 'pokemon' && x.id === sp.id; });
-  const inRanch = !!sp && isSpeciesInRanch(sp.id);   // v46: 목장에서 쉬는 중이면 다시 부르기 불가
+  const owned = !!sp && (S.slots || []).some(function(x){ return x && x.type === 'pokemon' && Number(x.id) === Number(sp.id) && isShinyMon(x) === wantShiny; });
+  const inRanch = !!sp && isSpeciesInRanch(sp.id, wantShiny);   // v46/v47f: 목장에서 쉬는 같은 (id, shiny) 친구가 있으면 다시 부르기 불가
   const full = firstEmptySlot() < 0;
   const poor = S.coins < cost;
   let reason = '';
@@ -8917,20 +8924,42 @@ function dexRecallInfo(id){
   else if (inRanch) reason = '목장에서 쉬는 중';
   else if (full) reason = '빈자리가 없어요';
   else if (poor) reason = '골드가 부족해요';
-  return { maxed: maxed, cost: cost, owned: owned, inRanch: inRanch, full: full, poor: poor, ok: maxed && !reason, reason: reason };
+  return { maxed: maxed, shiny: wantShiny, cost: cost, owned: owned, inRanch: inRanch, full: full, poor: poor, ok: maxed && !reason, reason: reason };
 }
-function recallBestFriend(id){
+/* v47f: 다시 부르기 버튼 문구 — 이로치 모드면 '✨ 이로치 부르기 (N G)' 로 구분 */
+function dexRecallBtnLabel(rc){
+  return (rc.shiny ? '✨ 이로치 ' : '') + '부르기 (' + fmtNum(rc.cost) + ' G)';
+}
+/* v47f: 다시 부르기 버튼 클래스 — 이로치 모드는 좁은 화면에서도 문구가 넘치지 않게 is-shiny-recall 추가 */
+function dexRecallBtnCls(rc){
+  return 'primary dex-recall-btn' + (rc.shiny ? ' is-shiny-recall' : '');
+}
+/* v47f: 다시 부르기 안내 박스 (최고 호감도 MAX 종이 아니면 빈 문자열) */
+function dexRecallBoxHtml(rc){
+  if (!rc.maxed) return '';
+  const note = rc.ok
+    ? ((rc.shiny ? '✨ 이로치 모습 · ' : '') + '호감도 MAX(최고의 친구) 상태로 마을에 합류해요')
+    : rc.reason;
+  return '<div class="dex-recall-box' + (rc.ok ? '' : ' is-off') + '" data-recall-box data-recall-reason="' + esc(rc.reason) + '" data-recall-shiny="' + (rc.shiny ? '1' : '0') + '">'
+    + '<span class="dex-recall-note" data-recall-note>' + esc(note) + '</span>'
+    + '</div>';
+}
+function recallBestFriend(id, shiny){
   const sp = SP[id];
   if (!sp) return false;
-  const info = dexRecallInfo(id);
+  const wantShiny = shiny === true;
+  /* v47f: 미등록 이로치 강제 호출 방어 — S.dexShiny[id] 가 없는 이로치는 다시 부를 수 없다 */
+  if (wantShiny && !isShinyDexOwned(id)) return false;
+  const info = dexRecallInfo(id, wantShiny);
   if (!info.ok) return false;
-  /* v46: 판정 이후 목장(S.ranch)에 같은 종이 들어온 경우까지 이중 차단(복제 0건) */
-  if (isSpeciesInRanch(sp.id)){
-    showToast('목장에서 쉬는 중이라 다시 부를 수 없어요', 'bad');
+  /* v46/v47f: 판정 이후 목장(S.ranch)에 같은 (id, shiny) 개체가 들어온 경우까지 이중 차단(복제 0건) */
+  if (isSpeciesInRanch(sp.id, wantShiny)){
+    showToast(wantShiny ? '목장에서 쉬는 ✨ 이로치 친구가 있어 다시 부를 수 없어요' : '목장에서 쉬는 중이라 다시 부를 수 없어요', 'bad');
     return false;
   }
   if (!spend(info.cost)) return false;
-  const item = { type:'pokemon', uid: uid(), id: sp.id, intimacy: gradeMaxPts(sp.grade), claimedGoldLv: 5, partner:false, bornAt: Date.now(), locked:false, pokeDay:'', pokeToday:0 };   // v47: 다시 부르기 MAX 개체는 이미 Lv.5까지 정산된 것으로 (골드 파밍 0)
+  /* v47f: 다시 부르기 생성도 (id, !!shiny) 기준 — 이로치 모드면 shiny:true 로 생성(일반 개체와 공존) */
+  const item = { type:'pokemon', uid: uid(), id: sp.id, shiny: wantShiny, intimacy: gradeMaxPts(sp.grade), claimedGoldLv: 5, partner:false, bornAt: Date.now(), locked:false, pokeDay:'', pokeToday:0 };   // v47: 다시 부르기 MAX 개체는 이미 Lv.5까지 정산된 것으로 (골드 파밍 0)
   if (!placeInSlot(item)){
     S.coins += info.cost; updateHeader(true);
     showToast('빈자리가 없어요', 'bad');
@@ -8939,9 +8968,30 @@ function recallBestFriend(id){
   bumpDexMax(item);
   scheduleSave(true);
   closeModal();
-  showToast('최고의 친구 ' + sp.name + josa(sp.name, '을', '를') + ' 다시 불렀어요! 호감도 MAX', 'good');
+  showToast(wantShiny
+    ? ('✨ 이로치 ' + sp.name + josa(sp.name, '을', '를') + ' 마을로 다시 불렀어요! 호감도 MAX')
+    : ('최고의 친구 ' + sp.name + josa(sp.name, '을', '를') + ' 다시 불렀어요! 호감도 MAX'), 'good');
   renderAll();
   return true;
+}
+/* v47f: 도감 정보 팝업 안에서 일반 ↔ ✨ 이로치 모드를 바꿀 때 다시 부르기 버튼·안내도 지금 모드 기준으로 제자리 갱신 */
+function applyDexRecallUi(id, isShiny){
+  const modal = document.querySelector('#modalRoot .modal');
+  if (!modal) return;
+  const rc = dexRecallInfo(id, isShiny);
+  modal.classList.toggle('has-recall', rc.maxed);
+  const host = modal.querySelector('#dexRecallHost');
+  if (host) host.innerHTML = dexRecallBoxHtml(rc);
+  const acts = modal.querySelector('.modal-actions');
+  if (acts && modalOpts){
+    const list = [];
+    if (rc.maxed) list.push({ label: dexRecallBtnLabel(rc), cls: dexRecallBtnCls(rc), fn:function(){ recallBestFriend(id, isShiny); }, disabled: !rc.ok });
+    list.push({ label:'닫기', cls:'', fn:function(){ closeModal(); } });
+    modalOpts.actions = list;
+    acts.innerHTML = list.map(function(a, i){
+      return '<button type="button" class="btn ' + (a.cls || '') + '" data-mact="' + i + '"' + (a.disabled ? ' disabled' : '') + '>' + a.label + '</button>';
+    }).join('');
+  }
 }
 /* v33 도감 정보 팝업: 일반 탭에서 열면 일반 모습, ✨ 이로치 탭에서 열면 바로 이로치 모습 + ✨ 이로치 칩.
    S.dexShiny[id] 보유 시 [일반 | ✨ 이로치] 세그먼트 전환 버튼을 shown (팝업을 닫지 않고 제자리 전환). */
@@ -8979,6 +9029,7 @@ function setDexInfoShinyMode(id, mode){
     b.classList.toggle('active', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
+  applyDexRecallUi(id, shiny);   // v47f: 다시 부르기도 지금 모드(일반/이로치) 기준으로 제자리 갱신
 }
 function openDexInfo(id, mode){
   const sp = SP[id];
@@ -8990,17 +9041,13 @@ function openDexInfo(id, mode){
   const si = stageInfo(best, sp.grade);
   const dateStr = dexFirstMeetDate(id);
   const shinyDateStr = dexShinyFirstMeetDate(id);
-  const rc = dexRecallInfo(id);
+  const rc = dexRecallInfo(id, isShiny);   // v47f: 지금 팝업 모드(일반 / ✨ 이로치)의 (id, shiny) 기준 판정
   const actions = [];
   if (rc.maxed){
-    actions.push({ label:'부르기 (' + fmtNum(rc.cost) + ' G)', cls:'primary dex-recall-btn', fn:function(){ recallBestFriend(id); }, disabled: !rc.ok });
+    actions.push({ label: dexRecallBtnLabel(rc), cls: dexRecallBtnCls(rc), fn:function(){ recallBestFriend(id, isShiny); }, disabled: !rc.ok });
   }
   actions.push({ label:'닫기', cls:'', fn:function(){ closeModal(); } });
-  const recallBox = rc.maxed
-    ? '<div class="dex-recall-box' + (rc.ok ? '' : ' is-off') + '" data-recall-box data-recall-reason="' + esc(rc.reason) + '">'
-      + '<span class="dex-recall-note" data-recall-note>' + (rc.ok ? '호감도 MAX(최고의 친구) 상태로 마을에 합류해요' : esc(rc.reason)) + '</span>'
-      + '</div>'
-    : '';
+  const recallBox = '<div id="dexRecallHost">' + dexRecallBoxHtml(rc) + '</div>';
   const toggleHtml = shinyOwned
     ? '<div class="dex-shiny-toggle" id="dexShinyToggle" role="group" aria-label="일반 · 이로치 모습 전환">'
       +   '<button type="button" class="dex-shiny-btn' + (!isShiny ? ' active' : '') + '" data-act="dex-shiny-mode" data-id="' + id + '" data-mode="normal" aria-pressed="' + (!isShiny ? 'true' : 'false') + '">일반</button>'
