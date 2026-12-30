@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b3887fc7752a" />
+<meta name="pkv-build" content="bf57f4bf4bfc" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3993,6 +3993,16 @@ body.ranch-open{ overflow:hidden; }
   color:#4A2A05; background:linear-gradient(180deg,#FFE680 0%, #FFC23D 58%, #F2A21C 100%);
   border-color:#7A4A12;
 }
+/* v48m: 꾸미기 Lv 칩 2줄 — 윗줄 Lv.N · 아랫줄 다음 레벨 강화 목재(기존 목재 아이콘 + fmtNum · 부족 시 기존 룰대로 빨간 숫자 #C62828·아이콘 흑백)
+   최대 레벨(MAX)은 기존 한 줄 골드 칩 그대로. */
+.rdm-lv-btn.has-cost{ flex-direction:column; gap:1px; padding:2px 6px 2px; min-height:0; font-size:11.5px; }
+.rdm-lv-btn .rdm-lv-top{ display:block; line-height:1; }
+.rdm-lv-btn .rdm-lv-cost{ display:inline-flex; align-items:center; justify-content:center; gap:2px; line-height:1; }
+.rdm-lv-btn .rdm-lv-ico{ width:10px; height:10px; display:block; }
+.rdm-lv-btn .rdm-lv-num{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:700; font-size:10.5px; line-height:1; letter-spacing:.1px; color:#5A3417; }
+.rdm-lv-btn.is-off .rdm-lv-num{ color:#5E5A54; }
+.rdm-lv-btn .rdm-lv-num.is-short{ color:#C62828; }
+.rdm-lv-btn .rdm-lv-cost.is-short .rdm-lv-ico{ filter:grayscale(1); opacity:.62; }
 /* v45b: 미표출(owned·off) 오브젝트 실루엣 점선도 회색으로 — 반투명/흐림은 기존 .ranch-deco.is-off 규칙 유지 */
 .ranch-deco.is-owned.is-off .ranch-deco-outline path{ fill:rgba(220,214,200,.10); stroke:#D8D2C4; }
 
@@ -4168,8 +4178,18 @@ body.ranch-open{ overflow:hidden; }
 
 /* ③ 목장 보드 — 우하단 고정 눈 버튼 기준(보드 내부 absolute) */
 .ranch-board{ position:relative; }
-.ranch-show-btn{
-  position:absolute; right:10px; bottom:10px; z-index:6;
+/* v48n: 커스텀 아이콘 시트(sprites/ranch-util-icons.png · 2×1 · 셀 128×128) — 왼쪽 칸(0%) = 눈 · 오른쪽 칸(100%) = 정렬 */
+.ranch-util-ico{
+  display:block; width:26px; height:26px; pointer-events:none;
+  background-image:url('sprites/ranch-util-icons.png'); background-repeat:no-repeat; background-position:0 0; background-size:200% 100%;
+  filter: drop-shadow(0 1px 1px rgba(59,34,13,.45));
+}
+.ranch-util-ico.eye{ background-position:0% 0; }
+.ranch-util-ico.sort{ background-position:100% 0; }
+/* v48o: 우하단 눈·정렬 버튼 — v48m 화이트(크림) 원형 스타일 그대로 복원 (내부는 v48n 커스텀 아이콘) */
+.ranch-show-btn,
+.ranch-sort-btn{
+  position:absolute; bottom:10px; z-index:6;
   width:40px; height:40px; padding:0; border-radius:50%; border:2px solid #3B220D;
   background: radial-gradient(circle at 38% 30%, #FFF8E6 0%, #F6E1B8 58%, #E7CA8E 100%);
   box-shadow: 0 2px 0 rgba(20,10,2,.55), inset 0 1px 0 rgba(255,255,255,.75);
@@ -4177,19 +4197,24 @@ body.ranch-open{ overflow:hidden; }
   touch-action:manipulation; -webkit-tap-highlight-color:transparent;
   transition: transform .08s, box-shadow .12s, background .12s;
 }
-.ranch-show-btn:active{ transform:scale(.94); }
-.ranch-show-btn .rsb-ico{ width:24px; height:24px; display:block; pointer-events:none; }
-.ranch-show-btn .rsb-ico svg{ width:24px; height:24px; display:block; }
+.ranch-show-btn{ right:10px; }
+.ranch-sort-btn{ right:56px; }
+.ranch-show-btn:active,
+.ranch-sort-btn:active{ transform:scale(.94); }
+.ranch-show-btn .rsb-ico,
+.ranch-sort-btn .rsrb-ico{ width:26px; height:26px; }
 .ranch-show-btn .rsb-check{
   display:none; position:absolute; right:-4px; top:-4px; width:17px; height:17px; border-radius:50%;
   background:#FFD24A; border:1.5px solid #3B220D; color:#3B220D;
   font-family:'Jua','Pretendard',sans-serif; font-size:11px; line-height:1; font-weight:400;
   align-items:center; justify-content:center; pointer-events:none;
 }
+/* v48m 그대로: 표출 선택 모드(활성) — 골드 배경 + 금색 링·글로우 + ✓ 배지 */
 .ranch-show-btn.on{
   background: radial-gradient(circle at 38% 30%, #FFF6C4 0%, #FFD95A 56%, #F2B62E 100%);
   box-shadow: 0 0 0 2px #FFF3B8, 0 0 11px rgba(255,214,90,.85), 0 2px 0 rgba(20,10,2,.55);
 }
+.ranch-show-btn.on .ranch-util-ico{ filter: drop-shadow(0 1px 1px rgba(59,34,13,.6)); }
 .ranch-show-btn.on .rsb-check{ display:flex; }
 
 /* ③ 변경 모드 헤더 — 호감도 버프 2줄 대신 '최대 10마리 / 선택 N / 10' 2줄 */
@@ -4845,7 +4870,8 @@ body.ranch-open{ overflow:hidden; }
           <div class="ranch-friends-note" id="ranchFriendsNote">오두막을 짓고 강화하면 더 많은 친구들을 데려올 수 있어요!</div>
         </div>
         <div class="ranch-card hidden" id="ranchCard" aria-live="polite"></div>
-        <button type="button" class="ranch-show-btn" id="ranchShowBtn" data-act="ranch-show-edit" aria-pressed="false" aria-label="목장에 보여줄 친구 고르기" title="목장에 보여줄 친구 고르기"><span class="rsb-ico" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 12 C4.8 8.1 8.2 6 12 6 C15.8 6 19.2 8.1 21.5 12 C19.2 15.9 15.8 18 12 18 C8.2 18 4.8 15.9 2.5 12 Z" fill="#FFFDF4" stroke="#3B220D" stroke-width="2.1" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.4" fill="#3B220D"/><circle cx="10.8" cy="10.8" r="1.1" fill="#FFFDF4"/></svg></span><span class="rsb-check" aria-hidden="true">✓</span></button>
+        <button type="button" class="ranch-sort-btn" id="ranchSortBtn" data-act="ranch-sort" data-sort="grade" aria-label="목장 친구 정렬: 등급 순 (누르면 초월 순)" title="목장 친구 정렬: 등급 순 (누르면 초월 순)"><span class="rsrb-ico ranch-util-ico sort" aria-hidden="true"></span></button>
+        <button type="button" class="ranch-show-btn" id="ranchShowBtn" data-act="ranch-show-edit" aria-pressed="false" aria-label="목장에 보여줄 친구 고르기" title="목장에 보여줄 친구 고르기"><span class="rsb-ico ranch-util-ico eye" aria-hidden="true"></span><span class="rsb-check" aria-hidden="true">✓</span></button>
       </div>
     </section>
   </div>
@@ -6516,7 +6542,8 @@ function baseState(){
     ranchDecoLv: {},            // v45 목장 오브젝트 강화 레벨: key → 1..100 (보유한 key만 · 없으면 Lv.1 · Lv.100 만렙)
     ranchTreeClaimDay: '',      // v44 사과나무 하루 1회 수확 날짜 키 (localDateKey · 다르면 다시 수확 가능)
     ranchGreetAt: 0,            // v44g 목장 '모두에게 인사하기' 마지막 실행 시각 (Unix ms · 0 = 아직 안 함 · 10분 쿨타임)
-    ranchShow: []               // v46d 목장 풀밭에 표출할 친구 uid 배열 (최대 RANCH_MAX_VISIBLE=10 · 없으면 S.ranch 앞 10마리로 자동 초기화)
+    ranchShow: [],              // v46d 목장 풀밭에 표출할 친구 uid 배열 (최대 RANCH_MAX_VISIBLE=10 · 없으면 S.ranch 앞 10마리로 자동 초기화)
+    ranchSort: 'grade'          // v48m 목장 친구 목록 정렬: 'grade' 등급 순 | 'tr' 초월 순 | 'intimacy' 호감도 순
   };
 }
 
@@ -6604,6 +6631,8 @@ function loadState(){
     if (s.ranch.length > s.ranchCap) s.ranch = s.ranch.slice(0, s.ranchCap);
     // v46d 목장 표출 선택: 예전 세이브에는 없어도 S.ranch 앞 최대 10마리 uid로 자동 초기화 · 목장에 없는 uid/중복 제거 · 10개 초과분 절삭
     s.ranchShow = normalizeRanchShowList(s);
+    // v48m 목장 친구 목록 정렬: 예전 세이브에는 없어도 'grade'(등급 순)로 자동 초기화 · 알 수 없는 값만 폴백(기존 저장값 100% 보존)
+    s.ranchSort = (s.ranchSort === 'tr' || s.ranchSort === 'intimacy' || s.ranchSort === 'grade') ? s.ranchSort : 'grade';
     // v44 나만의 목장 꾸미기 12종: 예전 세이브에는 없어도 {} 로 자동 초기화 · 알 수 없는 키/손상 값만 정리(기존 저장값 100% 보존)
     const rdClean = {};
     if (s.ranchDeco && typeof s.ranchDeco === 'object' && !Array.isArray(s.ranchDeco)){
@@ -12738,8 +12767,17 @@ function renderRanchDecos(){
         /* v45b: ON/OFF 텍스트 토글 제거 — 보유 오브젝트는 Lv.N(MAX) 배지만 표시하고, 배지를 누르면 강화 팝업(우상단 눈 토글 포함)이 열린다.
            미표출(on=false)은 배지 옆 작은 감은 눈 칩으로 구분(반투명/흐림 + 회색 점선 테두리는 CSS) — 일반 플레이 모드에서는 보유·ON만 그려지므로 on=false는 그대로 숨김. */
         const dlv = getRanchDecoLv(def.key), lvMax = dlv >= 100;
+        /* v48m: Lv 칩 2줄 — 윗줄 Lv.N · 아랫줄 다음 레벨 강화 목재(기존 ranchDecoUpgradeWood 비용 그대로 · 부족 시 기존 룰대로 빨간 숫자 is-short + 목재 아이콘 흑백)
+           최대 레벨(MAX)은 기존처럼 한 줄 골드 칩 그대로 둔다. */
+        const upNextLv = lvMax ? 0 : dlv + 1;
+        const upCost = lvMax ? 0 : ranchDecoUpgradeWood(def, upNextLv);
+        const upShort = !lvMax && myWood < upCost;
+        const lvChipInner = lvMax
+          ? '<span class="rdm-lv-top">MAX</span>'
+          : '<span class="rdm-lv-top">Lv.' + dlv + '</span>'
+            + '<span class="rdm-lv-cost' + (upShort ? ' is-short' : '') + '"><span class="tier-sprite wood rdm-lv-ico" aria-hidden="true" style="background-position:0% 0"></span><span class="rdm-num rdm-lv-num' + (upShort ? ' is-short' : '') + '">' + fmtNum(upCost) + '</span></span>';
         marks += '<span class="rdm-owned" data-deco="' + def.key + '" style="left:' + mkx.toFixed(1) + 'px;top:' + mky.toFixed(1) + 'px;z-index:' + (40012 + i) + '">'
-          + '<button type="button" class="rdm-lv-btn' + (lvMax ? ' is-max' : '') + (on ? '' : ' is-off') + '" data-act="deco-upgrade" data-deco="' + def.key + '" data-lv="' + dlv + '" aria-label="' + esc(def.name) + ' 강화 · ' + (lvMax ? 'Lv.100 MAX' : 'Lv.' + dlv + ' → Lv.' + (dlv + 1)) + (on ? '' : ' · 지금 숨김') + '">' + (lvMax ? 'MAX' : 'Lv.' + dlv) + '</button>'
+          + '<button type="button" class="rdm-lv-btn' + (lvMax ? ' is-max' : ' has-cost') + (on ? '' : ' is-off') + '" data-act="deco-upgrade" data-deco="' + def.key + '" data-lv="' + dlv + '"' + (lvMax ? '' : ' data-next-wood="' + upCost + '" data-wood-short="' + (upShort ? '1' : '0') + '"') + ' aria-label="' + esc(def.name) + ' 강화 · ' + (lvMax ? 'Lv.100 MAX' : 'Lv.' + dlv + ' → Lv.' + (dlv + 1) + ' · 목재 ' + fmtNum(upCost) + '개' + (upShort ? ' 부족' : '')) + (on ? '' : ' · 지금 숨김') + '">' + lvChipInner + '</button>'
           + '</span>';   /* v46: 미표출 감은 눈 칩(.rdm-off-eye) 제거 — 미표출은 반투명/흐림 + 회색 점선 + 회색 Lv 배지로 구분 */
       } else {
         /* v47c: 아이·어른 모두 목재만 — 목재 칩 하나(+ 배지 + 목재 아이콘 + 필요 목재 숫자), 골드 가격 태그 없음
@@ -13234,6 +13272,8 @@ function renderRanchFriends(){
   if (!grid) return;
   /* v46d: 목장 친구들 보드는 풀밭 표출 여부와 무관하게 S.ranch 전원을 나열한다 (무대 RANCH.mons 는 표출 최대 10마리만) */
   const mons = (S && Array.isArray(S.ranch)) ? S.ranch.filter(function(it){ return it && it.type === 'pokemon' && SP[it.id]; }).map(function(it){ return { item: it, sp: SP[it.id], shiny: isShinyMon(it), uid: it.uid }; }) : [];
+  /* v48m: 목장 친구 목록 정렬 — S.ranch 저장 순서는 건드리지 않고 표시 배열만 정렬한다 (등급/초월/호감도 순) */
+  if (mons.length > 1) mons.sort(function(a, b){ return compareRanchMons(a, b, getRanchSort()); });
   const cap = (S && Number.isFinite(S.ranchCap)) ? Math.max(1, Math.min(100, Math.round(S.ranchCap))) : 20;   /* v44: 오두막 +20칸(20→40) 등 loadState 상한 100과 맞춤 */
   let html = '';
   for (let i = 0; i < mons.length; i++) html += ranchFriendTile(mons[i]);
@@ -13243,6 +13283,7 @@ function renderRanchFriends(){
   renderRanchBuffHead();
   syncRanchFriendSel();
   syncRanchShowBtn();
+  syncRanchSortBtn();
 }
 /* v46: 목장 친구들 패널 헤더 2줄 — 1줄 안내(고정) · 2줄 호감도 총합/버프 요약 */
 function renderRanchBuffHead(){
@@ -13288,6 +13329,59 @@ function toggleRanchShowEdit(){
   if (RANCH.showEdit) hideRanchCard();
   syncRanchShowBtn();
   renderRanchFriends();
+}
+/* ───────── v48m: 목장 친구 정렬 (우하단 눈 버튼 왼쪽 교차 화살표 버튼) ─────────
+   · 누를 때마다 등급 → 초월 → 호감도 순으로 3단 순환 · S.ranchSort 에 저장(없으면 'grade' 폴백)
+   · 등급 순: 전설→레어→희귀→고급→일반(GRADE_ORDER 내림차순) · 동률 시 호감도 → 초월 → 도감번호 → 기존 순서
+   · 초월 순: tr 내림차순 · 동률 시 등급 → 호감도 → 도감번호
+   · 호감도 순: intimacy 내림차순 · 동률 시 등급 → 초월 → 도감번호 */
+const RANCH_SORT_ORDER = ['grade', 'tr', 'intimacy'];
+const RANCH_SORT_LABEL = { grade: '등급 순', tr: '초월 순', intimacy: '호감도 순' };
+function getRanchSort(){
+  const v = S && S.ranchSort;
+  return (v === 'tr' || v === 'intimacy' || v === 'grade') ? v : 'grade';
+}
+function syncRanchSortBtn(){
+  const btn = $('#ranchSortBtn');
+  if (!btn) return;
+  const key = getRanchSort();
+  const cur = RANCH_SORT_LABEL[key];
+  const next = RANCH_SORT_LABEL[RANCH_SORT_ORDER[(RANCH_SORT_ORDER.indexOf(key) + 1) % RANCH_SORT_ORDER.length]];
+  btn.dataset.sort = key;
+  const lab = '목장 친구 정렬: ' + cur + ' (누르면 ' + next + ')';
+  btn.setAttribute('aria-label', lab); btn.setAttribute('title', lab);
+}
+function compareRanchMons(a, b, key){
+  const ga = Math.max(0, GRADE_ORDER.indexOf(a.sp.grade)), gb = Math.max(0, GRADE_ORDER.indexOf(b.sp.grade));
+  const ta = Number(a.item.tr) || 0, tb = Number(b.item.tr) || 0;
+  const ia = Number(a.item.intimacy) || 0, ib = Number(b.item.intimacy) || 0;
+  const da = Number(a.item.id) || 0, db = Number(b.item.id) || 0;
+  if (key === 'tr'){
+    if (tb !== ta) return tb - ta;
+    if (gb !== ga) return gb - ga;
+    if (ib !== ia) return ib - ia;
+    return da - db;
+  }
+  if (key === 'intimacy'){
+    if (ib !== ia) return ib - ia;
+    if (gb !== ga) return gb - ga;
+    if (tb !== ta) return tb - ta;
+    return da - db;
+  }
+  if (gb !== ga) return gb - ga;
+  if (ib !== ia) return ib - ia;
+  if (tb !== ta) return tb - ta;
+  return da - db;
+}
+function cycleRanchSort(){
+  if (!S) return;
+  const cur = getRanchSort();
+  const next = RANCH_SORT_ORDER[(RANCH_SORT_ORDER.indexOf(cur) + 1) % RANCH_SORT_ORDER.length];
+  S.ranchSort = next;
+  scheduleSave(true);
+  syncRanchSortBtn();
+  if (RANCH) renderRanchFriends();
+  showToast('목장 친구 정렬: ' + RANCH_SORT_LABEL[next] + '!', 'good');
 }
 function toggleRanchShowUid(uid){
   if (!S || !RANCH || !RANCH.showEdit || !Array.isArray(S.ranch)) return;
@@ -13910,6 +14004,7 @@ function openRanch(){
     if (n > 0) RANCH.hintTimer = setTimeout(hideRanchHint, 8000);
   }
   syncRanchShowBtn();
+  syncRanchSortBtn();
   RANCH.lastTs = 0;
   if (RANCH.raf) cancelAnimationFrame(RANCH.raf);   // v48l: 혹시 남아 있는 예약 프레임이 있으면 지우고 하나만 건다(중복 루프 방지)
   RANCH.raf = requestAnimationFrame(ranchLoop);
@@ -14162,6 +14257,7 @@ function onDocClick(ev){
     case 'ranch-return': ranchReturn(t.dataset.uid || ''); break;
     case 'ranch-pick': if (RANCH && RANCH.showEdit) toggleRanchShowUid(t.dataset.uid || ''); else ranchPickMon(t.dataset.uid || ''); break;
     case 'ranch-show-edit': toggleRanchShowEdit(); break;
+    case 'ranch-sort': cycleRanchSort(); break;   /* v48m 목장 친구 정렬 3단 순환 */
     case 'deco-mode': toggleRanchDecoMode(); break;
     case 'deco-buy': openRanchDecoModal(t.dataset.deco || ''); break;
     case 'deco-toggle': toggleRanchDeco(t.dataset.deco || ''); break;
