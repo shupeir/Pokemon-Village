@@ -458,6 +458,13 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
 .cm-preview.has-img img{ display:block; }
 .cm-preview .cm-preview-empty{ font-size:11px; color:#8A6238; text-align:center; line-height:1.4; padding:0 8px; }
 .cm-preview.has-img .cm-preview-empty{ display:none; }
+.cm-preview.shiny{ background:linear-gradient(135deg,#FFF7DA,#FCE7A2); border-color:#C9972B; box-shadow: inset 0 0 0 3px #FFFDF2, inset 0 0 0 4px rgba(160,110,20,.25), 0 3px 0 rgba(0,0,0,.25); }
+.cm-total{ font-size:11.5px; line-height:1.5; color:var(--muted); }
+.cm-total:empty{ display:none; }
+.cm-total b{ color:var(--cream); font-weight:700; font-family:var(--font-mono); font-size:11px; }
+.cm-total .warn{ color:#FFB36B; font-weight:700; }
+.cm-total .err{ color:#FF8A73; font-weight:700; }
+.cm-owned .chip.cm-shiny-chip{ background:rgba(255,200,61,.16); color:#FFD95A; border-color:rgba(255,200,61,.5); }
 .cm-meta{ flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; font-size:11.5px; color:var(--muted); line-height:1.5; }
 .cm-meta b{ color:var(--cream); font-weight:700; font-family:var(--font-mono); font-size:11px; }
 .cm-meta .warn{ color:#FFB36B; font-weight:700; }
@@ -1018,12 +1025,20 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
                   <div class="cm-preview" id="cmPreview"><img id="cmPreviewImg" alt="스프라이트 미리보기" draggable="false" /><span class="cm-preview-empty">업로드하면<br>여기에 보여요</span></div>
                   <div class="cm-meta" id="cmMeta"><span>스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span></div>
                 </div>
+                <div class="cm-field"><label for="cmShinySprite">✨ 이로치 스프라이트 PNG 업로드 <small>(선택 · 없으면 일반 스프라이트로 표시)</small></label>
+                  <div class="cm-upload"><input id="cmShinySprite" type="file" accept="image/png,image/webp" aria-label="히든 포켓몬 이로치 스프라이트 이미지 파일" /></div>
+                </div>
+                <div class="cm-preview-box cm-preview-shiny">
+                  <div class="cm-preview shiny" id="cmShinyPreview"><img id="cmShinyPreviewImg" alt="이로치 스프라이트 미리보기" draggable="false" /><span class="cm-preview-empty">✨ 이로치를 올리면<br>여기에 보여요</span></div>
+                  <div class="cm-meta" id="cmShinyMeta"><span>✨ 이로치 스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span></div>
+                </div>
+                <div class="cm-total" id="cmTotalMeta"></div>
                 <div class="cm-owned" id="cmOwned"><span class="cm-owned-empty">플레이어를 선택하면 보유 중인 히든 포켓몬을 보여줘요.</span></div>
                 <div class="cm-actions">
                   <button type="button" class="btn gold" id="cmSend">원격 해금 전송</button>
                   <button type="button" class="btn red" id="cmRemove">해금 제거</button>
                 </div>
-                <p class="cm-note">'원격 해금 전송'은 이 플레이어의 기기(게임이 켜져 있을 때)에서 히든 포켓몬을 도감과 부화 풀에 더해요. 기본 1세대 151종 도감·점수·마스터 뱃지에는 영향이 없어요.</p>
+                <p class="cm-note">'원격 해금 전송'은 이 플레이어의 기기(게임이 켜져 있을 때)에서 히든 포켓몬을 도감과 부화 풀에 더해요. 기본 1세대 151종 도감·점수·마스터 뱃지에는 영향이 없어요. ✨ 이로치 스프라이트를 같이 올리면 그 계정에서 이 히든 포켓몬이 이로치로도 나타날 수 있어요(없으면 일반 스프라이트로 표시).</p>
               </div>
             </section>
 
@@ -1138,9 +1153,12 @@ var tsLastCheck = null;            // 마지막 '미리보기 검사' 결과
 var modalRoot = $('modalRoot'), toastWrap = $('toastWrap');
 var cmId = $('cmId'), cmName = $('cmName'), cmGrade = $('cmGrade'), cmTypes = $('cmTypes'), cmSprite = $('cmSprite');
 var cmPreview = $('cmPreview'), cmPreviewImg = $('cmPreviewImg'), cmMeta = $('cmMeta'), cmOwned = $('cmOwned');
+var cmShinySprite = $('cmShinySprite'), cmShinyPreview = $('cmShinyPreview'), cmShinyPreviewImg = $('cmShinyPreviewImg'), cmShinyMeta = $('cmShinyMeta'), cmTotalMeta = $('cmTotalMeta');
 var cmSend = $('cmSend'), cmRemove = $('cmRemove');
 var CM_SPRITE_WARN_BYTES = 200 * 1024;   // 200KB 초과 시 경고
-var CM_SPRITE_MAX_CHARS = 400000;        // data URL 문자열 상한 (게임 검증과 동일)
+var CM_SPRITE_MAX_CHARS = 400000;        // data URL 문자열 상한 (게임 검증과 동일 — 일반·이로치 각각)
+var CM_TOTAL_WARN_CHARS = 500000;        // 일반+이로치 합산 base64 경고 (한 문서 1MiB 안전 안내)
+var CM_TOTAL_MAX_CHARS = 700000;         // 합산 상한 — firebase-sync MAX_SNAPSHOT_CHARS(700KB) 보호
 
 /* ── 상태 ─────────────────────────────────────────────────────── */
 var FB = null;                     // { app, auth, db, authMod, fsMod }
@@ -1151,6 +1169,7 @@ var commands = [];
 var playersUnsub = null, commandsUnsub = null, authUnsub = null;
 var cmdError = null;
 var cmSpriteDataUrl = '', cmSpriteName = '', cmSpriteBytes = 0;
+var cmShinyDataUrl = '', cmShinyName = '', cmShinyBytes = 0;
 
 /* ── v43: UID 기반 관리자 별명 ─────────────────────────────────
    · 별명은 인게임 닉네임(p.name)이 아니라 uid(p.uid || p.docId)에 묶는다 → 닉네임이 바뀌어도 유지.
@@ -2393,7 +2412,7 @@ function cmdLabel(c){
       var sp = SP[Number(p.id)];
       return '#' + p.id + ' ' + (sp ? sp.name : '포켓몬') + ' 소환';
     }
-    case 'unlock_custom_mon': return '히든 포켓몬 #' + (p.id != null ? p.id : '?') + ' ' + (p.name || '') + ' 원격 해금';
+    case 'unlock_custom_mon': return '히든 포켓몬 #' + (p.id != null ? p.id : '?') + ' ' + (p.name || '') + ' 원격 해금' + (p.shinySprite ? ' · ✨ 이로치' : '');
     case 'remove_custom_mon': return '히든 포켓몬 #' + (p.id != null ? p.id : '?') + ' 해금 제거';
     case 'completeAllMissions': return '숙제 전체 완료';
     case 'finishHunts': return '사냥 즉시 완료';
@@ -2570,13 +2589,17 @@ devPanel.addEventListener('click', function(ev){
 /* ── 히든 포켓몬 원격 해금 패널 ────────────────────────── */
 function cmResetForm(){
   cmSpriteDataUrl = ''; cmSpriteName = ''; cmSpriteBytes = 0;
+  cmShinyDataUrl = ''; cmShinyName = ''; cmShinyBytes = 0;
   if (cmId) cmId.value = '152';
   if (cmName) cmName.value = '';
   if (cmTypes) cmTypes.value = '';
   if (cmGrade) cmGrade.value = 'legend';
   if (cmSprite) cmSprite.value = '';
+  if (cmShinySprite) cmShinySprite.value = '';
   if (cmPreviewImg) cmPreviewImg.removeAttribute('src');
   if (cmPreview) cmPreview.classList.remove('has-img');
+  if (cmShinyPreviewImg) cmShinyPreviewImg.removeAttribute('src');
+  if (cmShinyPreview) cmShinyPreview.classList.remove('has-img');
   cmRenderMeta();
   cmRenderOwned(null);
 }
@@ -2588,20 +2611,29 @@ function cmTypeList(){
   });
   return out.slice(0, 4);
 }
-function cmRenderMeta(){
-  if (!cmMeta) return;
-  if (!cmSpriteDataUrl){
-    cmMeta.innerHTML = '<span>스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span>';
-    return;
-  }
-  var fileKb = (cmSpriteBytes / 1024).toFixed(1);
-  var b64Kb = (cmSpriteDataUrl.length / 1024).toFixed(1);
-  var html = '<span><b>' + esc(cmSpriteName || 'image') + '</b></span>'
-    + '<span>파일 <b>' + fileKb + ' KB</b> · base64 <b>' + b64Kb + ' KB</b> (' + fmtNum(cmSpriteDataUrl.length) + '자)</span>';
-  if (cmSpriteDataUrl.length > CM_SPRITE_MAX_CHARS) html += '<span class="err">⚠ base64가 너무 커요 (최대 약 ' + Math.floor(CM_SPRITE_MAX_CHARS / 1024) + 'KB) — 더 작은 PNG를 올려 주세요</span>';
-  else if (cmSpriteBytes > CM_SPRITE_WARN_BYTES) html += '<span class="warn">⚠ 200KB 초과 — Firestore 1MB 문서 한도에 주의하세요</span>';
+function cmMetaHtml(dataUrl, name, bytes, emptyHtml){
+  if (!dataUrl) return emptyHtml;
+  var fileKb = (bytes / 1024).toFixed(1);
+  var b64Kb = (dataUrl.length / 1024).toFixed(1);
+  var html = '<span><b>' + esc(name || 'image') + '</b></span>'
+    + '<span>파일 <b>' + fileKb + ' KB</b> · base64 <b>' + b64Kb + ' KB</b> (' + fmtNum(dataUrl.length) + '자)</span>';
+  if (dataUrl.length > CM_SPRITE_MAX_CHARS) html += '<span class="err">⚠ base64가 너무 커요 (최대 약 ' + Math.floor(CM_SPRITE_MAX_CHARS / 1024) + 'KB) — 더 작은 PNG를 올려 주세요</span>';
+  else if (bytes > CM_SPRITE_WARN_BYTES) html += '<span class="warn">⚠ 200KB 초과 — Firestore 1MB 문서 한도에 주의하세요</span>';
   else html += '<span>200KB 이하라 가볍게 저장돼요</span>';
-  cmMeta.innerHTML = html;
+  return html;
+}
+function cmRenderMeta(){
+  if (cmMeta) cmMeta.innerHTML = cmMetaHtml(cmSpriteDataUrl, cmSpriteName, cmSpriteBytes, '<span>스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span>');
+  if (cmShinyMeta) cmShinyMeta.innerHTML = cmMetaHtml(cmShinyDataUrl, cmShinyName, cmShinyBytes, '<span>✨ 이로치 스프라이트를 올리면 <b>파일 크기</b>와 <b>base64 크기</b>를 표시해요.</span>');
+  if (!cmTotalMeta) return;
+  /* v49b: 두 스프라이트 합산 안내 — 한 Firestore 문서(1MiB)와 동기화 스냅샷 상한(700KB)을 지키기 위한 경고 */
+  if (!cmSpriteDataUrl || !cmShinyDataUrl){ cmTotalMeta.innerHTML = ''; return; }
+  var total = cmSpriteDataUrl.length + cmShinyDataUrl.length;
+  var html = '<span>일반 + ✨ 이로치 합산 base64 <b>' + (total / 1024).toFixed(1) + ' KB</b> (' + fmtNum(total) + '자) · Firestore 한 문서 1MiB 안전 한도</span>';
+  if (total > CM_TOTAL_MAX_CHARS) html += '<span class="err">⚠ 두 스프라이트 합산이 너무 커요 (약 ' + Math.floor(CM_TOTAL_MAX_CHARS / 1024) + 'KB 초과) — 세이브 전체 동기화(700KB) 한도를 넘어요. 더 작은 PNG로 올려 주세요</span>';
+  else if (total > CM_TOTAL_WARN_CHARS) html += '<span class="warn">⚠ 합산 base64가 커요 — 세이브 전체가 700KB 동기화 한도를 넘지 않게 작은 PNG를 권장해요</span>';
+  else html += '<span>두 파일을 합쳐도 여유로워요</span>';
+  cmTotalMeta.innerHTML = html;
 }
 function cmSetSprite(dataUrl, name, bytes){
   cmSpriteDataUrl = dataUrl || ''; cmSpriteName = name || ''; cmSpriteBytes = bytes || 0;
@@ -2611,6 +2643,17 @@ function cmSetSprite(dataUrl, name, bytes){
   } else {
     cmPreviewImg.removeAttribute('src');
     cmPreview.classList.remove('has-img');
+  }
+  cmRenderMeta();
+}
+function cmSetShinySprite(dataUrl, name, bytes){
+  cmShinyDataUrl = dataUrl || ''; cmShinyName = name || ''; cmShinyBytes = bytes || 0;
+  if (cmShinyDataUrl){
+    if (cmShinyPreviewImg) cmShinyPreviewImg.src = cmShinyDataUrl;
+    if (cmShinyPreview) cmShinyPreview.classList.add('has-img');
+  } else {
+    if (cmShinyPreviewImg) cmShinyPreviewImg.removeAttribute('src');
+    if (cmShinyPreview) cmShinyPreview.classList.remove('has-img');
   }
   cmRenderMeta();
 }
@@ -2631,6 +2674,7 @@ function cmRenderOwned(p){
     return '<span class="cm-owned-item"><b>#' + esc(m.id != null ? m.id : k) + ' ' + esc(m.name || '?') + '</b>'
       + '<span class="chip">' + esc(GRADE_KO[m.grade] || m.grade || '?') + '</span>'
       + (Array.isArray(m.types) && m.types.length ? '<span class="chip">' + esc(m.types.join(' · ')) + '</span>' : '')
+      + ((typeof m.shinySprite === 'string' && m.shinySprite.indexOf('data:image/') === 0) ? '<span class="chip cm-shiny-chip">✨ 이로치 등록됨</span>' : '')
       + '</span>';
   }).join('');
 }
@@ -2640,6 +2684,15 @@ if (cmSprite) cmSprite.addEventListener('change', function(){
   if (!/^image\/(png|webp)$/i.test(f.type || '')){ showToast('PNG 또는 WEBP 이미지만 올릴 수 있어요', true); cmSprite.value = ''; cmSetSprite('', '', 0); return; }
   var reader = new FileReader();
   reader.onload = function(){ cmSetSprite(String(reader.result || ''), f.name, f.size); };
+  reader.onerror = function(){ showToast('파일을 읽지 못했어요', true); };
+  reader.readAsDataURL(f);
+});
+if (cmShinySprite) cmShinySprite.addEventListener('change', function(){
+  var f = cmShinySprite.files && cmShinySprite.files[0];
+  if (!f){ cmSetShinySprite('', '', 0); return; }
+  if (!/^image\/(png|webp)$/i.test(f.type || '')){ showToast('이로치도 PNG 또는 WEBP 이미지만 올릴 수 있어요', true); cmShinySprite.value = ''; cmSetShinySprite('', '', 0); return; }
+  var reader = new FileReader();
+  reader.onload = function(){ cmSetShinySprite(String(reader.result || ''), f.name, f.size); };
   reader.onerror = function(){ showToast('파일을 읽지 못했어요', true); };
   reader.readAsDataURL(f);
 });
@@ -2656,7 +2709,16 @@ if (cmSend) cmSend.addEventListener('click', function(){
   if (!cmSpriteDataUrl){ showToast('스프라이트 PNG를 올려 주세요', true); return; }
   if (!/^data:image\/(png|webp|jpeg|jpg);base64,/.test(cmSpriteDataUrl)){ showToast('스프라이트 이미지 형식이 올바르지 않아요', true); return; }
   if (cmSpriteDataUrl.length > CM_SPRITE_MAX_CHARS){ showToast('스프라이트가 너무 커요 — 더 작은 PNG를 올려 주세요', true); return; }
-  sendCommand('unlock_custom_mon', { id: id, name: name, grade: grade, types: types, spriteDataUrl: cmSpriteDataUrl });
+  var shiny = '';
+  if (cmShinyDataUrl){
+    if (!/^data:image\/(png|webp|jpeg|jpg);base64,/.test(cmShinyDataUrl)){ showToast('이로치 스프라이트 이미지 형식이 올바르지 않아요', true); return; }
+    if (cmShinyDataUrl.length > CM_SPRITE_MAX_CHARS){ showToast('이로치 스프라이트가 너무 커요 — 더 작은 PNG를 올려 주세요', true); return; }
+    shiny = cmShinyDataUrl;
+  }
+  if (shiny && (cmSpriteDataUrl.length + shiny.length) > CM_TOTAL_MAX_CHARS){ showToast('두 스프라이트 합산이 너무 커요 — 각각 더 작은 PNG로 올려 주세요', true); return; }
+  var payload = { id: id, name: name, grade: grade, types: types, spriteDataUrl: cmSpriteDataUrl };
+  if (shiny) payload.shinySprite = shiny;   // v49b: 업로드 안 했으면 생략(기존 shinySprite 는 게임이 유지)
+  sendCommand('unlock_custom_mon', payload);
 });
 if (cmRemove) cmRemove.addEventListener('click', function(){
   if (!FB || !selectedKey){ showToast('플레이어를 먼저 선택해 주세요', true); return; }
