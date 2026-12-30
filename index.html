@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b573a8fca1da" />
+<meta name="pkv-build" content="b87e4c586fe2" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -5743,6 +5743,29 @@ function evoState(item){
 /* 맨 위 항목이 최신 — 새 버전을 낼 때 맨 앞에 항목 하나만 추가하면
    S.lastSeenPatch 와 달라질 때 게임 진입 후 자동으로 1회 팝업이 뜬다. */
 const PATCH_NOTES = [
+  {
+    ver: 'v48',
+    date: '2026.12.30',
+    title: '초월 시스템 · 노란 하트 · 화면 개선 업데이트',
+    kidTitle: '초월이 열렸어요!',
+    adultTitle: '초월 시스템 · 노란 하트 · 화면 개선 업데이트',
+    kid: {
+      greeting: '안녕, 꼬마 트레이너! 오늘은 친구들이 더 강해지는 특별한 소식이 있단다!',
+      items: [
+        { title: '같은 친구를 합쳐 초월해요!', desc: '같은 포켓몬 친구를 만나면 합쳐서 초월(+1~+5)을 할 수 있어요! 초월하면 핑크 하트 위에 반짝이는 노란 하트가 생겨서 훨씬 더 친해질 수 있단다. (초월한 친구는 더 이상 진화하지 않아요!)' },
+        { title: '목장엔 한 종류씩, 이로치는 따로!', desc: '일반 친구와 반짝이는 이로치 친구는 서로 다른 친구로 쳐서 목장에서 함께 놀 수 있어요! 도감에서도 이로치 친구를 따로 다시 부를 수 있단다.' }
+      ]
+    },
+    adult: {
+      greeting: '오호, 또 흥미로운 연구 성과가 나왔단다!',
+      items: [
+        { title: '초월 시스템이 열렸단다!', desc: '중복으로 만난 친구를 합쳐 최대 +5까지 초월할 수 있고, 초월할 때마다 노란 하트 레벨이 열려 더 깊은 호감도를 쌓을 수 있단다. 호감도는 둘 중 더 높은 쪽으로 이어받지만, 한 번 초월하면 진화는 불가능하니 신중하게 결정하렴!' },
+        { title: '목장 규칙과 이로치 개선', desc: '목장에는 같은 친구를 중복으로 둘 수 없지만, 일반과 이로치는 별개 친구로 함께 지낼 수 있단다. 도감에서도 이로치를 따로 다시 부를 수 있단다.' },
+        { title: '인사 효과음과 PC·가로 화면 대응', desc: "목장에서 '모두에게 인사하기'를 누르면 반짝이는 효과음이 울리고, 컴퓨터나 가로 화면에서도 세로 비율로 깔끔하게 즐길 수 있도록 다듬었단다." },
+        { title: '편의와 뱃지 다듬기', desc: '최고의 친구 선물 중복 오류 수정이 있었단다.' }
+      ]
+    }
+  },
   {
     ver: 'v47',
     date: '2026.12.29',
