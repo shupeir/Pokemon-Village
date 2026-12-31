@@ -191,6 +191,72 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 }
 .stat-card:nth-child(2) b{ color:#9BE58A; }
 .stat-card:nth-child(3) b{ color:#9CC6FF; }
+/* ── v49j: 전체 선물 발송 카드 (기존 딥그린+골드 테마) ── */
+.gift-all{
+  margin-bottom:14px; padding:12px 14px 12px; border-radius:16px;
+  background:linear-gradient(180deg,#1F4039 0%, #17322D 100%);
+  border:1.5px solid var(--line2);
+  box-shadow:0 10px 26px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.05);
+  min-width:0;
+}
+.ga-head{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:9px; }
+.ga-title{ display:flex; align-items:center; gap:6px; font-family:var(--font-title); font-size:17px; line-height:1.2; color:var(--gold2); white-space:nowrap; }
+.ga-title .ga-emoji{ font-size:17px; line-height:1; }
+.ga-title small{ font-family:var(--font-mono); font-size:10px; font-weight:700; letter-spacing:.12em; color:var(--muted); }
+.ga-count{
+  font-family:var(--font-num); font-weight:700; font-size:15px; letter-spacing:.02em; font-variant-numeric:tabular-nums;
+  padding:2px 10px; border-radius:999px; background:rgba(255,200,61,.12); border:1px solid rgba(255,200,61,.42); color:var(--gold2);
+}
+.ga-grid{ display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:8px; }
+.ga-field{ display:flex; flex-direction:column; gap:4px; min-width:0; }
+.ga-field.ga-span4{ grid-column:1 / -1; }
+.ga-field > span{ font-size:11.5px; font-weight:700; color:var(--muted); }
+.ga-field > span em{ font-style:normal; color:var(--gold); }
+.ga-field input, .ga-field select{
+  width:100%; min-width:0; height:38px; padding:0 10px;
+  background:#0F2622; border:1.5px solid var(--line); border-radius:10px;
+  color:var(--cream); font-size:14px; outline:none; transition:border-color .15s, box-shadow .15s;
+}
+.ga-field select{ -webkit-appearance:none; appearance:none; padding-right:26px; background-image:linear-gradient(45deg, transparent 50%, var(--gold) 50%), linear-gradient(135deg, var(--gold) 50%, transparent 50%); background-position:calc(100% - 14px) 50%, calc(100% - 9px) 50%; background-size:5px 5px, 5px 5px; background-repeat:no-repeat; }
+.ga-field input:focus, .ga-field select:focus{ border-color:var(--gold); box-shadow:0 0 0 3px rgba(255,200,61,.12); }
+.ga-summary{
+  margin-top:9px; padding:7px 10px; border-radius:10px; text-align:center;
+  background:rgba(255,200,61,.08); border:1px dashed rgba(255,200,61,.36); color:var(--gold2);
+  font-family:var(--font-num); font-weight:700; font-size:16px; letter-spacing:.02em; font-variant-numeric:tabular-nums;
+}
+.ga-foot{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:9px; }
+.ga-foot .btn.gold{ min-width:126px; min-height:40px; font-family:var(--font-title); font-size:15px; }
+.ga-note{ flex:1 1 220px; min-width:0; font-size:11.5px; line-height:1.5; color:var(--muted2); word-break:keep-all; }
+.ga-note b{ color:var(--muted); }
+.ga-status{
+  margin-top:9px; padding:8px 10px; border-radius:10px; font-size:12.5px; line-height:1.55;
+  background:#122925; border:1px solid var(--line); color:var(--ink); word-break:break-word;
+}
+.ga-status.ok{ border-color:rgba(93,187,71,.55); color:#C6F0BA; }
+.ga-status.bad{ border-color:rgba(224,86,63,.55); color:#FFC7BA; }
+.ga-status .ga-fails{ margin-top:5px; font-size:11.5px; line-height:1.5; color:#FFC7BA; }
+/* 2중 확인 모달 (전체 선물 발송) */
+.ga-confirm-rewards{ margin:8px 0 8px; padding:8px 10px; border-radius:10px; background:rgba(255,200,61,.12); border:1px solid rgba(255,200,61,.4); color:var(--gold2); font-family:var(--font-num); font-weight:700; font-size:18px; letter-spacing:.02em; }
+.ga-confirm-row{ display:flex; gap:8px; align-items:baseline; margin:4px 0; font-size:12.5px; line-height:1.55; }
+.ga-confirm-row > span{ flex:0 0 50px; color:var(--muted2); }
+.ga-confirm-row > b{ flex:1 1 auto; min-width:0; color:var(--cream); font-weight:600; word-break:break-word; }
+.ga-confirm-row > b.ga-gid{ font-family:var(--font-mono); font-size:11.5px; color:var(--gold2); word-break:break-all; }
+.ga-confirm-note{ margin-top:8px; font-size:11.5px; line-height:1.55; color:var(--muted2); }
+.ga-progress{ margin:10px 0 4px; }
+.ga-progress-tx{ font-family:var(--font-num); font-weight:700; font-size:16px; color:var(--gold2); margin-bottom:5px; }
+.ga-progress-bar{ height:10px; border-radius:99px; background:#0F2420; border:1px solid var(--line); overflow:hidden; }
+.ga-progress-bar > i{ display:block; height:100%; width:0%; background:linear-gradient(90deg,#FFD65A,#E8A51A); transition:width .15s linear; }
+.ga-result{ margin-top:8px; font-size:12.5px; line-height:1.6; color:var(--ink); }
+.ga-result .ok{ color:#9BE58A; font-weight:700; }
+.ga-result .bad{ color:#FFC7BA; font-weight:700; }
+.ga-result .ga-fail-list{ margin:6px 0 0; padding:8px 10px; border-radius:10px; background:rgba(224,86,63,.12); border:1px solid rgba(224,86,63,.45); color:#FFC7BA; font-size:11.5px; line-height:1.55; max-height:150px; overflow:auto; }
+@media (max-width: 720px){
+  .ga-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+  .ga-field.ga-span4{ grid-column:1 / -1; }
+}
+@media (max-width: 380px){
+  .ga-grid{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+}
 .toolbar{ display:flex; align-items:center; gap:10px; margin-bottom:12px; }
 .search-box{ position:relative; flex:1; min-width:0; }
 .search-ico{ position:absolute; left:12px; top:50%; width:16px; height:16px; transform:translateY(-50%); color:var(--muted2); pointer-events:none; }
@@ -842,6 +908,38 @@ select.cm-input{ appearance:none; -webkit-appearance:none; padding-right:26px; }
       <div class="stat-card"><span class="stat-label">총 플레이어</span><b id="statTotal">0</b></div>
       <div class="stat-card"><span class="stat-label">오늘 활성</span><b id="statToday">0</b></div>
       <div class="stat-card"><span class="stat-label">지금 접속 중<small>5분 내</small></span><b id="statOnline">0</b></div>
+    </section>
+
+    <!-- v49j: 전체 선물 발송 — 등록된 전체 플레이어의 players/{uid}/commands 로 gift_mail 명령을 순차 전송 -->
+    <section class="gift-all" id="giftAllCard" aria-label="전체 선물 발송">
+      <div class="ga-head">
+        <div class="ga-title"><span class="ga-emoji" aria-hidden="true">🎁</span> 전체 선물 발송 <small>ALL PLAYERS</small></div>
+        <span class="ga-count" id="gaCount">대상 0명</span>
+      </div>
+      <div class="ga-grid">
+        <label class="ga-field ga-span4"><span>제목</span><input id="gaTitle" type="text" maxlength="80" value="🎊 2027 해피 뉴 이어!" autocomplete="off" /></label>
+        <label class="ga-field ga-span4"><span>메시지</span><input id="gaMessage" type="text" maxlength="300" value="새해 복 많이 받으세요! 작은 선물을 준비했어요." autocomplete="off" /></label>
+        <label class="ga-field"><span>골드 <em>G</em></span><input id="gaCoins" type="number" inputmode="numeric" min="0" max="999999999" step="1" value="2027" /></label>
+        <label class="ga-field"><span>목재</span><input id="gaWood" type="number" inputmode="numeric" min="0" max="999999999" step="1" value="500" /></label>
+        <label class="ga-field"><span>알 등급</span>
+          <select id="gaEggGrade">
+            <option value="0">없음</option>
+            <option value="1">일반</option>
+            <option value="2">고급</option>
+            <option value="3">희귀</option>
+            <option value="4">레어</option>
+            <option value="5" selected>전설</option>
+            <option value="6">프리즘 (히든)</option>
+          </select>
+        </label>
+        <label class="ga-field"><span>알 개수</span><input id="gaEggCount" type="number" inputmode="numeric" min="0" max="99" step="1" value="1" /></label>
+      </div>
+      <div class="ga-summary" id="gaSummary">골드 +2,027 G · 목재 +500 · 전설 알 ×1</div>
+      <div class="ga-foot">
+        <button type="button" class="btn gold" id="gaSend">전체 발송</button>
+        <span class="ga-note">알 슬롯(보관소 9칸)이 부족한 플레이어는 수령 팝업에서 <b>선물 받기</b>가 잠기고, 빈 자리가 생기면 그때 받을 수 있어요. 한 번 받은 선물은 giftId 로 중복 지급이 막혀요.</span>
+      </div>
+      <div class="ga-status hidden" id="gaStatus" role="status" aria-live="polite"></div>
     </section>
 
     <div class="toolbar">
@@ -1889,6 +1987,8 @@ function resetViewState(){
   cmdCount.textContent = '';
   hideBanner(); setLive(true, '실시간 연결');
   statTotal.textContent = '0'; statToday.textContent = '0'; statOnline.textContent = '0';
+  if (gaStatusEl){ gaStatusEl.classList.add('hidden'); gaStatusEl.classList.remove('ok', 'bad'); gaStatusEl.textContent = ''; }
+  if (gaSendBtn) gaSendBtn.disabled = false;
   [selSprite, spawnSprite].forEach(function(el){ el.classList.add('empty'); el.style.cssText = ''; });
   goldInput.value = ''; spawnInput.value = '';
   setSpawnPreview();
@@ -2380,6 +2480,7 @@ function renderAll(){
   renderPlayerList();
   updatePanel();
   updateRelativeTimes();
+  if (typeof updateGiftAllUI === 'function') updateGiftAllUI();
 }
 
 /* ── 명령 기록 ────────────────────────────────────────────────── */
@@ -2408,6 +2509,7 @@ function cmdLabel(c){
       return '뱃지 회수 · ' + (rvDef ? rvDef.name : (p.badgeId || '?'));
     }
     case 'giveEgg': return (EGG_LABEL[Number(p.rarity)] || '알') + ' 알 선물';
+    case 'gift_mail': return '🎁 전체 선물 · ' + (p.title || '선물');
     case 'spawnPokemon': {
       var sp = SP[Number(p.id)];
       return '#' + p.id + ' ' + (sp ? sp.name : '포켓몬') + ' 소환';
@@ -2531,6 +2633,157 @@ cmdHistory.addEventListener('click', function(ev){
     showToast(firestoreErrorKo(err), true);
   });
 });
+
+/* ── v49j: 전체 선물 발송 (ALL PLAYERS) ─────────────────────────
+   등록된 전체 플레이어(players 배열 · 검색 필터 아님)의 players/{uid}/commands 로 gift_mail 명령을 순차 전송한다.
+   같은 giftId 를 모두에게 보내고, 앱은 giftId 로 중복 적재·중복 지급을 막는다. */
+var GIFT_EGG_LABEL = { 0:'없음', 1:'일반', 2:'고급', 3:'희귀', 4:'레어', 5:'전설', 6:'프리즘' };
+var giftAllSending = false;
+var gaTitleEl = $('gaTitle'), gaMessageEl = $('gaMessage'), gaCoinsEl = $('gaCoins'), gaWoodEl = $('gaWood'), gaEggGradeEl = $('gaEggGrade'), gaEggCountEl = $('gaEggCount');
+var gaSendBtn = $('gaSend'), gaCountEl = $('gaCount'), gaSummaryEl = $('gaSummary'), gaStatusEl = $('gaStatus');
+function gaInt(v, max){
+  var n = Math.floor(Number(v));
+  if (!isFinite(n) || n < 0) return 0;
+  return Math.min(max || 999999999, n);
+}
+function gaReadForm(){
+  var title = String(gaTitleEl.value || '').trim();
+  var message = String(gaMessageEl.value || '').trim();
+  var coinsRaw = String(gaCoinsEl.value || '').trim();
+  var woodRaw = String(gaWoodEl.value || '').trim();
+  var eggCountRaw = String(gaEggCountEl.value || '').trim();
+  var coins = coinsRaw === '' ? 0 : Math.floor(Number(coinsRaw));
+  var wood = woodRaw === '' ? 0 : Math.floor(Number(woodRaw));
+  var eggCount = eggCountRaw === '' ? 0 : Math.floor(Number(eggCountRaw));
+  var eggRarity = Number(gaEggGradeEl.value) || 0;
+  if (!title) return { ok:false, err:'제목을 입력해 주세요' };
+  if (!isFinite(coins) || coins < 0 || String(coins) !== String(Number(coinsRaw))) return { ok:false, err:'골드는 0 이상의 정수로 입력해 주세요' };
+  if (!isFinite(wood) || wood < 0 || String(wood) !== String(Number(woodRaw))) return { ok:false, err:'목재는 0 이상의 정수로 입력해 주세요' };
+  if (!isFinite(eggCount) || eggCount < 0) return { ok:false, err:'알 개수는 0 이상의 정수로 입력해 주세요' };
+  if (eggRarity < 0 || eggRarity > 6) eggRarity = 0;
+  if (eggRarity === 0) eggCount = 0;   // 알 등급 '없음'이면 알 개수는 무시
+  if (coins === 0 && wood === 0 && eggCount === 0) return { ok:false, err:'골드·목재·알이 모두 0이에요. 최소 한 가지 보상은 있어야 해요' };
+  if (eggRarity > 0 && eggCount > 99) return { ok:false, err:'알 개수는 최대 99개까지 입력할 수 있어요' };
+  return { ok:true, title:title, message:message, coins:Math.min(999999999, coins), wood:Math.min(999999999, wood), eggRarity:eggRarity, eggCount:eggCount };
+}
+function gaSummaryText(g){
+  var parts = [];
+  var coins = Number(g && g.coins) || 0, wood = Number(g && g.wood) || 0;
+  var eggRarity = Number(g && g.eggRarity) || 0, eggCount = Number(g && g.eggCount) || 0;
+  if (coins > 0) parts.push('골드 +' + fmtNum(coins) + ' G');
+  if (wood > 0) parts.push('목재 +' + fmtNum(wood));
+  if (eggRarity > 0 && eggCount > 0) parts.push((GIFT_EGG_LABEL[eggRarity] || '알') + ' 알 ×' + fmtNum(eggCount));
+  return parts.join(' · ') || '보상 없음';
+}
+function updateGiftAllUI(){
+  if (!gaCountEl) return;
+  gaCountEl.textContent = '대상 ' + fmtNum(players.length) + '명';
+  var g = gaReadForm();
+  if (g.ok){
+    gaSummaryEl.textContent = gaSummaryText(g);
+    gaSummaryEl.classList.remove('is-empty');
+  } else {
+    var coins = gaInt(gaCoinsEl.value), wood = gaInt(gaWoodEl.value);
+    var er = Number(gaEggGradeEl.value) || 0, ec = er ? gaInt(gaEggCountEl.value, 99) : 0;
+    var empty = coins === 0 && wood === 0 && ec === 0;
+    gaSummaryEl.textContent = empty ? '보상이 모두 0이에요 — 발송할 수 없어요' : (gaSummaryText({ coins:coins, wood:wood, eggRarity:er, eggCount:ec }) + ' · ' + g.err);
+    gaSummaryEl.classList.toggle('is-empty', empty);
+  }
+}
+[gaTitleEl, gaMessageEl, gaCoinsEl, gaWoodEl, gaEggGradeEl, gaEggCountEl].forEach(function(el){
+  if (!el) return;
+  el.addEventListener('input', updateGiftAllUI);
+  el.addEventListener('change', updateGiftAllUI);
+});
+function openGiftAllConfirm(){
+  if (giftAllSending) return;
+  if (!FB || !FB.auth || !FB.auth.currentUser){ showToast('로그인 후 다시 시도해 주세요', true); return; }
+  if (!players.length){ showToast('발송할 플레이어가 없어요', true); return; }
+  var g = gaReadForm();
+  if (!g.ok){ showToast(g.err, true); updateGiftAllUI(); return; }
+  var n = players.length;
+  var giftId = 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8);
+  var params = { giftId: giftId, title: g.title, message: g.message, coins: g.coins, wood: g.wood, eggRarity: g.eggRarity, eggCount: g.eggCount };
+  openModal('<h2>전체 선물 발송 확인 <small class="modal-sub">2차 확인</small></h2>'
+    + '<p><b>등록된 전체 ' + fmtNum(n) + '명에게 발송할까요?</b></p>'
+    + '<div class="ga-confirm-rewards">' + esc(gaSummaryText(params)) + '</div>'
+    + '<div class="ga-confirm-row"><span>제목</span><b>' + esc(params.title) + '</b></div>'
+    + (params.message ? '<div class="ga-confirm-row"><span>메시지</span><b>' + esc(params.message) + '</b></div>' : '')
+    + '<div class="ga-confirm-row"><span>알 등급</span><b>' + esc(GIFT_EGG_LABEL[params.eggRarity] || '없음') + (params.eggCount > 0 ? ' × ' + fmtNum(params.eggCount) + '개' : '') + '</b></div>'
+    + '<div class="ga-confirm-row"><span>giftId</span><b class="ga-gid">' + esc(giftId) + '</b></div>'
+    + '<div class="ga-confirm-note">플레이어 1명당 commands 문서 1건이 추가돼요. 각 기기는 게임을 열면 이 선물을 받고, 같은 giftId 는 중복 지급되지 않아요. 알 슬롯이 부족한 기기에서는 수령 버튼이 잠겨요.</div>'
+    + '<div class="ga-progress hidden" id="gaProgress"><div class="ga-progress-tx" id="gaProgressTx">발송 중… 0 / ' + fmtNum(n) + '</div><div class="ga-progress-bar"><i id="gaProgressBar"></i></div></div>'
+    + '<div class="ga-result hidden" id="gaResult"></div>'
+    + '<div class="modal-actions"><button type="button" class="btn" id="mCancel">취소</button>'
+    + '<button type="button" class="btn red" id="mGiftSend">전체 발송</button></div>');
+  var mCancel = $('mCancel'), mGiftSend = $('mGiftSend');
+  mCancel.onclick = function(){ if (!giftAllSending) closeModal(); };
+  mGiftSend.onclick = function(){ if (!giftAllSending) startGiftAllSend(params); };
+}
+function startGiftAllSend(params){
+  if (giftAllSending || !FB) return;
+  var fsMod = FB.fsMod, db = FB.db;
+  var list = players.map(function(p){
+    var key = aliasKeyOf(p);
+    var nm = (aliasOf(key) || p.name || '트레이너');
+    return { uid: p.docId, name: nm };
+  });
+  var n = list.length;
+  if (!n) return;
+  var done = 0, okCount = 0, fails = [];
+  giftAllSending = true;
+  if (gaSendBtn) gaSendBtn.disabled = true;
+  var mCancel = $('mCancel'), mGiftSend = $('mGiftSend');
+  if (mCancel) mCancel.disabled = true;
+  if (mGiftSend){ mGiftSend.disabled = true; mGiftSend.textContent = '발송 중…'; }
+  var pw = $('gaProgress'), ptx = $('gaProgressTx'), pbar = $('gaProgressBar'), resEl = $('gaResult');
+  if (pw) pw.classList.remove('hidden');
+  if (gaStatusEl){ gaStatusEl.classList.remove('hidden', 'ok', 'bad'); gaStatusEl.textContent = ''; }
+  function setProgress(){
+    var tx = '발송 중… ' + fmtNum(done) + ' / ' + fmtNum(n);
+    if (ptx) ptx.textContent = tx;
+    if (pbar) pbar.style.width = (n ? Math.round(done / n * 100) : 100) + '%';
+    if (gaStatusEl) gaStatusEl.textContent = tx;
+  }
+  setProgress();
+  var createdBy = FB.auth.currentUser ? (FB.auth.currentUser.email || FB.auth.currentUser.uid) : '';
+  var idx = 0;
+  function next(){
+    if (idx >= n){ finish(); return; }
+    var u = list[idx++];
+    var payload = {
+      type: 'gift_mail', params: params, status: 'pending',
+      createdAt: fsMod.serverTimestamp(), createdBy: createdBy
+    };
+    Promise.resolve().then(function(){
+      return fsMod.addDoc(fsMod.collection(db, 'players', u.uid, 'commands'), payload);
+    }).then(function(){ okCount += 1; }, function(err){ fails.push({ name: u.name, uid: u.uid, msg: firestoreErrorKo(err) }); }).then(function(){
+      done += 1; setProgress(); next();
+    });
+  }
+  function finish(){
+    giftAllSending = false;
+    if (gaSendBtn) gaSendBtn.disabled = false;
+    if (mGiftSend) mGiftSend.classList.add('hidden');
+    if (mCancel){ mCancel.disabled = false; mCancel.textContent = '닫기'; }
+    var html = '<span class="ok">성공 ' + fmtNum(okCount) + '명</span>' + (fails.length ? ' · <span class="bad">실패 ' + fmtNum(fails.length) + '명</span>' : ' · 실패 0명');
+    if (fails.length){
+      html += '<div class="ga-fail-list">' + fails.map(function(f){
+        return '<div>· ' + esc(f.name) + ' <code>' + esc(f.uid) + '</code> — ' + esc(f.msg) + '</div>';
+      }).join('') + '</div>';
+    }
+    if (resEl){ resEl.innerHTML = html; resEl.classList.remove('hidden'); }
+    if (gaStatusEl){
+      gaStatusEl.innerHTML = '발송 완료 · 성공 ' + fmtNum(okCount) + '명 · 실패 ' + fmtNum(fails.length) + '명'
+        + (fails.length ? '<div class="ga-fails">' + fails.map(function(f){ return '· ' + esc(f.name) + ' (' + esc(f.uid) + ') — ' + esc(f.msg); }).join('<br>') + '</div>' : '');
+      gaStatusEl.classList.add(fails.length ? 'bad' : 'ok');
+    }
+    showToast('전체 선물 발송 완료 · 성공 ' + fmtNum(okCount) + '명' + (fails.length ? ' · 실패 ' + fmtNum(fails.length) + '명' : ''), fails.length ? true : undefined);
+  }
+  next();
+}
+if (gaSendBtn) gaSendBtn.addEventListener('click', openGiftAllConfirm);
+updateGiftAllUI();
 
 /* v36: 개별 뱃지 회수 — 확인 후 revokeBadge 원격 명령 전송 (그 뱃지 수령 상태만 삭제) */
 function onRevokeBadge(id){

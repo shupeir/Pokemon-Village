@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="baf0b5c93783" />
+<meta name="pkv-build" content="b315380c96c5" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3020,6 +3020,27 @@ img.bf-sprite{ object-fit:contain; object-position:center; image-rendering:pixel
 }
 .bf-get-friend{ color:#FFE27A; text-shadow:0 2px 0 #1A1038, 0 0 12px rgba(255,214,110,.75); }
 .bf-get-hint{ font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:13px; line-height:1.4; color:#CFC4FF; }
+/* v49m: 최고의 친구 선물 상향 — 타일이 4장 이상(아이템 4종 + 목재 = 최대 5장)이면 3+2로 줄바꿈한다.
+   일괄 사냥 연출(.bulk.is-many)과 같은 방식(세로 flex + flex-wrap + 88px 타일)으로 390·360px 넘침 0.
+   성능 규칙 유지: backdrop-filter 0 · will-change 0 · filter 애니메이션 0 */
+.egg-get-overlay.bf-get-overlay.bf-many{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  padding:24px 12px calc(24px + env(safe-area-inset-bottom));
+}
+.egg-get-overlay.bf-get-overlay.bf-many .egg-get-wrap.bf-get-wrap{
+  position:relative; left:auto; top:auto; transform:none; width:min(92vw, 344px); height:auto; min-height:150px; padding:10px 0;
+}
+.egg-get-overlay.bf-get-overlay.bf-many .bf-get-items{
+  flex-wrap:wrap; width:100%; max-width:min(92vw, 288px); gap:12px 8px; align-items:flex-start;
+}
+.egg-get-overlay.bf-get-overlay.bf-many .bf-get-item{ flex:0 0 auto; width:88px; }
+.egg-get-overlay.bf-get-overlay.bf-many .egg-get-wrap .bf-get-item .ico.item-ico{ width:46px; }
+.egg-get-overlay.bf-get-overlay.bf-many .egg-get-wrap .bf-get-item .tier-sprite.bf-get-tier{ width:48px; height:48px; }
+.egg-get-overlay.bf-get-overlay.bf-many .bf-get-label{ font-size:12px; padding:1px 7px 2px; gap:3px; }
+.egg-get-overlay.bf-get-overlay.bf-many .bf-get-label .bf-get-cnt{ font-size:13.5px; }
+.egg-get-overlay.bf-get-overlay.bf-many .bf-get-info{
+  position:relative; left:auto; top:auto; transform:none; width:min(86vw, 336px);
+}
 
 /* v30: 도감 최고의 친구 다시 부르기 안내 */
 .dex-guide-recall{ display:inline-block; margin-top:2px; color:#B0354F; font-weight:700; }
@@ -5078,6 +5099,283 @@ body.ranch-open{ overflow:hidden; }
   .q-oak{ width:30px; height:30px; }
 }
 
+/* ───────────────────────── v49j: 전체 선물 (홈 선물함 배지 · 선물 받기 팝업 · 개발자 테스트) ───────────────────────── */
+/* 홈 무대 좌상단 — 미수령 선물이 1개 이상일 때만 보이고, 0개면 DOM 자체가 없다 (기존 UI 방해 0) */
+.gift-box-btn{
+  position:absolute; top:4px; left:6px; z-index:5;
+  display:inline-flex; align-items:center; gap:5px; height:38px; padding:0 9px 0 7px; margin:0;
+  border-radius:999px; border:2px solid #3B220D; cursor:pointer;
+  background:linear-gradient(180deg,#FFE87C 0%, #F4BC3F 58%, #DA9C20 100%);
+  box-shadow:0 3px 0 #7A4A10, 0 0 0 3px rgba(255,220,110,.28), inset 0 1px 0 rgba(255,255,255,.65);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; color:#4A2408; font-size:13.5px; line-height:1;
+  touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+}
+.gift-box-btn:active{ transform:translateY(2px); box-shadow:0 1px 0 #7A4A10, inset 0 1px 0 rgba(255,255,255,.65); }
+.gift-box-btn:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.gift-box-btn .gb-ico{ font-size:16px; line-height:1; }
+.gift-box-btn .gb-tx{ letter-spacing:.2px; }
+.gift-box-btn .gb-chip{
+  min-width:20px; height:20px; padding:0 5px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center;
+  background:#E0473A; color:#FFF8E2; border:2px solid #3B220D;
+  font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:14px; line-height:1; font-variant-numeric:tabular-nums;
+}
+
+/* 선물 받기 팝업 (기존 우드+양피지 모달 톤 그대로 · blur/will-change 0) */
+.modal.gift-modal .modal-body{ padding:12px 10px 11px; }
+.gift-card{ display:flex; flex-direction:column; gap:9px; }
+.gift-count{
+  align-self:center; padding:2px 10px; border-radius:999px; background:#5A3417; color:#FFE9A6;
+  font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:13px; line-height:1.35; letter-spacing:.02em;
+}
+.gift-head{ text-align:center; }
+.gift-title{ font-family:'Jua','Pretendard',sans-serif; font-size:19px; line-height:1.3; color:#5A3417; word-break:keep-all; }
+.gift-msg{ margin:5px 0 0; font-size:13.5px; line-height:1.55; color:#6B4423; word-break:keep-all; white-space:pre-line; }
+.gift-rewards{ display:flex; justify-content:center; align-items:stretch; gap:7px; flex-wrap:wrap; }
+.gift-reward{
+  flex:0 0 auto; min-width:86px; display:flex; flex-direction:column; align-items:center; gap:2px;
+  padding:8px 8px 6px; border-radius:10px;
+  background:linear-gradient(180deg,#FFF8E2 0%, #F2DFB4 100%);
+  border:2px solid #7A5127; box-shadow: inset 0 1px 0 #fffdf2, 0 2px 0 rgba(90,52,23,.35);
+}
+.gift-reward .gr-ico{ height:30px; display:flex; align-items:center; justify-content:center; }
+.gift-reward .gr-ico .ico{ width:28px; height:28px; display:block; }
+.gift-reward .gr-ico .tier-sprite{ width:32px; height:32px; display:block; }
+.gift-reward .gr-egg{ width:32px; height:32px; object-fit:contain; display:block; }
+.gift-reward .gr-val{
+  font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:21px; line-height:1; color:#5A3417;
+  font-variant-numeric:tabular-nums; letter-spacing:.01em;
+}
+.gift-reward .gr-lbl{ font-family:'Jua','Pretendard',sans-serif; font-size:11.5px; line-height:1.15; color:#8A5A2A; white-space:nowrap; }
+.gift-warn{
+  padding:9px 10px; border-radius:8px; background:#FFE7E2; border:2px solid #C62828; color:#B71C1C;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13px; line-height:1.45; text-align:center; word-break:keep-all;
+}
+.gift-note{ font-size:11.5px; line-height:1.5; color:#7A5530; text-align:center; word-break:keep-all; }
+.gift-note b{ color:#5A3417; font-weight:700; }
+.modal .modal-actions .btn.gift-claim-btn{ font-size:16px; }
+.modal .modal-actions .btn.gift-claim-btn:disabled{ filter:grayscale(.7) brightness(.92); opacity:.55; }
+
+/* 개발자 도구 13: 테스트 선물 선택 */
+.gift-dev-note{
+  padding:7px 10px; border-radius:8px; background:#FFF6DC; border:2px solid #7A5127; color:#5A3417;
+  font-size:13px; line-height:1.5; text-align:center; margin-bottom:2px;
+}
+.gift-dev-note b{ color:#B71C1C; font-weight:700; }
+
+/* ───────────────────────── v49k: 보유 포켓몬 일괄 케어 5버튼 · 접속 가능 시간대 가림막 ───────────────────────── */
+/* (성능 규칙 유지: backdrop-filter 0 · will-change 0 · filter 애니메이션 0) */
+/* 일괄 버튼 5열 1줄 — 보유 포켓몬 피켓 바로 아래 · 첫 카드 위. 360px에서도 가로 넘침·겹침 0 */
+.care-bulk-bar{ display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:5px; margin:2px 0 10px; }
+.care-bulk-btn{
+  position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px;
+  min-width:0; min-height:52px; padding:5px 2px 4px; cursor:pointer;
+  background: linear-gradient(180deg,#F7E0B4 0%, #DDB77A 100%);
+  border:2.5px solid #5A3417; border-radius:5px;
+  box-shadow: inset 0 2px 0 rgba(255,250,235,.75), inset 0 -2px 0 rgba(120,70,20,.22), 0 3px 0 rgba(50,25,8,.55);
+  color:#4A2A12; transition: transform .06s; -webkit-tap-highlight-color:transparent; touch-action:manipulation;
+}
+.care-bulk-btn:active{ transform: translateY(2px); box-shadow: inset 0 2px 0 rgba(255,250,235,.7), 0 1px 0 rgba(50,25,8,.55); }
+.care-bulk-btn:focus-visible{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.care-bulk-btn:disabled{ filter: grayscale(.55) brightness(.96); opacity:.6; transform:none; cursor:not-allowed; }
+.care-bulk-btn .cb-ico{ width:20px; height:20px; display:flex; align-items:center; justify-content:center; flex:0 0 auto; }
+.care-bulk-btn .cb-ico .ico{ width:20px; height:20px; display:block; }
+.care-bulk-btn .cb-ico svg{ width:20px; height:20px; display:block; }
+.care-bulk-btn .cb-tx{
+  display:block; max-width:100%; font-family:'Jua','Pretendard',sans-serif; font-weight:400;
+  font-size:11px; line-height:1.1; letter-spacing:-.2px; white-space:nowrap;
+  color:#FFF7E2; text-shadow: 1px 1px 0 #4A2A12, -1px 1px 0 #4A2A12, 1px -1px 0 #4A2A12, -1px -1px 0 #4A2A12;
+}
+.care-bulk-btn .cb-badge{
+  position:absolute; top:1px; right:1px; min-width:17px; height:17px; padding:0 4px; border-radius:999px;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:#E0473A; color:#FFF8E2; border:1.5px solid #3B220D;
+  font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:12px; line-height:1; font-variant-numeric:tabular-nums;
+}
+/* v49k: 아이 모드에서 친밀도 골드 보너스 칸을 숨긴 카드/상세 보상 줄은 1열로 펼친다 */
+.care-rewards.is-single{ grid-template-columns:1fr; }
+.reward-box.is-single{ grid-template-columns:1fr; }
+
+/* v49l: 일괄 사냥 보상 획득 연출 — 개별 사냥 연출(.hunt-get-overlay)을 그대로 재사용하고,
+   합산 타일 여러 장을 담기 위해 타일 묶음과 아래 정보를 세로 flex로 쌓는다. 타일·라벨·빛살·효과음은 개별 수령과 동일. */
+.egg-get-overlay.hunt-get-overlay.bulk{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px;
+  padding:24px 12px calc(24px + env(safe-area-inset-bottom));
+}
+.egg-get-overlay.hunt-get-overlay.bulk .egg-get-wrap.bf-get-wrap{
+  position:relative; left:auto; top:auto; transform:none; width:min(92vw, 344px); height:auto; min-height:150px; padding:10px 0;
+}
+.egg-get-overlay.hunt-get-overlay.bulk .bf-get-items.bulk{
+  flex-wrap:wrap; width:100%; max-width:min(92vw, 344px); gap:12px 8px; align-items:flex-start;
+}
+.egg-get-overlay.hunt-get-overlay.bulk .bf-get-info.bulk{
+  position:relative; left:auto; top:auto; transform:none; width:min(86vw, 336px);
+}
+.egg-get-overlay.hunt-get-overlay.bulk .bf-get-item .bf-get-stone{
+  width:clamp(58px, 17vw, 72px); height:clamp(58px, 17vw, 72px); display:block;
+  filter: drop-shadow(0 0 16px rgba(255,230,140,.9)) drop-shadow(0 3px 0 rgba(10,5,40,.5));
+  animation: eggGetPop .5s cubic-bezier(.2,1.5,.4,1) backwards;
+}
+.egg-get-overlay.hunt-get-overlay.bulk .bf-get-item:nth-child(2) .bf-get-stone{ animation-delay:.07s; }
+.egg-get-overlay.hunt-get-overlay.bulk .bf-get-item:nth-child(3) .bf-get-stone{ animation-delay:.14s; }
+/* 합산 타일이 4종 이상이면 한 줄에 3개씩 균등하게 들어가도록 아이콘·라벨을 살짝 줄인다 */
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .bf-get-items.bulk{ max-width:min(92vw, 288px); }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .bf-get-item{ flex:0 0 auto; width:88px; }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .egg-get-wrap .bf-get-item .ico.item-ico{ width:46px; }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .egg-get-wrap .bf-get-item .tier-sprite.bf-get-tier{ width:48px; height:48px; }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .egg-get-wrap .bf-get-item .bf-get-stone{ width:48px; height:48px; }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .bf-get-label{ font-size:12px; padding:1px 7px 2px; gap:3px; }
+.egg-get-overlay.hunt-get-overlay.bulk.is-many .bf-get-label .bf-get-cnt{ font-size:13.5px; }
+/* 합산 뱃지 — [N마리 완료] (타일 라벨 칩과 같은 어두운 보라 + 금테 톤) */
+.hunt-get-badge{
+  display:inline-flex; align-items:baseline; gap:4px; padding:4px 14px 5px; border-radius:999px;
+  background:rgba(26,16,56,.82); border:2px solid rgba(255,226,122,.75);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:15px; line-height:1.15; color:#FFF3D0;
+  text-shadow:0 1px 0 #1A1038; box-shadow:0 0 14px rgba(255,214,110,.35);
+}
+.hunt-get-badge b{ font-family:'Barlow Condensed','Pretendard',sans-serif; font-weight:700; font-size:19px; color:#FFE27A; letter-spacing:.01em; }
+.bf-get-label .bf-get-stone-name.s-fire{ color:#FFB574; }
+.bf-get-label .bf-get-stone-name.s-water{ color:#8FC2FF; }
+.bf-get-label .bf-get-stone-name.s-thunder{ color:#FFE27A; }
+.bf-get-label .bf-get-stone-name.s-moon{ color:#C9A8FF; }
+.bf-get-label .bf-get-stone-name.s-leaf{ color:#8BE89A; }
+.bf-get-label .bf-get-stone-name.s-omni{ color:#FFB3EE; }
+
+/* 관리자: 접속 가능 시간대 설정 카드 — v49n 요일별 1줄 콤팩트 (v49k 톤 유지 · v49l 요일별/일괄 로직 유지) */
+.kid-access-bulk{
+  display:flex; align-items:center; gap:4px; margin-top:7px; padding:4px 5px; border-radius:9px;
+  background:rgba(255,248,226,.72); border:1.5px solid rgba(122,81,39,.45); min-width:0;
+}
+.kad-sub-title{ flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-size:11.5px; line-height:1; color:#6B4423; }
+.px-input.kid-access-time{
+  flex:1 1 0; min-width:0; width:auto; height:30px; min-height:30px; padding:1px 2px 0; font-family:'JetBrains Mono','Pretendard',monospace;
+  font-variant-numeric:tabular-nums; font-weight:700; font-size:12.5px; line-height:1.1; text-align:center; color:#3F2410; background:#FFF8E2;
+  border:2px solid #7A5127; border-radius:6px; appearance:none; -webkit-appearance:none;
+}
+.px-input.kid-access-time.kad-bulk-time{ flex:0 0 auto; width:58px; }
+.kid-access-tilde{ flex:0 0 auto; font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; line-height:1; color:#7A5230; }
+.kid-access-scope{ flex:0 0 auto; display:flex; align-items:stretch; gap:3px; margin-left:1px; }
+.btn.kad-scope-btn{ flex:0 0 auto; min-width:36px; min-height:30px; padding:2px 6px; font-size:12px; line-height:1; }
+.kid-access-days{ display:flex; flex-direction:column; gap:5px; margin-top:7px; }
+.kid-access-day{
+  display:flex; align-items:center; gap:4px; height:36px; padding:0 4px; border-radius:8px;
+  background:rgba(255,250,236,.85); border:1.5px solid rgba(122,81,39,.5); min-width:0;
+}
+.kid-access-day.is-off{ background:rgba(196,178,148,.28); border-style:dashed; }
+.kid-access-day.is-off .kad-times{ opacity:.45; }
+.kid-access-day.is-off .kad-name{ background:rgba(150,130,100,.22); color:#8A6A44; border-color:rgba(122,81,39,.35); }
+.kad-name{
+  flex:0 0 auto; width:22px; height:22px; display:flex; align-items:center; justify-content:center;
+  border-radius:6px; background:rgba(122,81,39,.12); border:1.5px solid rgba(122,81,39,.4);
+  font-family:'Jua','Pretendard',sans-serif; font-size:13px; line-height:1; color:#3B220D;
+}
+.kad-use{ flex:0 0 auto; display:inline-flex; align-items:center; gap:3px; min-height:34px; cursor:pointer; font-family:'Jua','Pretendard',sans-serif; font-size:11px; line-height:1; color:#3B220D; touch-action:manipulation; }
+.kad-use input{ position:absolute; width:1px; height:1px; opacity:0; }
+.kad-track{ position:relative; flex:0 0 auto; width:32px; height:19px; border-radius:999px; border:2px solid #5A3417; background:linear-gradient(180deg,#E8DCC4,#C7B596); transition:background .15s ease; }
+.kad-track::after{ content:""; position:absolute; left:1.5px; top:50%; transform:translateY(-50%); width:11px; height:11px; border-radius:50%; background:linear-gradient(180deg,#FFFAEC,#EAD7AC); border:2px solid #5A3417; transition:left .15s ease; }
+.kad-use input:checked + .kad-track{ background:linear-gradient(180deg,#A6EC8D,#4CB84E); border-color:#1F5A22; }
+.kad-use input:checked + .kad-track::after{ left:calc(100% - 12.5px); }
+.kad-use input:focus-visible + .kad-track{ outline:3px solid #6FB1FF; outline-offset:2px; }
+.kad-use .kad-tx{ min-width:22px; line-height:1; }
+.kad-use .kad-tx-on{ display:none; color:#1F5A22; }
+.kad-use .kad-tx-off{ color:#8A4A2A; }
+.kad-use input:checked ~ .kad-tx-on{ display:inline; }
+.kad-use input:checked ~ .kad-tx-off{ display:none; }
+.kad-times{ flex:1 1 auto; min-width:0; display:flex; align-items:center; justify-content:center; gap:3px; }
+.btn.kad-save{ flex:0 0 auto; min-width:38px; min-height:26px; height:26px; padding:2px 6px; font-size:12px; line-height:1; border-width:2px; box-shadow:0 2px 0 #3B220D, inset 0 1px 0 rgba(255,255,255,.5); }
+.kid-access-help{ margin-top:5px; font-size:11px; line-height:1.35; white-space:nowrap; }
+#kidAccessStatus{ margin-top:6px; }
+
+/* 접속 가능 시간대 가림막 — 전체 화면, blur·will-change 없음 */
+.kid-window-lock{
+  position:fixed; inset:0; z-index:9500; display:flex; align-items:center; justify-content:center;
+  padding: calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+  background: linear-gradient(180deg, #14243B 0%, #1F3E56 50%, #27535A 100%);
+  pointer-events:auto; overflow:hidden; animation: kwlFade .28s ease-out;
+  touch-action:manipulation; user-select:none; -webkit-user-select:none;
+}
+@keyframes kwlFade{ from{ opacity:0 } to{ opacity:1 } }
+.kwl-stars{
+  position:absolute; inset:0; pointer-events:none; opacity:.85;
+  background:
+    radial-gradient(circle at 10% 12%, rgba(255,246,190,.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 26% 22%, rgba(255,246,190,.7) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 42% 8%, rgba(255,255,255,.8) 0 1.3px, transparent 2.3px),
+    radial-gradient(circle at 64% 16%, rgba(255,246,190,.7) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 80% 7%, rgba(255,246,190,.9) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 92% 24%, rgba(255,255,255,.75) 0 1.2px, transparent 2.2px),
+    radial-gradient(circle at 16% 40%, rgba(255,246,190,.5) 0 1.1px, transparent 2.1px),
+    radial-gradient(circle at 88% 44%, rgba(255,246,190,.55) 0 1.2px, transparent 2.2px);
+}
+.kwl-card{
+  position:relative; z-index:2; width:100%; max-width:340px;
+  display:flex; flex-direction:column; align-items:center; gap:9px;
+  padding:16px 18px 20px;
+  background: linear-gradient(180deg, #FFF8E6 0%, #F3E0B4 55%, #E2C88F 100%);
+  border:3px solid #5A3417; border-radius:14px;
+  box-shadow: inset 0 0 0 2px #FFFDF2, inset 0 -4px 0 rgba(120,80,30,.18), 0 6px 0 rgba(0,0,0,.4);
+  text-align:center;
+}
+.kwl-clock-wrap{
+  width:84px; height:84px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+  background: radial-gradient(circle at 38% 32%, #FFF6D4 0%, #FFE08A 60%, #E9B94E 100%);
+  border:3px solid #5A3417; box-shadow: inset 0 -3px 0 rgba(150,95,20,.25);
+}
+.kwl-clock{ width:60px; height:60px; display:block; }
+.kwl-title{
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:clamp(19px, 5.6vw, 22px); line-height:1.25; color:#3B220D;
+  text-shadow:0 1px 0 #fff8e2; word-break:keep-all; text-wrap:balance;
+}
+.kwl-desc{ margin:0; font-family:'Pretendard',-apple-system,sans-serif; font-weight:700; font-size:14px; line-height:1.5; color:#6B4423; word-break:keep-all; }
+.kwl-chip{
+  display:inline-flex; align-items:center; justify-content:center; padding:6px 12px; border-radius:999px;
+  background: rgba(90,52,23,.08); border:1.5px dashed rgba(107,68,35,.5);
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:13.5px; line-height:1.3; color:#4A2A12; word-break:keep-all;
+}
+.kwl-chip.kwl-now{ font-family:'JetBrains Mono','Pretendard',monospace; font-variant-numeric:tabular-nums; font-weight:700; font-size:12.5px; }
+.kwl-parent-label{ margin-top:4px; font-family:'Jua','Pretendard',sans-serif; font-size:12.5px; line-height:1; color:#8A6A44; }
+.btn.kwl-admin-btn{ min-height:46px; padding:9px 20px; font-size:14.5px; }
+@media (max-width: 374px){
+  .care-bulk-bar{ gap:4px; }
+  .care-bulk-btn .cb-tx{ font-size:10.2px; letter-spacing:-.4px; }
+  .kid-access-bulk{ gap:3px; padding:4px 4px; }
+  .px-input.kid-access-time.kad-bulk-time{ width:54px; }
+  .btn.kad-scope-btn{ min-width:34px; padding:2px 4px; font-size:11.5px; letter-spacing:-.3px; }
+  .kid-access-day{ gap:3px; padding:0 3px; }
+  .btn.kad-save{ min-width:36px; padding:2px 5px; }
+}
+
+/* ───────────────────────── v49o: 전체 선물 ??? 알 실루엣 + 2단계 공개연출 ───────────────────────── */
+/* 수령 전 선물 팝업의 알 타일 — 등급 이름 대신 '??? 알'(2개 이상 '??? 알 ×N') + 검은 실루엣.
+   알 이미지는 filter:brightness(0) 하나만 사용(blur·will-change 0 · 픽셀 선명 유지). */
+.gift-reward.gift-reward-mystery{
+  justify-content:center; gap:5px;
+  background:linear-gradient(180deg,#FFF8E2 0%, #EFE2C0 100%);
+  border-style:dashed; border-color:#4A3A2A;
+}
+.gift-reward .gr-egg-mystery{
+  filter:brightness(0);
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  -webkit-user-drag:none; user-select:none;
+}
+.gift-reward.gift-reward-mystery .gr-lbl.gr-myst-lbl{
+  font-family:'Jua','Pretendard',sans-serif; font-size:13.5px; line-height:1.2; color:#3F2C18; letter-spacing:.2px; white-space:nowrap;
+}
+/* v49o: 아이 모드 확률표 맨 아래 ??? 행 — 어른 모드 통합 표(.merged .egg-prob-mystery)와 같은 보라 배경·무지개 칩.
+   아이 모드는 고급 알 열이 없어 '확률' 칸에 0.1% 를 표기한다(어른 모드 표 규칙은 그대로). */
+.egg-prob-table tr.egg-prob-mystery td{ background:#FBF3FF; }
+.egg-prob-table tr.egg-prob-mystery td.ep-pct{ color:#7A2E8E; }
+
+/* ───────────────────────── v49p: 선물 수령 모달 골드 아이콘 고퀄리티 스프라이트 교체 ───────────────────────── */
+/* 골드 타일도 목재 타일과 같은 tier-sprite(32px · gold-tiers.png 5단계)로 통일 — 작은 ICON.coin(28px SVG) 대체.
+   목재·골드·알 타일 아이콘 칸을 32px 로 맞추고 픽셀 아트 선명도(pixelated)를 동일하게 준다(blur·will-change 0). */
+.gift-reward .gr-ico{ height:32px; }
+.gift-reward .gr-ico .tier-sprite.gold,
+.gift-reward .gr-ico .tier-sprite.wood{
+  width:32px; height:32px;
+  image-rendering:pixelated; image-rendering:crisp-edges;
+  -webkit-user-drag:none; user-select:none;
+}
+
 </style>
 </head>
 <body>
@@ -5193,6 +5491,20 @@ body.ranch-open{ overflow:hidden; }
     <div class="ktl-summary" id="kidTimerLockSummary">오늘 약속한 0분을 모두 사용했어요</div>
     <div class="ktl-parent-label">부모님께</div>
     <button type="button" class="btn wood sm ktl-admin-btn" id="kidTimerLockAdminBtn" data-act="kid-timer-lock-admin">관리자 메뉴로 이동</button>
+  </div>
+</div>
+<div id="kidWindowLock" class="kid-window-lock hidden" role="dialog" aria-modal="true" aria-labelledby="kidWindowLockTitle">
+  <div class="kwl-stars" aria-hidden="true"></div>
+  <div class="kwl-card">
+    <div class="kwl-clock-wrap" aria-hidden="true">
+      <svg class="kwl-clock" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="20" fill="#FFF3C4" stroke="#5A3417" stroke-width="4"/><circle cx="24" cy="24" r="15.5" fill="none" stroke="#C98A12" stroke-width="1.5"/><rect x="22.4" y="12" width="3.2" height="13" rx="1.6" fill="#5A3417"/><rect x="24" y="22.4" width="10" height="3.2" rx="1.6" fill="#5A3417"/><circle cx="24" cy="24" r="2.8" fill="#E0473A"/></svg>
+    </div>
+    <div class="kwl-title" id="kidWindowLockTitle" role="heading" aria-level="1">지금은 쉬는 시간이에요!</div>
+    <p class="kwl-desc">약속한 시간에 다시 만나요.<br>포켓몬 친구들이 기다리고 있을게요!</p>
+    <div class="kwl-chip kwl-range" id="kidWindowLockRange">이용 가능 시간: 09:00 ~ 21:00 (24시간 기준)</div>
+    <div class="kwl-chip kwl-now" id="kidWindowLockNow">현재 시각: 00:00</div>
+    <div class="kwl-parent-label">부모님께</div>
+    <button type="button" class="btn wood sm kwl-admin-btn" id="kidWindowLockAdminBtn" data-act="kid-window-lock-admin">관리자 설정 열기 (PIN)</button>
   </div>
 </div>
 <div id="introOverlay" class="intro-overlay hidden" role="dialog" aria-modal="true" aria-label="오박사 인트로">
@@ -5415,10 +5727,13 @@ const GRADES = {
 const GRADE_ORDER = ['normal','advanced','rare','epic','legend'];
 /* 내부 알 추첨 전용 순서: 전설 다음 맨 끝에 숨은 프리즘 알 */
 const EGG_GRADE_ORDER = GRADE_ORDER.concat(['prism']);
-const PRISM_WEIGHT = 0.001;                   // v46: 프리즘 알 0.1% (상향 후 불변) — 어른 모드 고급 알(2,000 G)에서만 (전설 4.90%에서 0.1% 차감)
-/* 랜덤 알(100금화 · 아이·어른 공통): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 2%. 프리즘은 0%(나오지 않음).
-   상점 공개 확률표는 기존처럼 2% / 5%로 보여 주고, 어른 모드 통합 표 맨 아래 히든 ??? 행(고급 알 0.1% · 12시간)만 덧붙인다. */
+const PRISM_WEIGHT = 0.001;                   // v46: 프리즘 알 0.1% (상향 후 불변) — 어른 모드 고급 알(2,000 G) · v49o 아이 모드 일반 알(100 G) (전설에서 0.1% 차감)
+/* 랜덤 알(100금화): 일반 55% · 고급 25% · 희귀 12% · 레어 6% · 전설 2%.
+   v49o: 아이 모드(!isAdultMode) 일반 알은 전설 2%→1.9% · 프리즘 0.1% 포함(GACHA_KID · 합계 100% · 스택·호감도 버프와 무관하게 프리즘 0.1% 불변).
+         어른 모드 일반 알은 기존 그대로 프리즘 0% — 어른 모드 프리즘은 고급 알(2,000 G)에서만 0.1%.
+   상점 공개 확률표는 기존처럼 전설 2%로 보여 주고, 맨 아래 히든 ??? 행(아이: 확률 0.1% · 12시간 / 어른: 고급 알 0.1% · 12시간)을 덧붙인다. */
 const GACHA = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.02, prism:0 } };
+const GACHA_KID = { price:100, weights:{ normal:0.55, advanced:0.25, rare:0.12, epic:0.06, legend:0.019, prism:0.001 } };   // v49o 아이 모드 일반 알(프리즘 0.1% 포함)
 /* 고급 알(2,000금화 · 어른 모드 전용): 일반 없이 고급 50% · 희귀 30% · 레어 15% · 전설 4.90% · 프리즘 0.1%.
    프리즘 알은 이 고급 알에서만 나온다. 오박사 5/5 스택 발동 시 일반·고급을 뺀 나머지를 0.999로 정규화하고
    프리즘 0.1%는 그대로 유지한다(공개 확률표에는 기본 확률만 표시 — v33d부터 ??? 행으로 고급 알 0.1% 표기) */
@@ -6053,6 +6368,7 @@ function intimacyGoldTable(grade){
    여러 단계를 한 번에 건너뛰어도 누락 없이 지급하고, 이미 정산한 레벨은 다시 주지 않는다.
    · claimedGoldLv 를 값이 없으면 현재 레벨로 간주(소급 지급 0) · S.coins 와 S.stats.earned 에 반영 */
 function claimIntimacyGold(item){
+  if (!isAdultMode()) return 0;   // v49k: 아이 모드에서는 친밀도 레벨업 골드 보너스를 원천 차단 (S.coins·S.stats.earned·claimedGoldLv·S 변경 0)
   if (!item || item.type !== 'pokemon') return 0;
   const sp = SP[item.id];
   if (!sp) return 0;
@@ -6071,8 +6387,10 @@ function claimIntimacyGold(item){
   }
   return gold;
 }
-/* v47: 다음 레벨업 때 받을 친밀도 보너스 (카드·상세 안내) — 만렙이면 null */
+/* v47: 다음 레벨업 때 받을 친밀도 보너스 (카드·상세 안내) — 만렙이면 null
+   v49k: 아이 모드에서는 골드 보너스 안내 자체를 숨긴다 (항상 null) */
 function nextIntimacyBonus(item){
+  if (!isAdultMode()) return null;
   const sp = item && SP[item.id];
   if (!sp) return null;
   const curLv = stageInfo(item.intimacy, sp.grade, item.tr).idx + 1;
@@ -6926,6 +7244,7 @@ function baseState(){
     devAutoClick: false,                  // v34 개발자 도구 10: 길게 누르기 자동 클릭 ON/OFF (어른 모드 · 아이 모드 공통)
     kidDailyLimitMin: 0,                  // v38 아이 모드: 하루 게임 시간 제한 (분 · 0 = 제한 없음 · 0~180)
     kidPlayTime: { day: localDateKey(), usedSec: 0 },   // v38 아이 모드: 오늘 사용한 게임 시간(초) — 매일 0시 자동 초기화
+    kidAccessWindow: { enabled: false, start: '09:00', end: '21:00' },   // v49k 아이 모드: 접속 가능 시간대 (24시간 HH:MM · enabled=false면 제한 없음 · 자정 넘는 범위 지원) — v49l days[0..6] 요일별은 normalizeKidAccessWindow가 자동 생성
     lastSeenPatch: '',          // v42 오박사의 패치 노트: 마지막으로 확인한 PATCH_NOTES.ver (다르면 게임 진입 후 1회 자동 팝업)
     customMons: {},             // 원격 해금된 히든 커스텀 포켓몬(#152+) — 기본은 비어 있고 해금된 기기에만 항목이 생긴다
     bestFriendVisit: null,      // 최고의 친구(MAX) 방문 선물 — 최대 1개만 유지 { date:'YYYY-MM-DD', slotIdx:0..4, speciesId, claimed }
@@ -6936,7 +7255,9 @@ function baseState(){
     ranchTreeClaimDay: '',      // v44 사과나무 하루 1회 수확 날짜 키 (localDateKey · 다르면 다시 수확 가능)
     ranchGreetAt: 0,            // v44g 목장 '모두에게 인사하기' 마지막 실행 시각 (Unix ms · 0 = 아직 안 함 · 10분 쿨타임)
     ranchShow: [],              // v46d 목장 풀밭에 표출할 친구 uid 배열 (최대 RANCH_MAX_VISIBLE=10 · 없으면 S.ranch 앞 10마리로 자동 초기화)
-    ranchSort: 'grade'          // v48m 목장 친구 목록 정렬: 'grade' 등급 순 | 'tr' 초월 순 | 'intimacy' 호감도 순
+    ranchSort: 'grade',         // v48m 목장 친구 목록 정렬: 'grade' 등급 순 | 'tr' 초월 순 | 'intimacy' 호감도 순
+    pendingGifts: [],           // v49j 전체 선물: 미수령 선물 큐 (gift_mail 원격 명령으로 적재 · 수령 시 제거)
+    claimedGifts: []            // v49j 전체 선물: 수령 완료 giftId 목록 (중복 수령 방지 · 최근 100개만 유지)
   };
 }
 
@@ -7132,12 +7453,17 @@ function loadState(){
     if (s.questKidPlay && typeof s.questKidPlay === 'object' && Array.isArray(s.questKidPlay.slots)){
       s.questKidPlay.slots.forEach(function(sl, i){ normalizeKidPlayReward(sl, i); });
     }
+    // v49j: 전체 선물 — 구세이브에 없어도 [] 자동 초기화 · 손상된 값은 안전하게 정리 (다른 저장값 100% 보존)
+    s.pendingGifts = normalizePendingGifts(s.pendingGifts);
+    s.claimedGifts = normalizeClaimedGifts(s.claimedGifts);
     // v32 아이 모드 설정: 기존 세이브에 없어도 기본값(1일 100회 · 자동 클릭 OFF)으로 자동 초기화
     s.kidDailyCap = clampKidDailyCap(s.kidDailyCap);
     s.kidAutoClick = s.kidAutoClick === true;
     // v38 아이 모드 하루 게임 시간 제한: 기존 세이브에는 없어도 기본값(제한 없음 0 · 오늘 0초)으로 자동 초기화
     s.kidDailyLimitMin = clampKidTimerMin(s.kidDailyLimitMin);
     s.kidPlayTime = normalizeKidPlayTime(s.kidPlayTime);
+    // v49k 아이 모드 접속 가능 시간대: 구세이브에는 없어도 기본값(제한 OFF · 09:00~21:00)으로 자동 초기화 · 잘못된 값은 기본값으로 정리
+    s.kidAccessWindow = normalizeKidAccessWindow(s.kidAccessWindow);
     // v34 개발자 도구 10: 길게 누르기 자동 클릭 — 기존 세이브에 없어도 기본 OFF로 자동 초기화
     s.devAutoClick = s.devAutoClick === true;
     return s;
@@ -7260,16 +7586,63 @@ function bfVisitSync(now){
   S.bestFriendVisit = { date: cur.date, slotIdx: cur.slotIdx, speciesId: pick.id, claimed: false };
   return true;
 }
-/* 방문 선물: 먹이·이불·영양제·촉진제 중 랜덤으로 총 1~3개 */
+/* 방문 선물(v49m 사용자 확정안): 먹이·이불·영양제·촉진제 4종 + 목재 보너스.
+   ① 등급별 아이템 종류 수(1~5종 가중 랜덤) ② 도감 최고 호감도(S.dexMax[speciesId]) 구간별 개당 수량(최대 8개)
+   ③ 등급별 목재 보너스(아이 모드 ×2). 종류가 겹치면 수량 합산. */
 const BF_GIFT_KEYS = ['feed', 'blanket', 'vitamin', 'booster'];
-function rollBestFriendGift(){
-  const total = 1 + Math.floor(Math.random() * 3);            // 1 ~ 3개
-  const got = {};
-  for (let i = 0; i < total; i++){
-    const k = BF_GIFT_KEYS[Math.floor(Math.random() * BF_GIFT_KEYS.length)];
-    got[k] = (got[k] || 0) + 1;
+/* ① [1종, 2종, 3종, 4종, 5종] 확률(합 100%) — 등급은 방문한 종의 sp.grade */
+const BF_GIFT_DRAW_TABLE = {
+  normal:   [0.55, 0.35, 0.10, 0.00, 0.00],
+  advanced: [0.45, 0.35, 0.15, 0.05, 0.00],
+  rare:     [0.30, 0.45, 0.20, 0.05, 0.00],
+  epic:     [0.15, 0.30, 0.40, 0.10, 0.05],
+  legend:   [0.10, 0.25, 0.30, 0.25, 0.10]
+};
+/* ② 호감도 구간별 개당 수량 확률 — min + 뽑은 인덱스 */
+const BF_GIFT_QTY_TABLE = [
+  { min: 1, probs: [0.40, 0.40, 0.20] },                                       // ~500: 1~3개
+  { min: 1, probs: [0.15, 0.25, 0.25, 0.20, 0.15] },                           // 501~999: 1~5개
+  { min: 2, probs: [0.10, 0.15, 0.20, 0.20, 0.15, 0.10, 0.10] }                // 1,000+: 2~8개
+];
+/* ③ 등급별 목재 보너스 [최소, 최대] (양끝 포함) */
+const BF_GIFT_WOOD_RANGE = {
+  normal: [10, 20], advanced: [20, 35], rare: [35, 55], epic: [55, 85], legend: [85, 130]
+};
+function bfPickWeighted(probs){
+  let r = Math.random();
+  for (let i = 0; i < probs.length; i++){
+    r -= probs[i];
+    if (r < 0) return i;
   }
-  return got;
+  return probs.length - 1;
+}
+function bfGiftGrade(speciesId){
+  const sp = SP[speciesId];
+  return (sp && BF_GIFT_DRAW_TABLE[sp.grade]) ? sp.grade : 'normal';
+}
+function bfGiftQtyTier(pts){
+  const p = Number(pts) || 0;
+  return p >= 1000 ? 2 : (p > 500 ? 1 : 0);
+}
+/* 호감도 점수(pts) 구간의 개당 수량 1회 뽑기 */
+function bfRollBestFriendQty(pts){
+  const qty = BF_GIFT_QTY_TABLE[bfGiftQtyTier(pts)];
+  return qty.min + bfPickWeighted(qty.probs);
+}
+function rollBestFriendGift(speciesId){
+  const grade = bfGiftGrade(speciesId);
+  const drawCount = 1 + bfPickWeighted(BF_GIFT_DRAW_TABLE[grade]);             // 1~5종
+  const pts = (S && S.dexMax && Number.isFinite(Number(S.dexMax[speciesId]))) ? Number(S.dexMax[speciesId]) : 0;
+  const items = {};
+  for (let i = 0; i < drawCount; i++){
+    const k = BF_GIFT_KEYS[Math.floor(Math.random() * BF_GIFT_KEYS.length)];
+    const n = bfRollBestFriendQty(pts);                                        // 개당 독립 뽑기
+    items[k] = (items[k] || 0) + n;                                            // 같은 종류면 수량 합산
+  }
+  const wr = BF_GIFT_WOOD_RANGE[grade] || BF_GIFT_WOOD_RANGE.normal;
+  const baseWood = randInt(wr[0], wr[1]);
+  const wood = isAdultMode() ? baseWood : baseWood * 2;                        // v49i: 아이 모드 목재 2배
+  return { items: items, wood: wood, drawCount: drawCount };
 }
 let bfGetEl = null;
 function closeBestFriendGetOverlay(){
@@ -7278,29 +7651,41 @@ function closeBestFriendGetOverlay(){
 /* 진화의 돌 획득 오버레이(openStoneGetOverlay)와 같은 풀스크린 연출 — 빛살 후광 + 가운데 메인은
    몬스터가 아니라 획득한 아이템 아이콘(들)(큰 도트). 문구: "내 최고의 친구 {이름}의 선물을 받았어요!"
    v30c: 아이콘 우하단 ×N 배지를 없애고, 아이템 이름×수량 칩을 각 아이콘 바로 아래에 세로로 붙인다. */
-function openBestFriendGetOverlay(speciesId, got){
+function openBestFriendGetOverlay(speciesId, gift){
   closeBestFriendGetOverlay();
   closeHuntGetOverlay();
   closeStoneGetOverlay();
   closeEggGetOverlay();
   const sp = SP[speciesId];
   if (!sp) return;
+  /* v49m: gift = { items, wood }. 목재 타일까지 함께 표시 — 아이템 4종 + 목재 = 최대 5타일. */
+  const got = (gift && gift.items) ? gift.items : (gift || {});
+  const woodAmt = Math.max(0, Math.round(Number(gift && gift.wood) || 0));
   const keys = BF_GIFT_KEYS.filter(function(k){ return got[k] > 0; });
-  const itemsHtml = keys.map(function(k){
+  const tiles = keys.map(function(k){
     return '<div class="bf-get-item" data-gift-item="' + k + '">' + ITEM_ICON[k]
       + '<div class="bf-get-label"><span class="bf-get-name">' + ITEMS[k].name + '</span><b class="bf-get-cnt">×' + fmtNum(got[k]) + '</b></div></div>';
-  }).join('');
+  });
+  if (woodAmt > 0){
+    const wi = woodTierIdx(woodAmt);
+    tiles.push('<div class="bf-get-item" data-gift-item="wood" data-tier="' + wi + '">'
+      + tierIconHtml('wood', wi, 'bf-get-tier')
+      + '<div class="bf-get-label"><span class="bf-get-name">목재</span><b class="bf-get-cnt">×' + fmtNum(woodAmt) + '</b></div></div>');
+  }
+  const n = tiles.length;
+  const many = n > 3;                       // 4장 이상: 3+2 줄바꿈(.bf-many) — 390·360px 넘침 0
   const titleText = '내 최고의 친구 ' + sp.name + '의 선물을 받았어요!';
   const el = document.createElement('div');
-  el.className = 'egg-get-overlay bf-get-overlay';
+  el.className = 'egg-get-overlay bf-get-overlay' + (many ? ' bf-many' : '');
   el.id = 'bfGetOverlay';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
+  el.setAttribute('data-bf-tiles', String(n));
   el.setAttribute('aria-label', titleText + ' 화면을 터치해 닫아요.');
   el.innerHTML =
     '<div class="egg-get-wrap bf-get-wrap">'
     +   '<div class="rays"></div>'
-    +   '<div class="bf-get-items bf-get-n' + keys.length + '">' + itemsHtml + '</div>'
+    +   '<div class="bf-get-items bf-get-n' + n + '">' + tiles.join('') + '</div>'
     + '</div>'
     + '<div class="bf-get-info">'
     +   '<div class="bf-get-title" id="bfGetTitle">내 최고의 친구 <span class="bf-get-friend">' + esc(sp.name) + '</span>의 선물을 받았어요!</div>'
@@ -7311,18 +7696,23 @@ function openBestFriendGetOverlay(speciesId, got){
   SFX.play('egg-normal');
   el.addEventListener('click', function(ev){ ev.preventDefault(); closeBestFriendGetOverlay(); });
 }
-/* 홈 우하단 찾아온 최고의 친구 클릭 → 랜덤 아이템 1~3개 지급 + claimed 처리 + 오버레이 */
+/* 홈 우하단 찾아온 최고의 친구 클릭 → 등급·호감도 기준 아이템 + 목재 지급 + claimed 처리 + 오버레이 */
 function claimBestFriendVisit(){
   const v = S && S.bestFriendVisit;
   if (!v || v.claimed) return false;
   const sp = SP[v.speciesId];
   if (!sp || !bfVisitIsValid(v)){ S.bestFriendVisit = null; scheduleSave(true); renderPage(); return false; }
-  const got = rollBestFriendGift();
+  const gift = rollBestFriendGift(v.speciesId);
+  const got = gift.items;
   Object.keys(got).forEach(function(k){ S.inventory[k] = (S.inventory[k] || 0) + got[k]; });
+  const woodGain = Math.max(0, Math.round(Number(gift.wood) || 0));
+  S.wood = Math.max(0, Math.round(Number(S.wood) || 0)) + woodGain;       // v49m: 목재 보너스 지급
   v.claimed = true;
   bumpQuest('bestFriend.claim', { speciesId: v.speciesId });   // v49 퀘스트 트리거: 최고의 친구 선물 받기
+  bumpQuest('wood.gain', { amount: woodGain });                // v49m: 목재 획득 퀘스트 트리거(hunt_wood 는 source==='hunt' 만 집계)
+  updateHeader();
   scheduleSave(true);
-  openBestFriendGetOverlay(v.speciesId, got);
+  openBestFriendGetOverlay(v.speciesId, gift);
   if (currentTab === 'home' && !isModalOpen()) renderHome();
   return true;
 }
@@ -7458,8 +7848,9 @@ function huntBannerHtml(item, now){
     + '<b>사냥 보상 받기</b>'
     + '</button>';
 }
-/* 사용자가 '사냥 보상 받기'를 눌렀을 때만 보상을 지급하고 사냥 상태를 해제한다. */
-function claimHunt(item){
+/* v49k: 사냥 보상 지급 코어 — 상태 반영·퀘스트만 담당하고 저장/연출은 호출부가 맡는다.
+   개별 수령(claimHunt)과 일괄 수령(bulkClaimHunt)이 같은 코어를 쓴다. */
+function applyHuntClaim(item){
   if (!item || item.type !== 'pokemon' || !item.huntUntil) return null;
   if (item.huntUntil > Date.now()) return null;      // 아직 사냥 중
   const sp = SP[item.id];
@@ -7489,7 +7880,14 @@ function claimHunt(item){
   /* v49 퀘스트 트리거: 사냥 보상 수령 + 사냥 목재 획득 */
   bumpQuest('hunt.claim', { uid: item.uid, speciesId: item.id, grade: sp.grade });
   bumpQuest('wood.gain', { source: 'hunt', amount: woodGain });
-  /* v44e: 사냥 완료 중복 토스트 제거 — 획득 연출(openHuntGetOverlay)이 보상을 알려 준다 */
+  return { sp: sp, reward: reward, stoneDrop: stoneDrop, wood: woodGain };
+}
+/* 사용자가 '사냥 보상 받기'를 눌렀을 때만 보상을 지급하고 사냥 상태를 해제한다. */
+function claimHunt(item){
+  if (!item || item.type !== 'pokemon' || !item.huntUntil) return null;
+  if (item.huntUntil > Date.now()) return null;      // 아직 사냥 중
+  const res = applyHuntClaim(item);
+  if (!res) return null;
   updateHeader(true);
   scheduleSave(true);
   // 현재 보고 있는 화면 갱신 (상세 모달이면 팝업을 다시 만들지 않고 제자리에서만 갱신)
@@ -7500,8 +7898,8 @@ function claimHunt(item){
   else if (currentTab === 'home') renderHome();
   // v44b: 사냥 완료 획득 연출 — 최고의 친구 선물 획득 씬과 동일한 구조(빛살 + 아이콘 + 라벨 + 타이틀).
   //       진화의 돌을 함께 주워 왔으면 이 연출을 닫은 뒤 돌 획득 연출(openStoneGetOverlay)을 이어서 띄운다.
-  openHuntGetOverlay(sp, reward, stoneDrop ? function(){ openStoneGetOverlay(stoneDrop); } : null);
-  return reward;
+  openHuntGetOverlay(res.sp, res.reward, res.stoneDrop ? function(){ openStoneGetOverlay(res.stoneDrop); } : null);
+  return res.reward;
 }
 /* 오박사님께 보내기 보답: 알 케어 아이템 4종(먹이·이불·영양제·촉진제) 중 랜덤.
    등급·친밀도 단계가 높을수록 상위 아이템 확률이 좋아지고, 개수는 단계별 확률표(v30)로 정한다.
@@ -7876,6 +8274,239 @@ function resetKidPlayTimeToday(){
   showToast('오늘 플레이 시간을 초기화했어요', 'good');
 }
 function openKidTimerAdminGate(){
+  openPinModal(function(){ adminUnlocked = true; switchTab('admin'); });
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   v49k: 아이 모드 접속 가능 시간대 — S.kidAccessWindow = { enabled, start, end, days }
+   v49l: 요일별 확장 — days[0..6] (0=일 … 6=토) 각 { enabled, start, end }
+   · 전체 enabled === false 또는 어른 모드(!isAdultMode)면 항상 허용.
+   · days[d].enabled === true 인 요일만 그 시간대에 이용 가능 · false = 그날 하루 종일 잠금(쉬는 날).
+   · 일반 범위(start < end)   : [start, end)  (예 09:00~21:00 → 09:00 이상 21:00 미만)
+   · 자정 넘는 범위(start > end): 오늘은 start 이후 허용 · 어제 요일이 enabled이고 자정을 넘겼으면 nowMin < end 도 허용
+     (예: 금요일 22:00~02:00 → 토요일 01:30 허용 · 오늘이 쉬는 날이어도 어제 밤에서 넘어온 시간대는 허용)
+   · start === end : 관리자 저장 차단 · 저장된 값이 그렇게 남아도 그 요일은 잠그지 않는다(허용).
+   · 구세이브(days 없음)는 기존 start/end로 7일 모두 자동 마이그레이션.
+   ══════════════════════════════════════════════════════════════════════ */
+const KID_ACCESS_DEFAULT_START = '09:00';
+const KID_ACCESS_DEFAULT_END = '21:00';
+const KID_ACCESS_HHMM_RE = /^([01]\d|2[0-3]):[0-5]\d$/;
+const KID_ACCESS_DAY_NAMES = ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'];   // 0=일 … 6=토
+const KID_ACCESS_DAY_UI_ORDER = [1,2,3,4,5,6,0];   // 관리자 화면 표기 순서: 월·화·수·목·금·토·일
+function normHHMM(v, fallback){
+  const s = (typeof v === 'string') ? v.trim() : '';
+  return KID_ACCESS_HHMM_RE.test(s) ? s : fallback;
+}
+function normalizeKidAccessDay(v, fbStart, fbEnd){
+  const d = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  return {
+    enabled: d.enabled !== false,             // 값이 없으면 이용 가능 · false만 쉬는 날
+    start: normHHMM(d.start, fbStart),
+    end: normHHMM(d.end, fbEnd)
+  };
+}
+function normalizeKidAccessWindow(v){
+  const w = (v && typeof v === 'object' && !Array.isArray(v)) ? v : {};
+  const start = normHHMM(w.start, KID_ACCESS_DEFAULT_START);
+  const end = normHHMM(w.end, KID_ACCESS_DEFAULT_END);
+  const srcDays = (w.days && typeof w.days === 'object' && !Array.isArray(w.days)) ? w.days : null;
+  const days = {};
+  for (let i = 0; i < 7; i++){
+    // v49l: days가 없는 구세이브는 기존 start/end로 7일 모두 이용 가능하게 자동 마이그레이션
+    days[i] = srcDays ? normalizeKidAccessDay(srcDays[i], start, end) : { enabled: true, start: start, end: end };
+  }
+  return { enabled: w.enabled === true, start: start, end: end, days: days };
+}
+function hhmmToMin(s){
+  const str = (typeof s === 'string') ? s.trim() : '';
+  if (!KID_ACCESS_HHMM_RE.test(str)) return NaN;
+  const p = str.split(':');
+  return Number(p[0]) * 60 + Number(p[1]);
+}
+function kidAccessWindowOf(){ return normalizeKidAccessWindow(S ? S.kidAccessWindow : null); }
+function kidAccessDayRangeAllowed(td, curMin){
+  if (!td || !td.enabled) return false;
+  const s = hhmmToMin(td.start), e = hhmmToMin(td.end);
+  if (!Number.isFinite(s) || !Number.isFinite(e) || s === e) return true;   // 잘못된 설정은 잠그지 않는다
+  return s < e ? (curMin >= s && curMin < e) : (curMin >= s);
+}
+/* 어제 요일의 자정 넘는 시간대가 오늘 새벽까지 이어지는지 (예: 금 22:00~02:00 → 토 01:30 허용) */
+function kidAccessOvernightAllowed(w, d, curMin){
+  const pd = w.days[(d.getDay() + 6) % 7];
+  if (!pd || !pd.enabled) return false;
+  const ps = hhmmToMin(pd.start), pe = hhmmToMin(pd.end);
+  return Number.isFinite(ps) && Number.isFinite(pe) && ps > pe && curMin < pe;
+}
+function kidAccessAllowedAt(nowMs){
+  const w = kidAccessWindowOf();
+  if (!w.enabled) return true;
+  const d = new Date(nowMs == null ? Date.now() : nowMs);
+  const cur = d.getHours() * 60 + d.getMinutes();
+  if (kidAccessOvernightAllowed(w, d, cur)) return true;   // 어제 밤에서 넘어온 시간대 (오늘이 쉬는 날이어도 허용)
+  return kidAccessDayRangeAllowed(w.days[d.getDay()], cur);
+}
+function isKidAccessBlocked(nowMs){ return !!(S && !isAdultMode() && kidAccessWindowOf().enabled && !kidAccessAllowedAt(nowMs)); }
+function kidAccessLockVisible(nowMs){
+  if (!isKidAccessBlocked(nowMs)) return false;
+  if (currentTab === 'admin') return false;
+  if (isPinModalOpen()) return false;
+  if (introSaveLocked || intro) return false;
+  if (typeof kidTimerLockVisible === 'function' && kidTimerLockVisible()) return false;   // 하루 시간 제한 가림막이 우선
+  return true;
+}
+function kidAccessLockShowing(){
+  const lock = document.getElementById('kidWindowLock');
+  return !!(lock && !lock.classList.contains('hidden'));
+}
+function fmtHHMM(nowMs){ const d = new Date(nowMs == null ? Date.now() : nowMs); return pad2(d.getHours()) + ':' + pad2(d.getMinutes()); }
+/* 가림막을 현재 시각 기준으로 맞춘다 (1초 tick마다 호출 → 허용 시간이 되면 즉시 해제·벗어나면 즉시 잠금) */
+function syncKidAccessLockUI(nowMs){
+  const lock = document.getElementById('kidWindowLock');
+  if (!lock) return;
+  const show = kidAccessLockVisible(nowMs);
+  const shown = !lock.classList.contains('hidden');
+  if (show !== shown){
+    lock.classList.toggle('hidden', !show);
+    document.body.classList.toggle('kid-window-locked', show);
+  }
+  if (show){
+    const range = document.getElementById('kidWindowLockRange');
+    const nowEl = document.getElementById('kidWindowLockNow');
+    const rt = kidAccessLockRangeText(nowMs);
+    const nt = '현재 시각: ' + fmtHHMM(nowMs);
+    if (range && range.textContent !== rt) range.textContent = rt;
+    if (nowEl && nowEl.textContent !== nt) nowEl.textContent = nt;
+  }
+}
+/* 잠금 화면에 보여 줄 오늘 요일 기준 안내 — 예: '목요일 이용 가능 시간: 09:00 ~ 21:00 (24시간 기준)' / '목요일은 쉬는 날이에요!' */
+function kidAccessLockRangeText(nowMs){
+  const w = kidAccessWindowOf();
+  const d = new Date(nowMs == null ? Date.now() : nowMs);
+  const day = d.getDay();
+  const td = w.days[day];
+  const dn = KID_ACCESS_DAY_NAMES[day];
+  if (!td || !td.enabled) return dn + '은 쉬는 날이에요!';
+  return dn + ' 이용 가능 시간: ' + td.start + ' ~ ' + td.end + ' (24시간 기준)';
+}
+function kidAccessStatusText(nowMs){
+  const w = kidAccessWindowOf();
+  if (!w.enabled) return '제한이 꺼져 있어요 (24시간 내내 접속 가능)';
+  const d = new Date(nowMs == null ? Date.now() : nowMs);
+  const day = d.getDay();
+  const td = w.days[day];
+  const dn = KID_ACCESS_DAY_NAMES[day];
+  const allowed = kidAccessAllowedAt(nowMs);
+  if (!td || !td.enabled){
+    if (allowed) return '어제 밤 시간대 덕분에 지금은 접속 가능한 시간이에요 (' + dn + '은 쉬는 날 · 24시간 기준)';
+    return dn + '은 쉬는 날이에요 (하루 종일 접속 불가)';
+  }
+  return (allowed ? '지금은 접속 가능한 시간이에요' : '지금은 접속할 수 없는 시간이에요') + ' (' + dn + ' ' + td.start + ' ~ ' + td.end + ' · 24시간 기준)';
+}
+/* 24시간 HH:MM 선택 옵션 (30분 간격 · 저장된 값이 목록 밖이면 함께 포함) */
+function kidAccessTimeOptionsHtml(selected){
+  const out = [];
+  for (let m = 0; m < 24 * 60; m += 30) out.push(pad2(Math.floor(m / 60)) + ':' + pad2(m % 60));
+  if (selected && out.indexOf(selected) < 0) out.push(selected);
+  out.sort();
+  return out.map(function(t){
+    return '<option value="' + t + '"' + (t === selected ? ' selected' : '') + '>' + t + '</option>';
+  }).join('');
+}
+function toggleKidAccessWindow(){
+  if (!S) return;
+  const w = kidAccessWindowOf();
+  w.enabled = !w.enabled;
+  S.kidAccessWindow = w;
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  syncKidAccessLockUI();
+  showToast(w.enabled ? '접속 가능 시간대 제한을 켰어요!' : '접속 가능 시간대 제한을 껐어요', w.enabled ? 'good' : undefined);
+}
+/* 일괄 지정 범위: 전체 / 평일(월~금) / 주말(토·일) */
+function kidAccessBulkTargets(scope){
+  if (scope === 'weekday') return [1,2,3,4,5];
+  if (scope === 'weekend') return [6,0];
+  return [0,1,2,3,4,5,6];
+}
+/* 일괄 지정 줄의 시작~종료를 고른 요일들에 한 번에 적용 (그 요일들은 '이용 가능'으로 바뀐다) */
+function applyKidAccessBulk(scope){
+  if (!S) return false;
+  const sInp = $('#kidAccessStart'), eInp = $('#kidAccessEnd'), err = $('#kidAccessErr');
+  const sv = sInp ? String(sInp.value || '').trim() : '';
+  const ev = eInp ? String(eInp.value || '').trim() : '';
+  if (err) err.textContent = '';
+  if (!KID_ACCESS_HHMM_RE.test(sv) || !KID_ACCESS_HHMM_RE.test(ev)){
+    if (err) err.textContent = '시작·종료 시각을 24시간 형식(HH:MM)으로 선택해 주세요!';
+    return false;
+  }
+  if (sv === ev){
+    if (err) err.textContent = '시작 시각과 종료 시각이 같으면 저장할 수 없어요!';
+    return false;
+  }
+  const cur = kidAccessWindowOf();
+  kidAccessBulkTargets(scope).forEach(function(d){ cur.days[d] = { enabled: true, start: sv, end: ev }; });
+  cur.start = sv; cur.end = ev;             // 일괄 적용용 기본값 (구세이브 호환)
+  S.kidAccessWindow = cur;
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  syncKidAccessLockUI();
+  const label = scope === 'weekday' ? '평일(월~금)' : (scope === 'weekend' ? '주말(토·일)' : '모든 요일');
+  showToast(label + '에 ' + sv + ' ~ ' + ev + '를 적용했어요!', 'good');
+  return true;
+}
+/* 요일별 카드 하나 저장 — 이용 가능(체크) + 시작·종료 (체크를 끄면 그 요일은 쉬는 날 = 하루 종일 잠금) */
+function saveKidAccessDay(day){
+  if (!S) return false;
+  day = Number(day);
+  if (!(day >= 0 && day <= 6)) return false;
+  const err = $('#kidAccessErr');
+  if (err) err.textContent = '';
+  const useInp = document.getElementById('kidAccessDayUse-' + day);
+  const sInp = document.getElementById('kidAccessDayStart-' + day);
+  const eInp = document.getElementById('kidAccessDayEnd-' + day);
+  if (!useInp || !sInp || !eInp) return false;
+  const enabled = useInp.checked === true;
+  const sv = String(sInp.value || '').trim();
+  const ev = String(eInp.value || '').trim();
+  const dn = KID_ACCESS_DAY_NAMES[day];
+  if (!KID_ACCESS_HHMM_RE.test(sv) || !KID_ACCESS_HHMM_RE.test(ev)){
+    if (err) err.textContent = dn + ': 시작·종료 시각을 24시간 형식(HH:MM)으로 선택해 주세요!';
+    return false;
+  }
+  if (sv === ev){
+    if (err) err.textContent = dn + ': 시작 시각과 종료 시각이 같으면 저장할 수 없어요!';
+    return false;
+  }
+  const cur = kidAccessWindowOf();
+  cur.days[day] = { enabled: enabled, start: sv, end: ev };
+  S.kidAccessWindow = cur;
+  scheduleSave(true);
+  refreshAfterKidSetting();
+  syncKidAccessLockUI();
+  showToast(enabled ? dn + ' 접속 시간대를 저장했어요! (' + sv + ' ~ ' + ev + ')' : dn + '을 쉬는 날로 저장했어요!', 'good');
+  return true;
+}
+/* 관리자 요일별 1줄 콤팩트 행 (v49n · 표기 순서: 월·화·수·목·금·토·일)
+   [월] 뱃지 · [토글] 이용/휴일 · [시작 ▾] ~ [종료 ▾] · [저장] — 로직·id·data-act는 v49l 그대로 */
+function kidAccessDayRowHtml(d, dd){
+  const dn = KID_ACCESS_DAY_NAMES[d];
+  const short = dn.charAt(0);
+  return '<div class="kid-access-day' + (dd.enabled ? '' : ' is-off') + '" data-access-day="' + d + '">'
+    + '<span class="kad-name" aria-hidden="true">' + short + '</span>'
+    + '<label class="kad-use" title="' + dn + ' 이용 가능 ↔ 쉬는 날">'
+    +   '<input type="checkbox" id="kidAccessDayUse-' + d + '" data-act="kid-access-day-toggle" data-day="' + d + '"' + (dd.enabled ? ' checked' : '') + ' aria-label="' + dn + ' 이용 가능">'
+    +   '<span class="kad-track" aria-hidden="true"></span>'
+    +   '<span class="kad-tx kad-tx-on">이용</span><span class="kad-tx kad-tx-off">휴일</span>'
+    + '</label>'
+    + '<div class="kad-times">'
+    +   '<select id="kidAccessDayStart-' + d + '" class="px-input kid-access-time" aria-label="' + dn + ' 시작 시각 (24시간)" title="' + dn + ' 시작 시각">' + kidAccessTimeOptionsHtml(dd.start) + '</select>'
+    +   '<span class="kid-access-tilde" aria-hidden="true">~</span>'
+    +   '<select id="kidAccessDayEnd-' + d + '" class="px-input kid-access-time" aria-label="' + dn + ' 종료 시각 (24시간)" title="' + dn + ' 종료 시각">' + kidAccessTimeOptionsHtml(dd.end) + '</select>'
+    + '</div>'
+    + '<button type="button" class="btn primary sm kad-save" data-act="kid-access-day-save" data-day="' + d + '" aria-label="' + dn + ' 접속 시간 저장">저장</button>'
+    + '</div>';
+}
+function openKidAccessAdminGate(){
   openPinModal(function(){ adminUnlocked = true; switchTab('admin'); });
 }
 /* ══════════════════════════════════════════════════════════════════════
@@ -9087,6 +9718,8 @@ function closeModal(fromDismiss){
   if (modalKeyHandler){ document.removeEventListener('keydown', modalKeyHandler); modalKeyHandler = null; }
   if (opts && typeof opts.onClose === 'function'){ try{ opts.onClose(!!fromDismiss); }catch(e){} }
   if (RANCH) ranchLoopResume();   // v48l: 목장 위 모달이 닫히면 멈춰 둔 목장 루프를 한 번만 다시 시작
+  /* v49j: 패치 노트 등 다른 모달이 닫힌 뒤 미수령 선물이 있으면 자동 팝업을 예약한다 (선물 모달이 직접 닫힌 경우 onClose 에서 giftPostponed=true) */
+  if (S && S.introDone && Array.isArray(S.pendingGifts) && S.pendingGifts.length && !giftPostponed && !(opts && opts.modalClass === 'gift-modal')) scheduleGiftAutoOpen(320);
 }
 function isModalOpen(){ return !$('#modalRoot').classList.contains('hidden'); }
 
@@ -9144,6 +9777,7 @@ function patchPopupBlocked(){
   const lock = document.getElementById('kidTimerLock');
   if (lock && !lock.classList.contains('hidden')) return true;
   if (kidTimerLockVisible()) return true;
+  if (typeof kidAccessLockShowing === 'function' && kidAccessLockShowing()) return true;   // v49k: 접속 가능 시간대 가림막 중에는 자동 팝업 금지
   if (isModalOpen()) return true;
   if (document.getElementById('evoFsOverlay')) return true;
   return false;
@@ -9242,6 +9876,7 @@ function switchTab(tab){
   try{ window.scrollTo(0, 0); }catch(e){}
   // v38: 관리자 메뉴에서 나오면 그 시점부터 다시 시간을 센다 (관리자에 있던 동안은 0초)
   if (tab === 'admin') syncKidTimerUI(); else kidTimerResume();
+  syncKidAccessLockUI();   // v49k: 탭 전환 즉시 접속 가능 시간대 가림막도 다시 판정 (관리자 탭에서는 숨김)
 }
 function syncMissionFit(){
   // 숙제/퀘스트 탭에서는 화면 높이에 딱 맞춰 게시판이 채워지고 페이지 전체는 스크롤되지 않는다
@@ -9278,6 +9913,7 @@ function renderAll(){
   renderNav();
   renderPage();
   syncKidTimerUI();   // v38: 하루 게임 시간 만료 가림막·남은 시간 배지도 함께 맞춘다
+  syncKidAccessLockUI();   // v49k: 접속 가능 시간대 가림막도 함께 맞춘다
 }
 
 /* ───────────────────────── 홈 화면 ───────────────────────── */
@@ -9391,12 +10027,13 @@ function renderHome(){
       + '</div>'
     : '';
   const sceneOpen = '<div class="scene home-hero" id="scene" data-bg-key="' + bg.key + '" data-bg-type="' + esc(bg.type) + '" data-bg-auto="' + (bg.auto ? '1' : '0') + '"' + (bgChanged ? ' style="background-image:url(\'' + prevFile + '\')"' : '') + '>';
+  const giftBox = giftBoxBtnHtml();   // v49j: 미수령 선물이 있을 때만 홈 좌상단에 선물함 배지 표시(0개면 빈 문자열)
   let scene = '';
   if (partner){
     const si = stageInfo(partner.intimacy, sp.grade, partner.tr);
     const partnerShiny = isShinyMon(partner);
     scene = sceneOpen + '' 
-      + bgImg + veils + bgBtn
+      + bgImg + veils + bgBtn + giftBox
       + '<div class="scene-head">'
       +   '<div class="partner-name"><span class="lv" id="sceneLv">Lv.' + (si.idx + 1) + '</span><span id="sceneName">' + monNameHtml(partner) + '</span>' + (partnerShiny ? '<span class="shiny-mark scene-shiny-mark" aria-label="이로치" title="이로치">✨</span>' : '') + '</div>'
       +   '<div class="hearts" id="sceneHearts" data-lv="' + (si.idx + 1) + ':' + (partner.tr || 0) + '">' + heartsHtml(si.idx + 1, partner.tr) + '</div>'
@@ -9413,7 +10050,7 @@ function renderHome(){
       + ranchBtn
       + '</div>';
   } else {
-    scene = sceneOpen + bgImg + veils + bgBtn
+    scene = sceneOpen + bgImg + veils + bgBtn + giftBox
       + '<div class="empty-partner"><div class="msg">아직 대표 포켓몬이 없어요!</div><div class="msg">보관소의 포켓몬을 눌러 대표로 지정할 수 있어요</div></div>'
       + visitorHtml
       + ranchBtn
@@ -9847,8 +10484,10 @@ function careCardHtml(item){
     +   '</div>'
     + '</div>'
     + (item.huntUntil ? huntBannerHtml(item, now) : '')
-    + '<div class="care-rewards">'
-    +   '<div class="care-rw care-rw-next' + (nb ? '' : ' is-done') + '" data-next-bonus="' + (nb ? nb.lv + ':' + nb.gold : 'done') + '"><span class="lb">' + (nb ? '다음 친밀도 보너스' : '친밀도 보너스') + '</span><span class="val">' + (nb ? 'Lv.' + nb.lv + ' 달성 시 ' + ICON.coin + ' +' + fmtNum(nb.gold) + ' G' : '완료!') + '</span></div>'
+    + '<div class="care-rewards' + (isAdultMode() ? '' : ' is-single') + '">'
+    +   (isAdultMode()
+          ? '<div class="care-rw care-rw-next' + (nb ? '' : ' is-done') + '" data-next-bonus="' + (nb ? nb.lv + ':' + nb.gold : 'done') + '"><span class="lb">' + (nb ? '다음 친밀도 보너스' : '친밀도 보너스') + '</span><span class="val">' + (nb ? 'Lv.' + nb.lv + ' 달성 시 ' + ICON.coin + ' +' + fmtNum(nb.gold) + ' G' : '완료!') + '</span></div>'
+          : '')   /* v49k: 아이 모드는 친밀도 골드 보너스 박스 미표시 */
     +   '<div class="care-rw"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span></div>'
     + '</div>'
     + '<div class="care-grid">' + careBtns + '</div>'
@@ -9949,6 +10588,7 @@ function renderCare(){
     + '<div class="panel care-card-panel">'
     + plaqueHtml('보유 포켓몬 <span class="sub">' + fmtNum(pokes.length) + '/9</span>')
     + '<div class="panel-inner">'
+    + bulkBarHtml()   /* v49k: 보유 포켓몬 피켓 바로 아래 · 첫 카드 위 가로 5버튼 */
     + petsHtml
     + '</div>'
     + '</div>';
@@ -10004,6 +10644,32 @@ function applyItemToEgg(key, egg){
   if (inc && it.reduce > 0){ const r = inc.getBoundingClientRect(); spawnFloat(inc, r.width / 2, r.height * 0.32, '-' + fmtNum(it.reduce) + '분'); }
 }
 
+/* v49k: 케어 실행 코어 — 상태 변경·퀘스트·쿨타임만 처리하고 UI·토스트·연출은 호출부가 맡는다.
+   개별 케어(doCare)와 일괄 케어(bulkCare)가 같은 코어를 쓴다. */
+function performCare(target, kind, now){
+  const sp = SP[target.id];
+  const c = CARE[kind];
+  if (!sp || !c) return null;
+  const before = stageInfo(target.intimacy, sp.grade, target.tr);
+  const beforeIntimacy = Math.max(0, Number(target.intimacy) || 0);
+  target.intimacy = Math.min(gradeMaxPts(sp.grade, target.tr || 0), target.intimacy + c.pts);
+  bumpDexMax(target);
+  const stageBonus = claimIntimacyGold(target);   // v47: 친밀도 레벨이 오른 순간 즉시 보너스 지급 (v49k 아이 모드는 0)
+  const after = stageInfo(target.intimacy, sp.grade, target.tr);
+  const ckey = target.uid + ':' + kind;          // 포켓몬별 쿨타임
+  if (c.cd > 0) S.cooldowns[ckey] = now + c.cd * 1000;
+  if (kind === 'hunt'){
+    target.huntUntil = now + HUNT_MS;
+    target.huntStartedAt = now;
+    huntDoneSeen.delete(target.uid);              // 새 사냥 시작: 종료 안내를 다시 받을 수 있게
+  }
+  /* v49 퀘스트 트리거: care.<종류> + 호감도 상승 + 단계 상승 */
+  const careCtx = { uid: target.uid, kind: kind, speciesId: target.id, grade: sp.grade, types: sp.types || [], partner: !!target.partner, evoStone: !!target.evoStone, amount: Math.max(0, (Number(target.intimacy) || 0) - beforeIntimacy) };
+  bumpQuest('care.' + kind, careCtx);
+  if (careCtx.amount > 0) bumpQuest('affinity.gain', careCtx);
+  if (after.idx > before.idx) bumpQuest('affinity.stageUp', Object.assign({}, careCtx, { maxed: after.idx >= 4 }));
+  return { sp: sp, c: c, before: before, after: after, stageBonus: stageBonus };
+}
 function doCare(kind, uid){
   let target = null;
   if (uid){
@@ -10023,26 +10689,12 @@ function doCare(kind, uid){
     return false;
   }
   if (kind === 'feed') S.inventory.feed = Math.max(0, (S.inventory.feed || 0) - 1);
-  const before = stageInfo(target.intimacy, sp.grade, target.tr);
-  const beforeIntimacy = Math.max(0, Number(target.intimacy) || 0);
-  target.intimacy = Math.min(gradeMaxPts(sp.grade, target.tr || 0), target.intimacy + c.pts);
-  bumpDexMax(target);
-  const stageBonus = claimIntimacyGold(target);   // v47: 친밀도 레벨이 오른 순간 즉시 보너스 지급
-  const after = stageInfo(target.intimacy, sp.grade, target.tr);
-  if (c.cd > 0) S.cooldowns[ckey] = now + c.cd * 1000;
+  const res = performCare(target, kind, now);
+  if (!res) return false;
+  const after = res.after, stageBonus = res.stageBonus;
   let extra = '';
-  if (kind === 'hunt'){
-    target.huntUntil = now + HUNT_MS;
-    target.huntStartedAt = now;
-    huntDoneSeen.delete(target.uid);              // 새 사냥 시작: 종료 안내를 다시 받을 수 있게
-    extra = ' · 10분 뒤 보상과 함께 돌아와요';
-  }
+  if (kind === 'hunt') extra = ' · 10분 뒤 보상과 함께 돌아와요';
   if (kind === 'feed') extra = ' · 남은 먹이 ' + fmtNum(S.inventory.feed || 0) + '개';
-  /* v49 퀘스트 트리거: care.<종류> + 호감도 상승 + 단계 상승 */
-  const careCtx = { uid: target.uid, kind: kind, speciesId: target.id, grade: sp.grade, types: sp.types || [], partner: !!target.partner, evoStone: !!target.evoStone, amount: Math.max(0, (Number(target.intimacy) || 0) - beforeIntimacy) };
-  bumpQuest('care.' + kind, careCtx);
-  if (careCtx.amount > 0) bumpQuest('affinity.gain', careCtx);
-  if (after.idx > before.idx) bumpQuest('affinity.stageUp', Object.assign({}, careCtx, { maxed: after.idx >= 4 }));
   updateHeader();
   scheduleSave(true);
   renderCare();
@@ -10053,11 +10705,183 @@ function doCare(kind, uid){
     if (stageBonus > 0) spawnFloat(anchor, 62, 24, '+' + fmtNum(stageBonus) + ' G');
   }
   showToast(c.name + '! 친밀도 +' + fmtNum(c.pts) + extra + ' · ' + monName(target) + (stageBonus > 0 ? ' · Lv.' + (after.idx + 1) + ' 보너스 +' + fmtNum(stageBonus) + ' G' : ''), 'good');
-  if (after.idx > before.idx){
+  if (after.idx > res.before.idx){
     SFX.play('affinity-up');              // 호감도 단계가 오를 때만 재생
     openStageUpModal(sp.id, after.idx, stageBonus, target.tr);
   }
   return true;
+}
+
+/* ───────────────────────── v49k: 보유 포켓몬 일괄 케어 5버튼 ─────────────────────────
+   보유 포켓몬 피켓과 개별 포켓몬 카드 리스트 사이에 가로 5열로 놓는다.
+   왼쪽→오른쪽: 일괄 사냥 보상 받기 · 일괄 먹이주기 · 일괄 장난치기 · 일괄 교감하기 · 일괄 사냥보내기
+   가능 인원·쿨타임·사냥 중 여부·먹이 재고·만렙(호감도 상승 가능 여부)을 개별 버튼(doCare)과 똑같은 기준으로 판정한다. */
+const BULK_CARE_DEFS = [
+  { key:'hunt-claim', label:'보상받기', full:'일괄 사냥 보상 받기' },
+  { key:'feed',  label:'먹이주기', full:'일괄 먹이주기' },
+  { key:'play',  label:'장난치기', full:'일괄 장난치기' },
+  { key:'bond',  label:'교감하기', full:'일괄 교감하기' },
+  { key:'hunt',  label:'사냥보내기', full:'일괄 사냥보내기' }
+];
+/* 지금 이 일괄 행동을 할 수 있는 보유 포켓몬 목록 (슬롯 위에서부터 순서 = 카드 리스트 순서) */
+function bulkEligibleList(key, now){
+  now = now == null ? Date.now() : now;
+  const pokes = (S.slots || []).filter(function(x){ return x && x.type === 'pokemon' && SP[x.id]; });
+  if (key === 'hunt-claim') return pokes.filter(function(x){ return isHuntDone(x, now); });
+  if (key === 'hunt') return pokes.filter(function(x){
+    if (isHuntBusy(x, now)) return false;                         // 사냥 중·보상 수령 대기 제외
+    return !(((S.cooldowns[x.uid + ':hunt'] || 0) - now) > 0);    // 쿨타임 중 제외 (사냥은 만렙이어도 보상은 계속 받는다)
+  });
+  return pokes.filter(function(x){
+    if (isHuntBusy(x, now)) return false;                         // 사냥 중·보상 수령 대기 제외
+    if (((S.cooldowns[x.uid + ':' + key] || 0) - now) > 0) return false;   // 쿨타임 중 제외
+    return (Number(x.intimacy) || 0) < gradeMaxPts(SP[x.id].grade, x.tr); // 만렙(호감도 상승 불가) 제외
+  });
+}
+function bulkCareEnabled(key, now){ return bulkEligibleList(key, now).length > 0; }
+function bulkBarHtml(){
+  const now = Date.now();
+  const btns = BULK_CARE_DEFS.map(function(d){
+    const n = bulkEligibleList(d.key, now).length;
+    return '<button type="button" class="care-bulk-btn bulk-' + d.key + '" id="bulk-' + d.key + '" data-act="bulk-care" data-bulk="' + d.key + '" data-bulk-count="' + n + '" aria-label="' + d.full + '" title="' + d.full + '"' + (n > 0 ? '' : ' disabled') + '>'
+      + '<span class="cb-ico" aria-hidden="true">' + (d.key === 'hunt-claim' ? ICON.gift : CARE_ICON[d.key]) + '</span>'
+      + '<span class="cb-tx">' + d.label + '</span>'
+      + (n > 0 ? '<span class="cb-badge" data-bulk-badge>' + fmtNum(n) + '</span>' : '')
+      + '</button>';
+  }).join('');
+  return '<div class="care-bulk-bar" id="careBulkBar" role="group" aria-label="일괄 케어">' + btns + '</div>';
+}
+function bulkCareToastMsg(kind, ok, failFood){
+  if (kind === 'feed'){
+    if (failFood > 0) return { msg:'먹이가 부족해서 ' + failFood + '명 실패했어요!', type:'bad' };
+    return { msg:ok + '마리에게 먹이를 줬어요!', type:'good' };
+  }
+  if (kind === 'play') return { msg:ok + '마리에게 장난쳤어요!', type:'good' };
+  if (kind === 'bond') return { msg:ok + '마리와 교감했어요!', type:'good' };
+  return { msg:ok + '마리를 사냥 보냈어요!', type:'good' };
+}
+/* 일괄 먹이주기·장난치기·교감하기·사냥보내기 — 위에서부터 조건을 만족하는 모든 친구에게 순차 실행 */
+function bulkCare(kind){
+  if (kind !== 'feed' && kind !== 'play' && kind !== 'bond' && kind !== 'hunt') return 0;
+  const now = Date.now();
+  const targets = bulkEligibleList(kind, now);
+  if (!targets.length){ showToast('일괄로 할 수 있는 친구가 없어요'); return 0; }
+  let ok = 0, failFood = 0;
+  const stageUps = [];
+  const doneList = [];
+  targets.forEach(function(target){
+    if (kind === 'feed'){
+      if ((S.inventory.feed || 0) <= 0){ failFood++; return; }          // 먹이가 부족한 남은 인원은 건너뛴다
+      S.inventory.feed = Math.max(0, (S.inventory.feed || 0) - 1);
+    }
+    const res = performCare(target, kind, now);
+    if (!res) return;
+    ok++;
+    doneList.push({ target: target, res: res });
+    if (res.after.idx > res.before.idx) stageUps.push({ id: target.id, idx: res.after.idx, bonus: res.stageBonus, tr: target.tr });
+  });
+  updateHeader();
+  saveNow();
+  if (currentTab === 'care') renderCare();
+  // 카드별 호감도 연출
+  if (kind !== 'hunt'){
+    doneList.forEach(function(d){
+      const anchor = document.querySelector('[data-care-card="' + d.target.uid + '"]');
+      if (!anchor) return;
+      spawnFloat(anchor, 62, 46, '+' + fmtNum(d.res.c.pts) + ' ♥', 'heart');
+      spawnHearts(anchor, 62, 52, 4);
+      if (d.res.stageBonus > 0) spawnFloat(anchor, 62, 24, '+' + fmtNum(d.res.stageBonus) + ' G');
+    });
+  }
+  const t = bulkCareToastMsg(kind, ok, failFood);
+  showToast(t.msg, t.type);
+  if (stageUps.length){
+    SFX.play('affinity-up');              // 호감도 단계가 오를 때만 재생
+    const su = stageUps[stageUps.length - 1];
+    openStageUpModal(su.id, su.idx, su.bonus, su.tr);
+  }
+  return ok;
+}
+/* 일괄 사냥 보상 받기 — 완료된 모든 슬롯을 위에서부터 순차 수령 후 하나의 통합 획득 모달에 합산 표시 */
+function bulkClaimHunt(){
+  const now = Date.now();
+  const targets = bulkEligibleList('hunt-claim', now);
+  if (!targets.length){ showToast('받을 수 있는 사냥 보상이 없어요'); return 0; }
+  const agg = { count:0, gold:0, wood:0, items:{}, stones:{}, names:[] };
+  targets.forEach(function(item){
+    const res = applyHuntClaim(item);
+    if (!res) return;
+    agg.count++;
+    agg.names.push(res.sp.name);
+    if (res.reward.type === 'gold') agg.gold += res.reward.gold;
+    else agg.items[res.reward.item] = (agg.items[res.reward.item] || 0) + res.reward.count;
+    agg.wood += res.wood;
+    if (res.stoneDrop) agg.stones[res.stoneDrop] = (agg.stones[res.stoneDrop] || 0) + 1;
+  });
+  if (!agg.count){ showToast('받을 수 있는 사냥 보상이 없어요'); return 0; }
+  updateHeader(true);
+  saveNow();
+  if (currentTab === 'care') renderCare();
+  else if (currentTab === 'home') renderHome();
+  openBulkHuntGetOverlay(agg);
+  return agg.count;
+}
+/* v49l: 일괄 사냥 보상 — 개별 수령 연출(openHuntGetOverlay)을 그대로 재사용한다.
+   같은 .egg-get-overlay.bf-get-overlay.hunt-get-overlay · 회전 빛살(.rays) · 단계 스프라이트/아이템 아이콘 타일 ·
+   [이름 ×N] 라벨 칩 · egg-normal 효과음 · 화면을 터치해 닿는 방식 · [N마리 완료] 합산 뱃지만 다르다.
+   골드 합계·목재 합계·아이템별 합계·진화의 돌별 합계를 모두 합산 타일로 보여 준다. */
+function openBulkHuntGetOverlay(agg){
+  closeHuntGetOverlay();
+  closeBestFriendGetOverlay();
+  closeStoneGetOverlay();
+  closeEggGetOverlay();
+  if (!agg || !agg.count) return;
+  const tiles = [];
+  function tile(attr, iconHtml, name, cnt, extraCls){
+    tiles.push('<div class="bf-get-item' + (extraCls ? ' ' + extraCls : '') + '" ' + attr + '>'
+      + iconHtml
+      + '<div class="bf-get-label"><span class="bf-get-name">' + name + '</span><b class="bf-get-cnt">×' + fmtNum(cnt) + '</b></div></div>');
+  }
+  if (agg.gold > 0){
+    const gi = goldTierIdx(agg.gold);
+    tile('data-hunt-item="gold" data-bulk-reward="gold" data-tier="' + gi + '"', tierIconHtml('gold', gi, 'bf-get-tier'), '금화', agg.gold, '');
+  }
+  HUNT_ITEM_ORDER.forEach(function(k){
+    if (agg.items[k] > 0) tile('data-hunt-item="' + k + '" data-bulk-reward="item:' + k + '"', ITEM_ICON[k], ITEMS[k].name, agg.items[k], '');
+  });
+  if (agg.wood > 0){
+    const wi = woodTierIdx(agg.wood);
+    tile('data-hunt-item="wood" data-bulk-reward="wood" data-tier="' + wi + '"', tierIconHtml('wood', wi, 'bf-get-tier'), '목재', agg.wood, '');
+  }
+  EVO_STONE_ORDER.forEach(function(k){
+    if (agg.stones[k] > 0) tile('data-hunt-item="stone:' + k + '" data-bulk-reward="stone:' + k + '"', stoneIconHtml(k, true, 'bf-get-stone'), '<span class="bf-get-stone-name s-' + k + '">' + EVO_STONES[k].name + '</span>', agg.stones[k], '');
+  });
+  const n = tiles.length;
+  const cntText = fmtNum(agg.count) + '마리 완료';
+  const el = document.createElement('div');
+  el.className = 'egg-get-overlay bf-get-overlay hunt-get-overlay bulk' + (n > 3 ? ' is-many' : '');
+  el.id = 'huntGetOverlay';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('data-bulk-hunt-count', String(agg.count));
+  el.setAttribute('data-bulk-tiles', String(n));
+  el.setAttribute('aria-label', cntText + ' · 사냥에서 돌아왔어요! 화면을 터치해 닫아요.');
+  el.innerHTML =
+    '<div class="egg-get-wrap bf-get-wrap">'
+    +   '<div class="rays"></div>'
+    +   '<div class="bf-get-items bf-get-n' + n + ' bulk" data-bulk-items="' + n + '">' + tiles.join('') + '</div>'
+    + '</div>'
+    + '<div class="bf-get-info bulk">'
+    +   '<div class="hunt-get-badge" id="huntGetBulkBadge"><b>' + fmtNum(agg.count) + '마리</b> 완료</div>'
+    +   '<div class="bf-get-title" id="huntGetTitle">사냥에서 돌아왔어요!</div>'
+    +   '<div class="bf-get-hint">화면을 터치해 닫아요.</div>'
+    + '</div>';
+  overlayHost().appendChild(el);
+  huntGetEl = el;
+  huntGetAfterClose = null;
+  SFX.play('egg-normal');
+  // 개별 수령 연출과 똑같이 화면 아무 곳이나 터치하면 닫힌다 (같은 터치가 아래 버튼으로 전달되지 않게 click으로 닫음)
+  el.addEventListener('click', function(ev){ ev.preventDefault(); closeHuntGetOverlay(); });
 }
 
 /* ───────────────────────── 상점 화면 ───────────────────────── */
@@ -10079,6 +10903,13 @@ function renderShop(){
   // 기본 확률만 표시(오박사 5/5 보정 확률은 비공개), 고급 알에 없는 일반 등급은 '-'.
   // 소수 둘째 자리까지 필요할 때만 보여 준다(0.049 → 4.9% · 0.001 → 0.1% · 0.50 → 50%).
   const pctLabel = function(v){ return (Math.round(v * 10000) / 100) + '%'; };
+  // v49o: 아이 모드 확률표 맨 아래 히든 ??? 행 — 어른 모드 통합 표의 ??? 행과 같은 톤(무지개 칩 · 12시간).
+  // 아이 모드는 고급 알 열이 없으므로 '확률' 칸에 0.1% 를 표기한다(정체는 프리즘 알이지만 상점에는 ??? 로만 표시).
+  const kidMysteryRow = '<tr class="egg-prob-row egg-prob-mystery" data-egg-mystery="1">'
+    + '<td class="ep-grade"><span class="chip ep-mystery">???</span></td>'
+    + '<td class="ep-pct ep-pct-mystery">' + pctLabel(PRISM_WEIGHT) + '</td>'
+    + '<td class="ep-time">' + hatchTimeLabel(GRADES.prism.hatchMs) + '</td>'
+    + '</tr>';
   const mergedRows = GRADE_ORDER.map(function(g){
     const gr = GRADES[g];
     const pw = GACHA_PREMIUM.weights[g] || 0;
@@ -10178,7 +11009,7 @@ function renderShop(){
     +         (adult
                 ? '<thead><tr><th>등급</th><th>일반 알</th><th>고급 알</th><th>부화 시간</th></tr></thead>'
                 : '<thead><tr><th>등급</th><th>확률</th><th>부화 시간</th></tr></thead>')
-    +         '<tbody>' + (adult ? mergedRows : probRows) + '</tbody>'
+    +         '<tbody>' + (adult ? mergedRows : (probRows + kidMysteryRow)) + '</tbody>'
     +       '</table></div>'
     +     '</div>'
     +   '</div>'
@@ -10218,18 +11049,21 @@ function placeInSlot(item){
    · v46 목장 호감도 총합 버프: 레어(epic)·전설(legend) 가중치에만 mult(최대 1.30)를 곱하고, 증가분 Δ는 하위 등급
      (normal → advanced → rare 순)에서 차감해 전체 합 1.0 유지 · 프리즘 가중치(고급 0.001 / 일반 0)는 항상 불변. */
 function gachaWeightsFor(isPremium){
-  const cfg = isPremium ? GACHA_PREMIUM : GACHA;
+  /* v49o: 아이 모드(!isAdultMode)의 일반 알(100 G)은 프리즘 0.1% 포함 — GACHA_KID(legend 0.019 · prism 0.001).
+     어른 모드 일반 알은 기존 GACHA(prism 0) 그대로, 어른 모드 프리즘은 고급 알(0.1%)에만. */
+  const kidNormal = !isPremium && !isAdultMode();
+  const cfgWeights = isPremium ? GACHA_PREMIUM.weights : (kidNormal ? GACHA_KID.weights : GACHA.weights);
   const useProf = (S.professorStack || 0) >= PROF_STACK_MAX;
-  const prismW = isPremium ? PRISM_WEIGHT : 0;      // 프리즘은 어른 모드 고급 알에서만 (v46: 0.001 = 0.1%)
+  const prismW = isPremium ? PRISM_WEIGHT : (kidNormal ? PRISM_WEIGHT : 0);      // v46: 0.001 = 0.1% · v49o: 아이 모드 일반 알도 0.1% 불변
   const weights = {};
   if (useProf){
     const excluded = isPremium ? GACHA_PREMIUM_PROF_EXCLUDE : { normal:true };
     let total = 0;
-    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) total += cfg.weights[g] || 0; });
-    // 나머지 등급을 (1 - 프리즘 가중치)로 정규화: 고급 알은 0.999(프리즘 0.1% 유지), 일반 알은 1.0(프리즘 0%)
-    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfg.weights[g] || 0) / total * (1 - prismW); });
+    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) total += cfgWeights[g] || 0; });
+    // 나머지 등급을 (1 - 프리즘 가중치)로 정규화: 고급 알·아이 모드 일반 알은 0.999(프리즘 0.1% 유지), 어른 모드 일반 알은 1.0(프리즘 0%)
+    GRADE_ORDER.forEach(function(g){ if (!excluded[g]) weights[g] = (cfgWeights[g] || 0) / total * (1 - prismW); });
   } else {
-    EGG_GRADE_ORDER.forEach(function(g){ weights[g] = cfg.weights[g] || 0; });
+    EGG_GRADE_ORDER.forEach(function(g){ weights[g] = cfgWeights[g] || 0; });
   }
   weights.prism = prismW;
   /* v46: 목장 친구들 호감도 총합 버프 — epic·legend 가중치만 ×mult, 증가분은 normal → advanced → rare 순으로 차감 */
@@ -10337,38 +11171,46 @@ let eggGetEl = null;
 let eggGetLocked = false;          // 프리즘 알 획득 오터치 방지: 처음 5초 동안 탭/클릭/Escape로 닫히지 않는다
 let eggGetTimer = null;
 let eggGetKeyHandler = null;
+let eggGetAfterClose = null;       // v49o: 알 획득 연출을 터치로 닫은 뒤 이어서 실행할 체이닝 콜백(선물 2단계 → 다음 선물 팝업)
 function closeEggGetOverlay(){
   if (eggGetTimer){ clearInterval(eggGetTimer); eggGetTimer = null; }
   if (eggGetKeyHandler){ document.removeEventListener('keydown', eggGetKeyHandler, true); eggGetKeyHandler = null; }
   eggGetLocked = false;
+  eggGetAfterClose = null;
   if (eggGetEl){ try{ eggGetEl.remove(); }catch(e){} eggGetEl = null; }
 }
-function openEggGetOverlay(grade){
+/* v49o: opts(선택) — { count, onClose }. 기존 openEggGetOverlay(grade) 호출은 100% 그대로 동작한다.
+   count > 1 이면 등급 라벨·타이틀에 '×N' 을 붙인다(예: 전설 알 ×2 획득했어요!). onClose 는 터치/Escape로 닫았을 때만 실행. */
+function openEggGetOverlay(grade, opts){
   closeEggGetOverlay();
   closeHuntGetOverlay();
   closeStoneGetOverlay();
   const gr = GRADES[grade] || GRADES.normal;
   const prism = grade === 'prism';
+  const count = (opts && Number(opts.count) > 1) ? Math.min(99, Math.floor(Number(opts.count))) : 1;
+  const gradeLabel = gr.name + ' 알' + (count > 1 ? ' ×' + fmtNum(count) : '');
   const el = document.createElement('div');
   el.className = 'egg-get-overlay g-' + grade;
   el.id = 'eggGetOverlay';
   el.setAttribute('role', 'dialog');
   el.setAttribute('aria-modal', 'true');
-  el.setAttribute('aria-label', gr.name + ' 알을 획득했어요!' + (prism ? ' 원하는 포켓몬을 골라 부화시킬 수 있어요! 5초 뒤 화면을 터치해 닫을 수 있어요.' : ' 화면을 터치해 닫아요.'));
+  el.setAttribute('data-egg-count', String(count));
+  el.setAttribute('aria-label', gradeLabel + (count > 1 ? ' 획득했어요!' : '을 획득했어요!') + (prism ? ' 원하는 포켓몬을 골라 부화시킬 수 있어요! 5초 뒤 화면을 터치해 닫을 수 있어요.' : ' 화면을 터치해 닫아요.'));
   el.innerHTML =
     '<div class="egg-get-wrap">'
     +   '<div class="rays"></div>'
     +   gradeFxHtml(grade, 1)
     +   eggSvg(grade, 'egg-get-img')
     + '</div>'
-    + '<div class="egg-get-title"><span class="egg-get-grade">' + gr.name + ' 알</span>을 획득했어요!</div>'
+    + '<div class="egg-get-title"><span class="egg-get-grade">' + gradeLabel + '</span>' + (count > 1 ? ' 획득했어요!' : '을 획득했어요!') + '</div>'
     + (prism ? '<div class="egg-get-sub">원하는 포켓몬을 골라 부화시킬 수 있어요!</div>' : '')
     + '<div class="egg-get-hint">' + (prism ? '' : '화면을 터치해 닫아요.') + '</div>';
   overlayHost().appendChild(el);
   eggGetEl = el;
+  eggGetAfterClose = (opts && typeof opts.onClose === 'function') ? opts.onClose : null;
   SFX.play(sfxForGrade('egg', grade));
   // click으로 닫아야 같은 터치가 아래 버튼(알 구매 등)으로 다시 전달되지 않는다
-  el.addEventListener('click', function(ev){ ev.preventDefault(); if (eggGetLocked) return; closeEggGetOverlay(); });
+  el.addEventListener('click', function(ev){ ev.preventDefault(); if (eggGetLocked) return; const next = eggGetAfterClose; closeEggGetOverlay(); if (typeof next === 'function') next(); });
   if (prism){
     /* 프리즘 알은 오터치로 바로 닫히지 않게 5.0초 잠금: 잠금 중에는 하단 힌트에 카운트다운 문구를 표시하지 않고
        5.0초가 지나면 '화면을 터치해 닫아요.'가 부드럽게 나타나며 해제된다.
@@ -10387,7 +11229,7 @@ function openEggGetOverlay(grade){
     eggGetKeyHandler = function(ev){
       if (ev.key !== 'Escape') return;
       ev.preventDefault(); ev.stopPropagation();
-      if (!eggGetLocked) closeEggGetOverlay();
+      if (!eggGetLocked){ const next = eggGetAfterClose; closeEggGetOverlay(); if (typeof next === 'function') next(); }
     };
     document.addEventListener('keydown', eggGetKeyHandler, true);
   }
@@ -11147,6 +11989,7 @@ function detailNoteOf(item){
   if (hunting) return '사냥 중이에요. 사냥에서 돌아오면 가능해요! (10분 뒤 등급·레벨에 맞는 보상을 가져와요)';
   if (huntDone) return '사냥에서 돌아왔어요! 사냥 보상 받기를 눌러 보상을 받으면 다시 교감할 수 있어요.';
   if (item.partner) return '대표 포켓몬은 박사님께 보내기 할 수 없어요.<br>다른 포켓몬을 먼저 대표로 지정해 주세요.';
+  if (!isAdultMode()) return '친밀도 레벨이 오를수록 박사님 보답이 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)';   /* v49k: 아이 모드는 골드 보너스 문구 미표시 */
   return '친밀도 레벨이 오를 때마다 금화를 즉시 받고,<br>박사님 보답도 좋아져요! (' + si.mult.toFixed(1) + '배 적용 중)';
 }
 function openDetail(uid){
@@ -11202,8 +12045,10 @@ function openDetail(uid){
       + '</div>'
       + '</div>'
       + (item.huntUntil ? huntBannerHtml(item, now) : '')
-      + '<div class="reward-box">'
-      +   '<div class="reward-cell reward-next' + (nb ? '' : ' is-done') + '" data-next-bonus="' + (nb ? nb.lv + ':' + nb.gold : 'done') + '"><span class="lb">' + (nb ? '다음 친밀도 보너스' : '친밀도 보너스') + '</span><span class="val">' + (nb ? 'Lv.' + nb.lv + ' 달성 시 ' + ICON.coin + ' +' + fmtNum(nb.gold) + ' G' : '완료!') + '</span>' + (nb ? '<span class="multi">레벨업 순간 바로 지급</span>' : '<span class="multi">모든 보너스를 받았어요</span>') + '</div>'
+      + '<div class="reward-box' + (isAdultMode() ? '' : ' is-single') + '">'
+      +   (isAdultMode()
+            ? '<div class="reward-cell reward-next' + (nb ? '' : ' is-done') + '" data-next-bonus="' + (nb ? nb.lv + ':' + nb.gold : 'done') + '"><span class="lb">' + (nb ? '다음 친밀도 보너스' : '친밀도 보너스') + '</span><span class="val">' + (nb ? 'Lv.' + nb.lv + ' 달성 시 ' + ICON.coin + ' +' + fmtNum(nb.gold) + ' G' : '완료!') + '</span>' + (nb ? '<span class="multi">레벨업 순간 바로 지급</span>' : '<span class="multi">모든 보너스를 받았어요</span>') + '</div>'
+            : '')   /* v49k: 아이 모드는 친밀도 골드 보너스 안내 미표시 */
       +   '<div class="reward-cell"><span class="lb">박사님께 보내면</span><span class="val">' + ICON.gift + ' 랜덤 아이템</span><span class="multi">먹이·이불·영양제·촉진제 중 ' + profRewardMinCount(si.idx) + '~' + profRewardMaxCount(si.idx) + '개</span></div>'
       + '</div>'
       + '<div class="detail-note">' + detailNoteOf(item) + '</div>'
@@ -12232,7 +13077,7 @@ function revealHatch(egg){
       +   '<div class="detail-chips" style="justify-content:center">' + gradeChip(sp.grade) + typeChips(sp) + '</div>'
       +   (isShiny ? '<div class="hatch-shiny-line">✨ 반짝반짝! 아주 특별한 이로치 포켓몬이 태어났어요!</div>' : '')
       +   '<div class="hatch-sub">알에서 태어났어요! 첫 만남은 \'처음 본 사이\' ♥</div>'
-      +   '<div class="hatch-note hatch-bonus-note">친밀도 <span class="gold">Lv.1</span> 달성 보너스 <span class="gold">+' + fmtNum(intimacyGoldTable(sp.grade)[0]) + ' G</span></div>'
+      +   (isAdultMode() ? '<div class="hatch-note hatch-bonus-note">친밀도 <span class="gold">Lv.1</span> 달성 보너스 <span class="gold">+' + fmtNum(intimacyGoldTable(sp.grade)[0]) + ' G</span></div>' : '')   /* v49k: 아이 모드는 Lv.1 골드 보너스 칩 미표시 */
       +   (res.upgraded ? '<div class="hatch-note">✦ 영양제의 힘! 등급이 한 단계 올라갔어요!</div>' : '')
       +   (noPartner ? '<div class="hatch-note">대표 포켓몬으로 자동 지정했어요!</div>' : '')
       +   (isDexMaxDone(res.id, isShiny) ? '<div class="hatch-maxdone" data-maxdone="hatch"><span class="hm-heart">♥</span> 이미 호감도 MAX 완료!</div>' : '')
@@ -12296,7 +13141,8 @@ function openStageUpModal(id, stageIdx, goldBonus, tr){
   const trv = normTr(tr);
   const nmHtml = esc(sp.name) + (trv > 0 ? trPlusHtml(trv) : '');
   // v47b: 레벨업의 주인공은 스프라이트·하트·메시지 — 골드 보너스는 한 단계 낮은 담백한 알약 칩으로만 알린다. 0G면 숨김.
-  const bonus = goldBonus === 0 ? 0 : ((Number.isFinite(Number(goldBonus)) && Number(goldBonus) > 0) ? Number(goldBonus) : (intimacyGoldTable(sp.grade)[stageIdx] || 0));
+  // v49k: 아이 모드는 goldBonus 인자와 무관하게 골드 보너스 칩을 절대 띄우지 않는다.
+  const bonus = !isAdultMode() ? 0 : (goldBonus === 0 ? 0 : ((Number.isFinite(Number(goldBonus)) && Number(goldBonus) > 0) ? Number(goldBonus) : (intimacyGoldTable(sp.grade)[stageIdx] || 0)));
   const goldBadge = bonus > 0
     ? '<div class="stageup-gold-chip" data-stageup-gold="' + bonus + '">'
       + ICON.coin
@@ -12552,9 +13398,10 @@ function openPinModal(onSuccess){
       });
       root._pinPress = press;
     },
-    onClose: function(){ $('#modalRoot')._pinPress = null; kidTimerResume(); }
+    onClose: function(){ $('#modalRoot')._pinPress = null; kidTimerResume(); syncKidAccessLockUI(); }
   });
   syncKidTimerUI();   // v38: PIN 모달이 열리면 시간 종료 가림막은 숨긴다
+  syncKidAccessLockUI();   // v49k: PIN 모달이 열리면 접속 시간대 가림막도 숨긴다 (부모가 열 수 있게)
   const oldKey = modalKeyHandler;
   modalKeyHandler = function(ev){
     if (ev.key === 'Escape'){ closeModal(true); return; }
@@ -12583,6 +13430,7 @@ function renderAdmin(){
   const kidCap = getDailyCap();
   const kidAutoOn = S.kidAutoClick === true;
   const kidTimerMin = kidTimerLimitMin();   // v38: 하루 게임 시간 제한(분 · 0 = 제한 없음)
+  const accWin = kidAccessWindowOf();       // v49k/v49l: 접속 가능 시간대 (24시간 HH:MM · 전체 enabled + 요일별 days[0..6])
 
   // v32: 아이 모드 전용 설정 2종 (마리당 1일 최대 호감도 · 길게 누르기 자동 클릭)
   const kidSettingsHtml = !isAdultMode()
@@ -12631,6 +13479,34 @@ function renderAdmin(){
       +     '<div class="kid-timer-status' + (kidTimerMin <= 0 ? ' is-off' : '') + (isKidTimerExpired() ? ' is-done' : '') + '" id="kidTimerStatus">' + esc(kidTimerStatusText()) + '</div>'
       +     '<div class="kid-timer-reset-row"><button type="button" class="btn sm kid-timer-reset" data-act="kid-timer-reset">오늘 시간 초기화</button></div>'
       +     '<div class="kid-set-desc">매일 0시에 자동으로 초기화돼요. 화면을 끄거나 관리자 메뉴에 들어가면 시간이 멈춰요.</div>'
+      +   '</section>'
+      +   '<section class="kid-set-card" id="kidAccessSec" aria-label="접속 가능 시간대 제한">'
+      +     '<div class="kid-toggle-row">'
+      +       '<div class="kid-toggle-txt">'
+      +         '<div class="section-title kid-set-title" style="margin:0"><span class="kid-timer-ico" aria-hidden="true">' + clockSvg() + '</span> 접속 가능 시간대 제한</div>'
+      +         '<div class="kid-set-desc kid-toggle-desc">정한 요일·시간에만 게임할 수 있어요</div>'
+      +       '</div>'
+      +       '<button type="button" class="kid-toggle' + (accWin.enabled ? ' on' : '') + '" id="kidAccessToggle" role="switch" aria-checked="' + (accWin.enabled ? 'true' : 'false') + '" aria-label="접속 가능 시간대 제한" data-act="kid-access-toggle">'
+      +         '<span class="kid-toggle-knob" aria-hidden="true"></span><span class="kid-toggle-state">' + (accWin.enabled ? 'ON' : 'OFF') + '</span>'
+      +       '</button>'
+      +     '</div>'
+      +     '<div class="kid-access-bulk" id="kidAccessBulk">'
+      +       '<span class="kad-sub-title" aria-hidden="true">일괄</span>'
+      +       '<select id="kidAccessStart" class="px-input kid-access-time kad-bulk-time" aria-label="일괄 접속 가능 시작 시각 (24시간)" title="일괄 시작 시각">' + kidAccessTimeOptionsHtml(accWin.start) + '</select>'
+      +       '<span class="kid-access-tilde" aria-hidden="true">~</span>'
+      +       '<select id="kidAccessEnd" class="px-input kid-access-time kad-bulk-time" aria-label="일괄 접속 가능 종료 시각 (24시간)" title="일괄 종료 시각">' + kidAccessTimeOptionsHtml(accWin.end) + '</select>'
+      +       '<div class="kid-access-scope" role="group" aria-label="일괄 적용할 요일">'
+      +         '<button type="button" class="btn sm kad-scope-btn" id="kidAccessApplyAll" data-act="kid-access-apply" data-scope="all" aria-label="모든 요일에 일괄 적용">전체</button>'
+      +         '<button type="button" class="btn sm kad-scope-btn" id="kidAccessApplyWeekday" data-act="kid-access-apply" data-scope="weekday" aria-label="평일(월~금)에 일괄 적용">평일</button>'
+      +         '<button type="button" class="btn sm kad-scope-btn" id="kidAccessApplyWeekend" data-act="kid-access-apply" data-scope="weekend" aria-label="주말(토·일)에 일괄 적용">주말</button>'
+      +       '</div>'
+      +     '</div>'
+      +     '<div class="kid-access-days" id="kidAccessDays" role="group" aria-label="요일별 접속 가능 시간">'
+      +       KID_ACCESS_DAY_UI_ORDER.map(function(d){ return kidAccessDayRowHtml(d, accWin.days[d]); }).join('')
+      +     '</div>'
+      +     '<div class="form-err" id="kidAccessErr"></div>'
+      +     '<div class="kid-timer-status' + (accWin.enabled ? '' : ' is-off') + '" id="kidAccessStatus">' + esc(kidAccessStatusText()) + '</div>'
+      +     '<div class="kid-set-desc kid-access-help">쉬는 날=종일 잠금 · 시작=종료 불가 · 밤 넘김은 새벽까지</div>'
       +   '</section>'
       + '</div>'
       + '</div>'
@@ -12935,6 +13811,7 @@ function openDevMenu(){
       + '<button type="button" class="btn wide dev-menu-btn dev-auto-click-btn' + (devAutoOn ? ' green dev-auto-on' : '') + '" id="devAutoClickBtn" data-act="dev-auto-click" aria-pressed="' + (devAutoOn ? 'true' : 'false') + '"><b>10. 길게 누르기 자동 클릭</b><small>' + (devAutoOn ? '현재 ON — 포켓몬을 꾹 누르면 초고속으로 쓰다듬어요 (누르면 OFF)' : '현재 OFF — 누르면 ON으로 켜져요') + '</small></button>'
       + '<button type="button" class="btn red wide dev-menu-btn dev-ranch-reset-btn" id="devRanchResetBtn" data-act="dev-ranch-reset"><b>11. 목장 오브젝트 초기화</b><small>목장에 설치한 오브젝트 12종과 강화 레벨을 모두 초기화해요</small></button>'
       + '<button type="button" class="btn ' + (isAdultMode() ? 'blue' : 'green') + ' wide dev-menu-btn dev-mode-switch-btn" id="devModeSwitchBtn" data-act="dev-mode-switch" data-mode="' + (isAdultMode() ? 'adult' : 'kid') + '" aria-label="아이 ↔ 어른 모드 전환 (현재 ' + (isAdultMode() ? '어른 모드' : '아이 모드') + ')"><b>12. 아이 ↔ 어른 모드 전환 · 현재: ' + (isAdultMode() ? '어른 모드' : '아이 모드') + '</b><small>누르면 확인 없이 바로 ' + (isAdultMode() ? '아이 모드' : '어른 모드') + '로 전환해요 · 포켓몬·골드·목재·숙제·퀘스트 진행도는 그대로 보존</small></button>'
+      + '<button type="button" class="btn gold wide dev-menu-btn dev-gift-test-btn" id="devGiftTestBtn" data-act="dev-gift-test"><b>13. 🎁 테스트 선물 보내기 (해피뉴이어)</b><small>실제 선물 수신 경로로 테스트 선물을 받아 보고, 알 슬롯 가득 참·빈 상태를 바로 재현해요</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -13299,6 +14176,408 @@ function openDevPurgeConfirm(){
     renderAll();
     showToast('대표 포켓몬을 제외한 포켓몬 ' + fmtNum(removed) + '마리 · 알 ' + fmtNum(removedEggs) + '개를 삭제했어요', 'good');
   }, { okClass:'red' });
+}
+
+/* ───────────────────────── v49j: 전체 선물 (선물함 · 선물 받기 팝업) ─────────────────────────
+   관리자 페이지 '🎁 전체 선물 발송'이 players/{uid}/commands 에 type:'gift_mail' 을 쓴다.
+   앱은 giftId 기준으로 중복을 막고 S.pendingGifts 에 적재 → 인트로 종료 후·실시간 수신 시 팝업 자동 표시.
+   알은 보관소 9칸(S.slots) 빈 자리가 eggCount 만큼 있을 때만 지급한다(한 번에 원자적 지급 · 부분 지급 없음). */
+const GIFT_CLAIMED_MAX = 100;                                      // 수령 완료 giftId 최근 100개만 유지 (세이브 JSON 크기 보호)
+const GIFT_EGG_RARITIES = GRADE_ORDER.concat(['prism']);          // 1~5 일반·고급·희귀·레어·전설 (기존 giveEgg rarity 1~5 와 동일) · 6 프리즘
+var giftPostponed = false;                                         // 사용자가 '나중에 받기'로 닫으면 세션 동안 자동 팝업 멈춤
+var giftAutoTimer = null;
+function clampGiftInt(v, max){
+  const n = Math.floor(Number(v));
+  if (!Number.isFinite(n) || n < 0) return 0;
+  return Math.min(max == null ? 999999999 : max, n);
+}
+function normalizeGiftGrade(rarity, gradeName){
+  if (typeof gradeName === 'string' && GRADES[gradeName]) return gradeName;
+  if (typeof rarity === 'string' && GRADES[rarity]) return rarity;
+  const r = Math.floor(Number(rarity));
+  if (!Number.isFinite(r)) return null;
+  if (r >= 1 && r <= GRADE_ORDER.length) return GRADE_ORDER[r - 1];
+  if (r === GRADE_ORDER.length + 1) return 'prism';
+  return null;
+}
+function giftRarityOfGrade(grade){
+  const i = GIFT_EGG_RARITIES.indexOf(grade);
+  return i >= 0 ? i + 1 : 0;
+}
+function normalizeGift(raw){
+  if (!raw || typeof raw !== 'object') return null;
+  const giftId = (typeof raw.giftId === 'string') ? raw.giftId.trim().slice(0, 80) : '';
+  if (!giftId) return null;
+  const eggCountRaw = clampGiftInt(raw.eggCount, 99);
+  let grade = null;
+  if (eggCountRaw > 0) grade = normalizeGiftGrade(raw.eggRarity != null ? raw.eggRarity : raw.grade, raw.eggGrade || (typeof raw.grade === 'string' ? raw.grade : ''));
+  return {
+    giftId: giftId,
+    title: (typeof raw.title === 'string' && raw.title.trim()) ? raw.title.trim().slice(0, 80) : '🎁 선물이 도착했어요!',
+    message: (typeof raw.message === 'string') ? raw.message.trim().slice(0, 300) : '',
+    coins: clampGiftInt(raw.coins),
+    wood: clampGiftInt(raw.wood),
+    eggRarity: grade ? giftRarityOfGrade(grade) : 0,
+    eggCount: grade ? eggCountRaw : 0,
+    receivedAt: Number.isFinite(Number(raw.receivedAt)) ? Number(raw.receivedAt) : Date.now()
+  };
+}
+function normalizePendingGifts(arr){
+  if (!Array.isArray(arr)) return [];
+  const out = [], seen = {};
+  arr.forEach(function(raw){
+    const g = normalizeGift(raw);
+    if (!g || seen[g.giftId]) return;
+    seen[g.giftId] = 1;
+    out.push(g);
+  });
+  return out;
+}
+function normalizeClaimedGifts(arr){
+  if (!Array.isArray(arr)) return [];
+  const out = [], seen = {};
+  arr.forEach(function(v){
+    const id = (typeof v === 'string') ? v.trim().slice(0, 80) : '';
+    if (!id || seen[id]) return;
+    seen[id] = 1;
+    out.push(id);
+  });
+  return out.slice(-GIFT_CLAIMED_MAX);
+}
+function freeSlotCount(){ return (S && Array.isArray(S.slots)) ? S.slots.filter(function(x){ return !x; }).length : 0; }
+function giftEggGradeOf(g){ return (g && g.eggCount > 0) ? normalizeGiftGrade(g.eggRarity, g.eggGrade) : null; }
+function isGiftKnown(giftId){
+  if (!S) return false;
+  if (Array.isArray(S.pendingGifts) && S.pendingGifts.some(function(g){ return g && g.giftId === giftId; })) return true;
+  return !!(Array.isArray(S.claimedGifts) && S.claimedGifts.indexOf(giftId) >= 0);
+}
+/* gift_mail 수신 처리 — 중복 giftId(대기 중·수령 완료)는 무시하고 ok:true. 새 선물은 S.pendingGifts 에 적재 후 저장·팝업 자동 표시 */
+function receiveGiftMail(raw){
+  if (!S) return { ok:false, message:'게임이 아직 준비되지 않았어요' };
+  if (!Array.isArray(S.pendingGifts)) S.pendingGifts = [];
+  if (!Array.isArray(S.claimedGifts)) S.claimedGifts = [];
+  const rawId = (raw && typeof raw.giftId === 'string') ? raw.giftId.trim() : '';
+  if (!rawId) return { ok:false, message:'선물 ID가 올바르지 않아요' };
+  const giftId = rawId.slice(0, 80);
+  if (isGiftKnown(giftId)) return { ok:true, message:'이미 받은 선물이에요 (중복 무시)', duplicate:true };
+  const eggRaw = Number(raw.eggCount);
+  const eggCount = (raw.eggCount == null || raw.eggCount === '') ? 0 : Math.floor(eggRaw);
+  if (!Number.isFinite(eggCount) || eggCount < 0) return { ok:false, message:'알 개수가 올바르지 않아요' };
+  const eggN = Math.min(99, eggCount);
+  let grade = null;
+  if (eggN > 0){
+    grade = normalizeGiftGrade(raw.eggRarity != null ? raw.eggRarity : raw.grade, raw.eggGrade || (typeof raw.grade === 'string' ? raw.grade : ''));
+    if (!grade) return { ok:false, message:'알 등급이 올바르지 않아요' };
+  }
+  const g = {
+    giftId: giftId,
+    title: (typeof raw.title === 'string' && raw.title.trim()) ? raw.title.trim().slice(0, 80) : '🎁 선물이 도착했어요!',
+    message: (typeof raw.message === 'string') ? raw.message.trim().slice(0, 300) : '',
+    coins: clampGiftInt(raw.coins),
+    wood: clampGiftInt(raw.wood),
+    eggRarity: grade ? giftRarityOfGrade(grade) : 0,
+    eggCount: grade ? eggN : 0,
+    receivedAt: Date.now()
+  };
+  S.pendingGifts.push(g);
+  giftPostponed = false;           // 새 선물이 도착하면 자동 팝업을 다시 허용
+  saveNow();
+  refreshGiftBox();
+  if (giftPopupBlocked()){
+    showToast('🎁 새 선물이 도착했어요! 홈의 선물함에서 확인해 주세요', 'good');
+  } else {
+    scheduleGiftAutoOpen(180);
+  }
+  return { ok:true, message:'선물이 도착했어요', giftId: giftId };
+}
+/* v49o: 선물 요약 문구 — 기본은 골드·목재만(수령 직후 토스트에서 알 등급을 미리 노출하지 않는다).
+   includeEgg === true 일 때만 알 등급 이름을 덧붙인다. */
+function giftRewardSummaryText(g, includeEgg){
+  const parts = [];
+  if (g.coins > 0) parts.push('+' + fmtNum(g.coins) + ' G');
+  if (g.wood > 0) parts.push('목재 +' + fmtNum(g.wood));
+  const grade = giftEggGradeOf(g);
+  if (includeEgg === true && grade && g.eggCount > 0) parts.push(GRADES[grade].name + ' 알 ×' + fmtNum(g.eggCount));
+  return parts.join(' · ') || '선물';
+}
+/* v49o: 선물 수령 팝업의 알 타일 — 수령 전에는 등급을 숨긴다.
+   실제 등급 이름(전설·프리즘 등) 대신 '??? 알'(2개 이상이면 '??? 알 ×N') + 검은 실루엣(filter:brightness(0)).
+   알 등급 클래스·이름은 DOM 에도 넣지 않는다(스포일러 0). 실제 등급(eggRarity)은 S.pendingGifts 에 그대로 보관. */
+function giftMysteryEggTileHtml(eggCount){
+  const n = Math.max(1, Math.floor(Number(eggCount) || 0));
+  const label = '??? 알' + (n >= 2 ? ' ×' + fmtNum(n) : '');
+  return '<div class="gift-reward gift-reward-egg gift-reward-mystery" data-gift-egg="mystery" role="img" aria-label="' + esc(label) + '">'
+    + '<img class="egg-img gr-egg gr-egg-mystery" src="' + EGG_IMG.normal + '" alt="" aria-hidden="true" draggable="false">'
+    + '<span class="gr-lbl gr-myst-lbl">' + esc(label) + '</span>'
+    + '</div>';
+}
+function giftRewardSlotsHtml(g){
+  const parts = [];
+  if (g.coins > 0){
+    /* v49p: 작은 ICON.coin 대신 퀘스트 보상·1단계 획득 연출과 같은 gold-tiers.png 고퀄리티 도트 스프라이트(금액별 5단계)로 표시 */
+    const gi = goldTierIdx(g.coins);
+    parts.push('<div class="gift-reward gift-reward-gold" data-tier="' + gi + '"><span class="gr-ico">' + tierIconHtml('gold', gi) + '</span><span class="gr-val">+' + fmtNum(g.coins) + '</span><span class="gr-lbl">골드</span></div>');
+  }
+  if (g.wood > 0){
+    parts.push('<div class="gift-reward gift-reward-wood"><span class="gr-ico"><span class="tier-sprite wood" style="background-position:50% 0" aria-hidden="true"></span></span><span class="gr-val">+' + fmtNum(g.wood) + '</span><span class="gr-lbl">목재</span></div>');
+  }
+  const grade = giftEggGradeOf(g);
+  const eggN = (grade && g.eggCount > 0) ? Math.max(1, Math.floor(Number(g.eggCount) || 0)) : 0;
+  if (eggN > 0) parts.push(giftMysteryEggTileHtml(eggN));
+  return '<div class="gift-rewards">' + parts.join('') + '</div>';
+}
+/* v49o 1단계 — 선물의 골드·목재 보상을 기존 획득 연출(openHuntGetOverlay)과 같은 구조로 보여 준다:
+   회전 빛살(.rays) + 도트 타일(금화·목재) + [이름 ×N] 라벨 칩 + egg-normal 효과음 + '화면을 터치해 닫아요.'
+   알 정보(등급·개수)는 이 오버레이에 절대 넣지 않는다(스포일러 0). 터치하면 afterClose(2단계 알 공개)를 이어 호출. */
+function openGiftRewardOverlay(gift, afterClose){
+  closeHuntGetOverlay();
+  closeBestFriendGetOverlay();
+  closeStoneGetOverlay();
+  closeEggGetOverlay();
+  if (!gift) return null;
+  const tiles = [];
+  const coins = clampGiftInt(gift.coins);
+  const wood = clampGiftInt(gift.wood);
+  if (coins > 0){
+    const gi = goldTierIdx(coins);
+    tiles.push('<div class="bf-get-item" data-gift-tile="gold" data-tier="' + gi + '">'
+      + tierIconHtml('gold', gi, 'bf-get-tier')
+      + '<div class="bf-get-label"><span class="bf-get-name">금화</span><b class="bf-get-cnt">×' + fmtNum(coins) + '</b></div></div>');
+  }
+  if (wood > 0){
+    const wi = woodTierIdx(wood);
+    tiles.push('<div class="bf-get-item" data-gift-tile="wood" data-tier="' + wi + '">'
+      + tierIconHtml('wood', wi, 'bf-get-tier')
+      + '<div class="bf-get-label"><span class="bf-get-name">목재</span><b class="bf-get-cnt">×' + fmtNum(wood) + '</b></div></div>');
+  }
+  const n = tiles.length;
+  if (n <= 0) return null;
+  const rawTitle = (gift.title && String(gift.title).trim()) ? String(gift.title).trim() : '선물을 받았어요!';
+  const el = document.createElement('div');
+  el.className = 'egg-get-overlay bf-get-overlay hunt-get-overlay gift-reward-overlay';
+  el.id = 'giftRewardOverlay';
+  el.setAttribute('role', 'dialog');
+  el.setAttribute('aria-modal', 'true');
+  el.setAttribute('data-gift-tiles', String(n));
+  el.setAttribute('aria-label', rawTitle + ' 화면을 터치해 닫아요.');
+  el.innerHTML =
+    '<div class="egg-get-wrap bf-get-wrap">'
+    +   '<div class="rays"></div>'
+    +   '<div class="bf-get-items bf-get-n' + n + '" data-gift-reward-items="' + n + '">' + tiles.join('') + '</div>'
+    + '</div>'
+    + '<div class="bf-get-info">'
+    +   '<div class="bf-get-title" id="giftRewardTitle">' + esc(rawTitle) + '</div>'
+    +   '<div class="bf-get-hint">화면을 터치해 닫아요.</div>'
+    + '</div>';
+  overlayHost().appendChild(el);
+  huntGetEl = el;                       // 기존 사냥 획득 오버레이 정리 경로(closeHuntGetOverlay)를 그대로 탄다
+  huntGetAfterClose = typeof afterClose === 'function' ? afterClose : null;
+  SFX.play('egg-normal');
+  el.addEventListener('click', function(ev){
+    ev.preventDefault();
+    const next = huntGetAfterClose;
+    closeHuntGetOverlay();
+    if (typeof next === 'function') next();
+  });
+  return el;
+}
+/* v49o 2단계 서프라이즈 공개 체인 — 1단계(골드·목재 타일) → 터치 → 2단계(실제 알 공개 openEggGetOverlay).
+   골드·목재가 둘 다 0이면 1단계를 건너뛰고 바로 2단계, 알이 0개면 1단계만 보여 주고 종료. */
+function playGiftReveal(gift, afterReveal){
+  const done = typeof afterReveal === 'function' ? afterReveal : function(){};
+  if (!gift){ done(); return; }
+  const grade = giftEggGradeOf(gift);
+  const eggCount = grade ? Math.max(0, Math.floor(Number(gift.eggCount) || 0)) : 0;
+  const coins = clampGiftInt(gift.coins);
+  const wood = clampGiftInt(gift.wood);
+  const startEgg = function(){
+    if (grade && eggCount > 0) openEggGetOverlay(grade, { count: eggCount, onClose: done });
+    else done();
+  };
+  if (coins > 0 || wood > 0) openGiftRewardOverlay(gift, startEgg);
+  else startEgg();
+}
+function giftBoxBtnHtml(){
+  const n = (S && Array.isArray(S.pendingGifts)) ? S.pendingGifts.length : 0;
+  if (n <= 0) return '';
+  return '<button type="button" class="gift-box-btn" id="btnGiftBox" data-act="gift-open" aria-label="선물함 (미수령 선물 ' + n + '개)" title="선물함">'
+    + '<span class="gb-ico" aria-hidden="true">🎁</span><span class="gb-tx">선물함</span><span class="gb-chip">' + fmtNum(n) + '</span></button>';
+}
+function refreshGiftBox(){
+  if (!S) return;
+  const scene = document.querySelector('#page-home .scene');
+  if (!scene) return;
+  const cur = scene.querySelector('#btnGiftBox');
+  const n = Array.isArray(S.pendingGifts) ? S.pendingGifts.length : 0;
+  if (n <= 0){ if (cur) cur.remove(); return; }
+  if (!cur){ scene.insertAdjacentHTML('afterbegin', giftBoxBtnHtml()); return; }
+  const btn = scene.querySelector('#btnGiftBox');
+  if (!btn) return;
+  const chip = btn.querySelector('.gb-chip');
+  if (chip) chip.textContent = fmtNum(n);
+  btn.setAttribute('aria-label', '선물함 (미수령 선물 ' + n + '개)');
+}
+function giftPopupBlocked(){
+  if (!S || !S.introDone || intro || introSaveLocked) return true;
+  const lock = document.getElementById('kidTimerLock');
+  if (lock && !lock.classList.contains('hidden')) return true;
+  if (typeof kidTimerLockVisible === 'function' && kidTimerLockVisible()) return true;
+  if (typeof kidAccessLockShowing === 'function' && kidAccessLockShowing()) return true;   // v49k: 접속 가능 시간대 가림막 중에는 자동 팝업 금지
+  if (isModalOpen()) return true;
+  if (document.getElementById('evoFsOverlay')) return true;
+  const introOv = document.getElementById('introOverlay');
+  if (introOv && !introOv.classList.contains('hidden')) return true;
+  return false;
+}
+function scheduleGiftAutoOpen(delay){
+  if (giftAutoTimer){ clearTimeout(giftAutoTimer); giftAutoTimer = null; }
+  if (!S || !Array.isArray(S.pendingGifts) || !S.pendingGifts.length) return;
+  if (giftPostponed) return;
+  giftAutoTimer = setTimeout(function(){
+    giftAutoTimer = null;
+    if (!S || !S.pendingGifts || !S.pendingGifts.length || giftPostponed) return;
+    if (giftPopupBlocked()) return;
+    openGiftMailModal(S.pendingGifts[0].giftId);
+  }, (delay == null) ? 300 : delay);
+}
+function openGiftMailModal(giftId){
+  if (!S || !Array.isArray(S.pendingGifts) || !S.pendingGifts.length) return;
+  let gift = null;
+  if (giftId) gift = S.pendingGifts.find(function(g){ return g && g.giftId === giftId; }) || null;
+  if (!gift) gift = S.pendingGifts[0];
+  if (!gift) return;
+  const total = S.pendingGifts.length;
+  const pos = S.pendingGifts.indexOf(gift) + 1;
+  const grade = giftEggGradeOf(gift);
+  const eggCount = grade ? Math.max(0, Math.floor(Number(gift.eggCount) || 0)) : 0;
+  const free = freeSlotCount();
+  const eggBlocked = eggCount > 0 && free < eggCount;
+  const warnText = eggBlocked ? ('부화기 알 슬롯이 ' + eggCount + '칸 필요해요! (현재 빈 자리 ' + free + '칸) 알을 먼저 부화한 뒤 받아 주세요.') : '';
+  const body = '<div class="gift-card">'
+    + (total > 1 ? '<div class="gift-count">선물 ' + fmtNum(pos) + ' / ' + fmtNum(total) + '</div>' : '')
+    + '<div class="gift-head">'
+    +   '<div class="gift-title">' + esc(gift.title) + '</div>'
+    +   (gift.message ? '<p class="gift-msg">' + esc(gift.message) + '</p>' : '')
+    + '</div>'
+    + giftRewardSlotsHtml(gift)
+    + (eggBlocked ? '<div class="gift-warn" id="giftSlotWarn" role="alert">' + esc(warnText) + '</div>' : '')
+    + '<div class="gift-note">' + (eggBlocked
+        ? '알을 먼저 부화하거나 <b>내 목장</b>으로 보내 빈 자리를 만들어 주세요.<br>선물은 <b>선물함</b>에 안전하게 보관돼 있어요.'
+        : '받은 선물은 한 번에 지급되고 다시 받을 수 없어요.') + '</div>'
+    + '</div>';
+  showModal({
+    title: '🎁 선물이 도착했어요!',
+    modalClass: 'gift-modal',
+    body: body,
+    dismissible: true,
+    onClose: function(){
+      // 수령하지 않고 닫았으면(나중에 받기 · ✕ · 바깥 터치) 아직 대기 중인 선물이 있을 때 세션 동안 자동 재팝업을 멈춘다
+      if (Array.isArray(S.pendingGifts) && S.pendingGifts.some(function(g){ return g && g.giftId === gift.giftId; })) giftPostponed = true;
+    },
+    actions: [
+      { label: '선물 받기!', cls: 'green gift-claim-btn', disabled: eggBlocked, fn: function(){
+          const claimed = claimGift(gift.giftId);
+          if (!claimed) return;
+          closeModal();                 // v49o: 수령 팝업을 닫고 그 위로 2단계 공개 연출을 펼친다
+          playGiftReveal(claimed, function(){
+            if (S && Array.isArray(S.pendingGifts) && S.pendingGifts.length) openGiftMailModal(S.pendingGifts[0].giftId);
+          });
+        } },
+      { label: '나중에 받기', cls: 'wood gift-later-btn', fn: function(){ giftPostponed = true; closeModal(true); } }
+    ]
+  });
+}
+function claimGift(giftId){
+  if (!S) return false;
+  if (!Array.isArray(S.pendingGifts)) S.pendingGifts = [];
+  if (!Array.isArray(S.claimedGifts)) S.claimedGifts = [];
+  const idx = S.pendingGifts.findIndex(function(g){ return g && g.giftId === giftId; });
+  if (idx < 0) return null;
+  const gift = S.pendingGifts[idx];
+  if (S.claimedGifts.indexOf(gift.giftId) >= 0){
+    S.pendingGifts.splice(idx, 1); saveNow(); refreshGiftBox(); return null;
+  }
+  const grade = giftEggGradeOf(gift);
+  const eggCount = grade ? Math.max(0, Math.floor(Number(gift.eggCount) || 0)) : 0;
+  // 알 슬롯 방어 — 부족하면 아무 것도 지급하지 않는다(부분 지급·일부 차감 금지)
+  if (eggCount > 0 && freeSlotCount() < eggCount){
+    showToast('부화기 알 슬롯이 부족해요! (빈 자리 ' + freeSlotCount() + '칸) 먼저 알을 부화해 주세요', 'bad');
+    return null;
+  }
+  // 모든 검증 통과 → 골드·목재·알을 한 번에 원자적 지급
+  const coins = clampGiftInt(gift.coins);
+  const wood = clampGiftInt(gift.wood);
+  if (coins > 0){
+    S.coins = Math.round((Number(S.coins) || 0) + coins);
+    if (S.stats) S.stats.earned = (Number(S.stats.earned) || 0) + coins;
+  }
+  if (wood > 0) S.wood = Math.max(0, Math.round(Number(S.wood) || 0)) + wood;
+  const placedUids = [];
+  for (let i = 0; i < eggCount; i++){
+    const newEgg = makeEgg(grade);
+    if (!placeInSlot(newEgg)) break;
+    placedUids.push(newEgg.uid);
+  }
+  if (placedUids.length < eggCount){
+    // 도달 불가 방어: 정원 계산과 실제 배치가 어긋났다면 방금 넣은 알과 골드·목재를 모두 되돌린다 (부분 지급 0)
+    if (coins > 0){ S.coins = Math.max(0, S.coins - coins); if (S.stats) S.stats.earned = Math.max(0, (Number(S.stats.earned) || 0) - coins); }
+    if (wood > 0) S.wood = Math.max(0, S.wood - wood);
+    S.slots = S.slots.map(function(x){ return (x && placedUids.indexOf(x.uid) >= 0) ? null : x; });
+    showToast('부화기 알 슬롯이 부족해요! 선물을 받지 못했어요', 'bad');
+    return null;
+  }
+  // 수령 완료 처리
+  S.pendingGifts.splice(idx, 1);
+  S.claimedGifts.push(gift.giftId);
+  if (S.claimedGifts.length > GIFT_CLAIMED_MAX) S.claimedGifts = S.claimedGifts.slice(-GIFT_CLAIMED_MAX);
+  saveNow();                       // v49o: 지급·기록을 먼저 저장(원자적) — 공개 연출은 그다음
+  updateHeader(true);
+  renderAll();
+  // v49o: 토스트에도 알 등급 이름은 넣지 않는다(2단계 공개 전 스포일러 0). 골드·목재만 있는 선물/빈 선물만 토스트.
+  if (coins > 0 || wood > 0) showToast('🎁 선물 도착! ' + giftRewardSummaryText(gift), 'good');
+  else if (eggCount === 0) showToast('🎁 선물을 받았어요!', 'good');
+  return gift;
+}
+// 개발자 도구 13: 테스트 선물 — 실제 gift_mail 수신 경로(applyExternalCommand)를 그대로 탄다
+function devGiftTestSend(extra){
+  if (!S || introSaveLocked) return;
+  const params = Object.assign({ giftId: 'gift_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8) }, extra || {});
+  closeModal();
+  const res = applyExternalCommand({ type: 'gift_mail', params: params });
+  if (!res || !res.ok) showToast('테스트 선물을 보내지 못했어요: ' + (res && res.message ? res.message : '알 수 없음'), 'bad');
+}
+function devGiftFreeNoteUpdate(){
+  const el = document.getElementById('devGiftFreeNote');
+  if (el) el.innerHTML = '현재 빈 알 슬롯 <b>' + fmtNum(freeSlotCount()) + '칸</b> / 9칸';
+}
+function devGiftFillSlots(){
+  if (!devMode || !S) return;
+  let n = 0;
+  while (firstEmptySlot() >= 0){ if (!placeInSlot(makeEgg('normal'))) break; n++; }
+  saveNow(); renderAll(); devGiftFreeNoteUpdate();
+  showToast(n > 0 ? '빈 알 슬롯 ' + fmtNum(n) + '칸을 일반 알로 채웠어요! (빈 자리 0칸)' : '이미 알 슬롯이 가득 차 있어요! (빈 자리 0칸)', 'good');
+}
+function devGiftClearEggs(){
+  if (!devMode || !S) return;
+  let n = 0;
+  S.slots = S.slots.map(function(x){ if (x && x.type === 'egg'){ n++; return null; } return x; });
+  saveNow(); renderAll(); devGiftFreeNoteUpdate();
+  showToast('알 슬롯을 비웠어요! (빈 자리 ' + fmtNum(freeSlotCount()) + '칸)', 'good');
+}
+function openDevGiftTestModal(){
+  if (!devMode) return;
+  showModal({
+    title: '🎁 테스트 선물 (개발자)',
+    modalClass: 'dev-modal',
+    body: '<div class="dev-menu gift-dev-menu">'
+      + '<div class="gift-dev-note" id="devGiftFreeNote">현재 빈 알 슬롯 <b>' + fmtNum(freeSlotCount()) + '칸</b> / 9칸</div>'
+      + '<button type="button" class="btn green wide dev-menu-btn" data-act="dev-gift-send"><b>전설 알 1개 테스트 선물 받기</b><small>골드 2,027 · 목재 500 · 전설 알 1개 (해피 뉴 이어 기본값)</small></button>'
+      + '<button type="button" class="btn primary wide dev-menu-btn" data-act="dev-gift-send-noegg"><b>알 없는 테스트 선물 받기</b><small>골드 777 · 목재 100 · 알 0개 (슬롯이 가득 차 있어도 수령 가능)</small></button>'
+      + '<button type="button" class="btn wood wide dev-menu-btn" data-act="dev-gift-fill-slots"><b>알 슬롯 꽉 채우기</b><small>빈 칸을 일반 알로 채워 슬롯 부족 상태를 만듭니다 (알 0개 선물 수령용 아님)</small></button>'
+      + '<button type="button" class="btn red wide dev-menu-btn" data-act="dev-gift-clear-eggs"><b>알 슬롯 비우기</b><small>보관소의 알을 모두 비워 수령 가능 상태를 만듭니다</small></button>'
+      + '</div>',
+    actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
+  });
 }
 
 /* ───────────────────────── 외부 실시간 동기화 브리지 ─────────────────────────
@@ -13755,6 +15034,13 @@ function applyExternalCommand(command){
     setTimeout(function(){ try{ location.reload(); }catch(e){} }, 1000);
     return { ok:true, message:'저장 데이터 복원' };
   }
+  /* ── v49j: 전체 선물 발송(gift_mail) ──
+     params: { giftId, title, message, coins, wood, eggRarity(1~5 일반~전설 · 6 프리즘 · 또는 등급 문자열), eggCount }
+     중복 giftId(대기 중·수령 완료)는 무시하고 ok:true. 새 선물은 S.pendingGifts 에 적재 후 팝업 자동 표시. */
+  if (type === 'gift_mail'){
+    const res = receiveGiftMail(p);
+    return res;
+  }
   // v37: 이 버전이 모르는 명령은 '적용 완료'로 덮지 않도록 deferred — 새로고침(최신 버전) 뒤 다시 받아 처리한다.
   return { ok:false, deferred:true, message:'알 수 없는 명령이에요' };
 }
@@ -13845,6 +15131,8 @@ function tick(){
   }
   // v38: 아이 모드 하루 게임 시간 제한 타이머 — 조건이 맞을 때만 흐르고, 다 되면 가림막을 띄운다
   kidTimerTick(now);
+  // v49k: 접속 가능 시간대 가림막 — 1초 tick마다 재확인해 허용 시간이 되면 즉시 해제·벗어나면 즉시 잠금
+  syncKidAccessLockUI(now);
   // 최고의 친구(MAX) 방문 선물: 09/12/15/18/21시 슬롯이 바뀌면 새 방문자 1마리를 배치 (안 받은 선물은 유지 · 최대 1개)
   if (!introSaveLocked && bfVisitSync(now)){
     scheduleSave(true);
@@ -15696,6 +16984,11 @@ function onDocClick(ev){
       if (mactAct === 'dev-auto-click'){ if (devMode) toggleDevAutoClick(); return; }
       if (mactAct === 'dev-ranch-reset'){ if (devMode) openRanchDecoResetModal(); return; }   /* v46: 목장 오브젝트 초기화(개발자 도구 11) */
       if (mactAct === 'dev-mode-switch'){ if (devMode) devSwitchMode(); return; }   /* v49b: 아이 ↔ 어른 모드 전환(개발자 도구 12) */
+      if (mactAct === 'dev-gift-test'){ if (devMode){ closeModal(); openDevGiftTestModal(); } return; }   /* v49j: 테스트 선물(개발자 도구 13) */
+      if (mactAct === 'dev-gift-send'){ if (devMode) devGiftTestSend({ title:'🎊 2027 해피 뉴 이어!', message:'새해 복 많이 받으세요! 작은 선물을 준비했어요.', coins:2027, wood:500, eggRarity:5, eggCount:1 }); return; }
+      if (mactAct === 'dev-gift-send-noegg'){ if (devMode) devGiftTestSend({ title:'🎁 알 없는 테스트 선물', message:'알 슬롯이 꽉 차 있어도 골드·목재만 정상 수령되는지 확인해요.', coins:777, wood:100, eggRarity:0, eggCount:0 }); return; }
+      if (mactAct === 'dev-gift-fill-slots'){ if (devMode) devGiftFillSlots(); return; }
+      if (mactAct === 'dev-gift-clear-eggs'){ if (devMode) devGiftClearEggs(); return; }
       if (mactAct === 'prism-shiny-mode'){ prismPickSetShiny(mact.dataset.mode === 'shiny'); return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
@@ -15741,6 +17034,7 @@ function onDocClick(ev){
     case 'care': SFX.play('btn-confirm'); doCare(t.dataset.care, t.dataset.cdUid || t.dataset.uid); break;
     case 'bg-pick': openBgPicker(); break;
     case 'patch-notes': openPatchNotes(); break;
+    case 'gift-open': openGiftMailModal(); break;   /* v49j: 홈 선물함 배지 → 선물 팝업 재오픈 */
     case 'ranch-open': openRanch(); break;
     case 'ranch-close': closeRanch(); break;
     case 'ranch-send': ranchSend(t.dataset.uid || ''); break;   /* v45b: 내 포켓몬 카드 '휴식' 버튼 */
@@ -15806,6 +17100,20 @@ function onDocClick(ev){
     case 'kid-timer-preset': applyKidTimerLimit(Number(t.dataset.min)); break;
     case 'kid-timer-reset': resetKidPlayTimeToday(); break;
     case 'kid-timer-lock-admin': openKidTimerAdminGate(); break;
+    case 'kid-access-toggle': toggleKidAccessWindow(); break;
+    case 'kid-access-apply': applyKidAccessBulk(t.dataset.scope || 'all'); break;
+    case 'kid-access-day-save': saveKidAccessDay(Number(t.dataset.day)); break;
+    case 'kid-access-day-toggle': {
+      const row = t.closest('.kid-access-day');
+      if (row) row.classList.toggle('is-off', !t.checked);
+      break;
+    }
+    case 'kid-window-lock-admin': openKidAccessAdminGate(); break;
+    case 'bulk-care': {
+      const b = t.dataset.bulk || '';
+      if (b === 'hunt-claim') bulkClaimHunt(); else bulkCare(b);
+      break;
+    }
     case 'dev-menu': openDevMenu(); break;
     case 'dev-off': setDevMode(false); showToast('개발자 모드 OFF'); break;
   }
@@ -16182,6 +17490,7 @@ function finishIntro(){
     SFX.play('affinity-up');
     showToast(introHonorific(name, gender) + '! 포켓몬 빌리지에 온 걸 환영한다구!', 'good');
     schedulePatchNotesCheck();   // v42: 인트로를 막 마친 신규 유저도 600ms 뒤 패치 노트 1회 안내
+    scheduleGiftAutoOpen(1200);  // v49j: 인트로 종료 후 미수령 선물이 있으면 자동 팝업 (신규 유저는 보통 0개)
   } else {
     closeIntro();
     renderAll();   // 미리보기: 저장된 데이터·S는 손대지 않고 보던 화면 그대로 복귀
@@ -16334,7 +17643,11 @@ function init(){
   });
   emitExternalSave();   // 기존 세이브가 있으면 로드 직후 요약을 한 번 보낸다 (인트로 중이면 건너뜀)
   if (!saved) startIntro('onboarding');   // 세이브가 없을 때만 오박사 인트로 자동 실행 (기존 세이브는 그대로)
-  else schedulePatchNotesCheck();        // v42: 인트로 완료 상태로 진입하면 600ms 뒤 새 패치 노트를 1회 안내
+  else {
+    schedulePatchNotesCheck();        // v42: 인트로 완료 상태로 진입하면 600ms 뒤 새 패치 노트를 1회 안내
+    // v49j: 미수령 선물이 있으면 자동 팝업 — 새 패치 노트가 대기 중이면 패치 노트를 먼저 보여 주고, 닫힐 때 closeModal 훅이 선물을 연다
+    if (S.pendingGifts && S.pendingGifts.length && S.lastSeenPatch === (PATCH_NOTES[0] && PATCH_NOTES[0].ver)) scheduleGiftAutoOpen(900);
+  }
 }
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
