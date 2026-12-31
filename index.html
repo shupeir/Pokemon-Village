@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b9568946437c" />
+<meta name="pkv-build" content="baf0b5c93783" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -5391,7 +5391,7 @@ const PROF_STACK_MAX = 5;                     // 박사님께 보내기 5스택:
 const DUP_STACK_MAX = 5;                      // 어른 모드 숨은 중복 스택 천장: 5스택이면 그다음(6번째) 부화는 미등록 확정 (UI 어디에도 표시하지 않음)
 /* v33 공식 1세대 이로치(✨) 출현 확률 — 이 상수 한 줄만 바꾸면 조절된다.
    일반 알 1% · 고급 알(advanced 이상) 3% · 프리즘 알 3% · 커스텀 몬스터(#152+)는 항상 shiny:false
-   v45: 여기에 뱃지 14종(+70%) + 목장 오브젝트 12종 Lv.1~100(+180.0%) 증가율 버프가 곱연산으로 적용된다 (shinyRateForEggGrade = baseRate × (1 + 250/100) = ×3.5) */
+   v45: 여기에 뱃지 14종(+70%) + 목장 오브젝트 12종 Lv.1~50(+120.0%) 증가율 버프가 곱연산으로 적용된다 (v49i: 최대 +240% = ×3.4 → 일반 3.4% · 고급/프리즘 10.2%) */
 const SHINY_RATE = { normal: 0.01, premium: 0.03, prism: 0.03 };
 /* 이로치 스프라이트 시트: 미니앱 폴더 파일 수 제한(80개) 때문에 일반 151종(5×4 · 8장)과 같은 방식으로
    sprites/shiny1.png · sprites/shiny2.png 2장에 10열 × 8행(80칸)으로 묶어 넣는다. (원본 151개 PNG 는 tmp/pkmn-build/sprites-shiny/) */
@@ -5755,12 +5755,12 @@ function getSpriteUrl(id, isShiny){
   if (SP[n]) return baseSheetUrl(n);
   return '';
 }
-/* ───────── v45 이로치 확률 증가율 버프 (뱃지 14종 + 목장 오브젝트 12종 Lv.1~100 + v46 목장 친구들 호감도 총합 · 곱연산) ─────────
+/* ───────── v45 이로치 확률 증가율 버프 (뱃지 14종 + 목장 오브젝트 12종 Lv.1~50 + v46 목장 친구들 호감도 총합 · 곱연산) ─────────
    내부 계산은 정수 bp (0.01% 단위 · 1 = 0.01%) 로 더해 부동소수점 오차를 없앤다.
    · 뱃지: BADGE_SHINY_BUFF_PCT 합계 +70% (관동 8종 ×3% = 24% + 이로치 5종 2/4/6/8/8% + 마스터 18%)
-   · 목장: 12종 각 Lv.100 +15.0% → 합계 +180.0% (1.3 + 9×0.3 + 40×0.15 + 50×0.1 = 15.0)
-   · v46 목장 호감도: 2,000점당 +1.0% · 최대 +50.0% (100,000점) → 합계 +300% (×4.0배)
-     → 일반 알 1.00%→4.00% · 고급/프리즘 알 3.00%→12.00% (항상 3배 격차)
+   · 목장: v49i 만렙 Lv.50 · 12종 각 Lv.50 +10.0% → 합계 +120.0% (1.3 + 9×0.3 + 40×0.15 = 10.0)
+   · v46 목장 호감도: 2,000점당 +1.0% · 최대 +50.0% (100,000점) → 합계 +240% (×3.4배)
+     → 일반 알 1.00%→3.40% · 고급/프리즘 알 3.00%→10.20% (항상 3배 격차)
    · shinyRateForEggGrade(eggGrade) = baseRate × (1 + totalBuffPct / 100) */
 function shinyBaseRateMilli(eggGrade){
   /* 기본 확률을 1/1000 정수로: 일반 10 (=1.0%) · 고급·프리즘 30 (=3.0%) */
@@ -5882,6 +5882,43 @@ function registerDexShiny(id, when, shiny){
   if (!S.dexShiny[n] || typeof S.dexShiny[n] !== 'object') S.dexShiny[n] = { firstAt: t };
   else if (!Number.isFinite(Number(S.dexShiny[n].firstAt))) S.dexShiny[n].firstAt = t;
   return true;
+}
+/* ─ v49h 이로치 중복 방어(B안) ─
+   형님 확정: "B안으로 1회 중복시 다음 미보유 이로치 확정처리".
+   · 하위 4등급(normal/advanced/rare/epic)에만 적용 — 전설(legend)은 초월 재료 확보를 위해 중복 완전 허용(방어 미적용 · 스택 무변경)
+   · 이미 보유한 이로치가 또 뜨면 1회는 그대로 허용하고 스택을 1로, 스택이 1인데 또 중복이 뜨면
+     같은 등급의 미보유 이로치 중 랜덤 1마리로 교체하고 스택을 0으로 초기화한다
+   · 미보유 이로치가 나오면 스택 0 · 해당 등급 이로치를 100% 모았으면 중복 그대로 허용하고 스택 0
+   · S.shinyDupStack = { normal:0, advanced:0, rare:0, epic:0 } (등급별 독립 0/1 정수) · UI 어디에도 스택 수치를 노출하지 않는다(S.dupStack 숨은 스택과 같은 원칙) */
+function normalizeShinyDupStack(raw){
+  const out = { normal:0, advanced:0, rare:0, epic:0 };
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+  ['normal','advanced','rare','epic'].forEach(function(g){ out[g] = (raw[g] === 1) ? 1 : 0; });
+  return out;
+}
+function applyShinyDupDefense(eggGrade, id, shiny){
+  if (shiny !== true) return id;
+  const g = SP[id] && SP[id].grade;
+  if (!g || g === 'legend') return id;                       // 전설은 중복 완전 허용 · 스택 무변경
+  if (!S) return id;
+  if (!S.shinyDupStack || typeof S.shinyDupStack !== 'object' || Array.isArray(S.shinyDupStack)) S.shinyDupStack = { normal:0, advanced:0, rare:0, epic:0 };
+  const st = S.shinyDupStack[g] ? 1 : 0;
+  if (isShinyDexOwned(id)){
+    /* 교체 후보: 같은 등급의 미보유 이로치 (기본 151종 + shinySprite 해금 커스텀만 포함) */
+    const candidates = (BY_GRADE[g] || []).filter(function(cid){ return cid !== id && canBeShinySpecies(cid) && !isShinyDexOwned(cid); });
+    if (st >= 1 && candidates.length){
+      const nid = candidates[Math.floor(Math.random() * candidates.length)];
+      S.shinyDupStack[g] = 0;
+      /* 교체로 종이 바뀌었을 때 일반 도감에 미등록 종이면 어른 모드 숨은 중복 스택(dupStack)도 0으로 초기화 */
+      if (isAdultMode() && S.dex && !S.dex[nid]) S.dupStack = 0;
+      return nid;
+    }
+    if (!candidates.length){ S.shinyDupStack[g] = 0; return id; }   // 해당 등급 이로치 100% 달성 — 중복 그대로 허용·스택은 쌓지 않는다
+    S.shinyDupStack[g] = 1;     // 이번 1회 중복은 그대로 허용 → 다음 중복은 미보유 확정
+    return id;
+  }
+  S.shinyDupStack[g] = 0;       // 미보유 이로치 획득 → 스택 초기화
+  return id;
 }
 function customSpeciesList(){
   if (!S || !S.customMons) return [];
@@ -6870,6 +6907,7 @@ function baseState(){
     cooldowns: {},
     professorStack: 0,          // 박사님께 보내기 스택 (0~5)
     dupStack: 0,                // 어른 모드 숨은 중복 스택 (0~5 · UI 미노출 · 어른 모드 알 부화에서만 갱신)
+    shinyDupStack: { normal:0, advanced:0, rare:0, epic:0 },   // v49h 이로치 중복 방어(B안) 등급별 0/1 스택 (하위 4등급 · UI 미노출 · 전설 미포함)
     stats: { clicks:0, hatches:0, sold:0, released:0, earned:0 },
     createdAt: now,
     playerName: '',
@@ -6894,7 +6932,7 @@ function baseState(){
     ranch: [],                  // v43 나만의 목장: S.slots 에서 '목장에 보내기'로 옮긴 포켓몬 (속성 100% 보존 · 같은 개체)
     ranchCap: 20,               // v43 나만의 목장 칸 수 (기본 20 · v44 오두막 설치로 +20 → 40칸)
     ranchDeco: {},              // v44 나만의 목장 꾸미기 12종: key → { owned:true, on:true } (없으면 빈 객체)
-    ranchDecoLv: {},            // v45 목장 오브젝트 강화 레벨: key → 1..100 (보유한 key만 · 없으면 Lv.1 · Lv.100 만렙)
+    ranchDecoLv: {},            // v45 목장 오브젝트 강화 레벨: key → 1..50 (보유한 key만 · 없으면 Lv.1 · v49i Lv.50 만렙)
     ranchTreeClaimDay: '',      // v44 사과나무 하루 1회 수확 날짜 키 (localDateKey · 다르면 다시 수확 가능)
     ranchGreetAt: 0,            // v44g 목장 '모두에게 인사하기' 마지막 실행 시각 (Unix ms · 0 = 아직 안 함 · 10분 쿨타임)
     ranchShow: [],              // v46d 목장 풀밭에 표출할 친구 uid 배열 (최대 RANCH_MAX_VISIBLE=10 · 없으면 S.ranch 앞 10마리로 자동 초기화)
@@ -6965,7 +7003,7 @@ function loadState(){
        Math.max 라서 기존 S.ranchCap 이 더 크면 그대로 두고, 아래 순삭제 조건(s.ranch.length > s.ranchCap)에서 보관 친구가 잘리지 않는다. */
     if (s.ranchDeco && typeof s.ranchDeco === 'object' && s.ranchDeco.cabin && s.ranchDeco.cabin.owned === true){
       const cabLvRaw = Number(s.ranchDecoLv && s.ranchDecoLv.cabin);
-      const cabLv = Number.isFinite(cabLvRaw) ? Math.max(1, Math.min(100, Math.floor(cabLvRaw))) : 1;
+      const cabLv = Number.isFinite(cabLvRaw) ? Math.max(1, Math.min(RANCH_DECO_MAX_LV, Math.floor(cabLvRaw))) : 1;
       s.ranchCap = Math.max(s.ranchCap, cabinCapForLevel(cabLv));
     }
     s.ranch = Array.isArray(s.ranch) ? s.ranch : [];
@@ -6999,12 +7037,12 @@ function loadState(){
       });
     }
     s.ranchDeco = rdClean;
-    // v45 목장 오브젝트 강화 레벨: 예전 세이브에는 없어도 {} 로 자동 초기화 · 보유 중인데 레벨이 없으면 Lv.1 · 1~100 정수로 보정 (기존 저장값 100% 보존)
+    // v45 목장 오브젝트 강화 레벨: 예전 세이브에는 없어도 {} 로 자동 초기화 · 보유 중인데 레벨이 없으면 Lv.1 · 1~50 정수로 보정 (v49i: 50 초과 값은 만렙 50으로 클램프 · 기존 저장값 보존)
     const rdlRaw = (s.ranchDecoLv && typeof s.ranchDecoLv === 'object' && !Array.isArray(s.ranchDecoLv)) ? s.ranchDecoLv : {};
     const rdlClean = {};
     Object.keys(rdClean).forEach(function(k){
       const n = Number(rdlRaw[k]);
-      rdlClean[k] = Number.isFinite(n) ? Math.max(1, Math.min(100, Math.floor(n))) : 1;
+      rdlClean[k] = Number.isFinite(n) ? Math.max(1, Math.min(RANCH_DECO_MAX_LV, Math.floor(n))) : 1;
     });
     s.ranchDecoLv = rdlClean;
     if (typeof s.ranchTreeClaimDay !== 'string') s.ranchTreeClaimDay = '';
@@ -7069,6 +7107,8 @@ function loadState(){
     s.professorStack = Number.isFinite(s.professorStack) ? Math.max(0, Math.min(PROF_STACK_MAX, Math.round(s.professorStack))) : 0;
     // 어른 모드 숨은 중복 스택: 예전 세이브에는 없어도 0으로 자동 초기화한다(누락·비숫자 값 방어)
     s.dupStack = Number.isFinite(s.dupStack) ? Math.max(0, Math.min(DUP_STACK_MAX, Math.round(s.dupStack))) : 0;
+    // v49h 이로치 중복 방어(B안) 등급별 0/1 스택: 예전 세이브에는 없어도 안전하게 0으로 정규화(기존 저장값 100% 보존 · UI 미노출)
+    s.shinyDupStack = normalizeShinyDupStack(s.shinyDupStack);
     s.stats = Object.assign({ clicks:0, hatches:0, sold:0, released:0, earned:0 }, s.stats || {});
     // 신규 온보딩 필드 — 기존 세이브에는 없어도 인트로를 다시 띄우지 않고 그대로 이어 간다
     if (typeof s.playerName !== 'string') s.playerName = '';
@@ -7088,6 +7128,10 @@ function loadState(){
     if (s.questSpecial === undefined) s.questSpecial = null;
     if (!s.questStreak || typeof s.questStreak !== 'object' || Array.isArray(s.questStreak)) s.questStreak = { count:0, lastDoneDay:'', claimed:{} };
     if (s.questKidPlay === undefined) s.questKidPlay = null;
+    // v49i: 구세이브의 오늘의 놀이 미수령 슬롯 목재 보상(30/40/50) → 2배(60/80/100) 안전 보정 (도장·수령한 슬롯은 유지 · 멱등)
+    if (s.questKidPlay && typeof s.questKidPlay === 'object' && Array.isArray(s.questKidPlay.slots)){
+      s.questKidPlay.slots.forEach(function(sl, i){ normalizeKidPlayReward(sl, i); });
+    }
     // v32 아이 모드 설정: 기존 세이브에 없어도 기본값(1일 100회 · 자동 클릭 OFF)으로 자동 초기화
     s.kidDailyCap = clampKidDailyCap(s.kidDailyCap);
     s.kidAutoClick = s.kidAutoClick === true;
@@ -7363,7 +7407,9 @@ function isHuntBusy(item, now){
    일반 Lv.1 78% → 아이 7.8% · 전설 Lv.5 36% → 아이 3.6%. 진화의 돌 별도 드랍은 그대로(20%).
    v44b: 목재는 사냥으로만 획득 — 골드/아이템 어느 보상이든 사냥을 보낼 때마다 함께 주워 온다.
    수량 = 기존 사냥 골드 수치(goldAmt)의 10% (최소 1개): woodAmt = Math.max(1, Math.round(goldAmt * 0.10)).
-   예) 일반 Lv.1 12~20G → 1~2개 · 전설 Lv.5 400~600G → 40~60개. */
+   예) 일반 Lv.1 12~20G → 1~2개 · 전설 Lv.5 400~600G → 40~60개.
+   v49i: 아이 모드(!isAdultMode)는 목재를 ×2 (예: 일반 Lv.1 2~4개 · 전설 Lv.5 80~120개) · 어른 모드는 기존 그대로.
+         골드/아이템 드랍 확률과 진화의 돌 드랍(20%)은 모드와 무관하게 그대로다. */
 function rollHuntReward(sp, stageIdx){
   const gIdx = Math.max(0, GRADE_ORDER.indexOf(sp.grade));
   const lv = Math.max(0, stageIdx);
@@ -7372,13 +7418,14 @@ function rollHuntReward(sp, stageIdx){
   const goldChance = isAdultMode() ? baseGoldChance : (baseGoldChance / 10);
   const range = HUNT_GOLD[sp.grade] || HUNT_GOLD.normal;
   const mult = 1 + lv * 0.25;
+  const woodMul = isAdultMode() ? 1 : 2;   // v49i: 아이 모드 목재 보상 2배
   if (Math.random() < goldChance){
     const gold = Math.max(1, Math.round(randInt(range[0], range[1]) * mult));
-    const wood = Math.max(1, Math.round(gold * 0.10));
+    const wood = Math.max(1, Math.round(gold * 0.10)) * woodMul;
     return { type:'gold', gold:gold, wood:wood, goldAmt:gold };
   }
   const goldAmt = Math.max(1, Math.round(randInt(range[0], range[1]) * mult));   // 목재 기준이 되는 기존 사냥 골드 수치
-  const wood = Math.max(1, Math.round(goldAmt * 0.10));
+  const wood = Math.max(1, Math.round(goldAmt * 0.10)) * woodMul;
   const power = gIdx + lv;
   const weights = [
     Math.max(6, 46 - power * 4),
@@ -7836,7 +7883,7 @@ function openKidTimerAdminGate(){
    ─ 어른 일일: 6개 카테고리(교감·육성·사냥·수집·목장·마을) 각 1개씩 총 6종 올 랜덤 · 슬롯 고정 보상(합계 2,500 G + 400 목재) + 6/6 올클리어 +200 목재 → 2,500 G + 600 목재
    ─ 스트릭: 일일 6/6 올클리어 연속 일수 · 3 / 7 / 14 / 30일 마일스톤(1회 수령)
    ─ 주간: 월요일 0시 리셋 3종 · 오박사 특별 의뢰: 월·목 등장 · {타입/등급} 친구를 Lv.3~5까지
-   ─ 아이: 골드 0 · 🌈 오늘의 놀이 스탬프 3종(목재 30~50 + 먹이 1 / 3·3 보너스 목재 100 + 먹이 2) + 기존 엄마·아빠 숙제 그대로
+   ─ 아이: 골드 0 · 🌈 오늘의 놀이 스탬프 3종(v49i 목재 60/80/100 + 먹이 1 / 3·3 보너스 목재 200 + 먹이 2) + 기존 엄마·아빠 숙제 그대로
    ─ 통합 트리거 bumpQuest(event, ctx) · 날짜 시드 결정적 추첨 · 불가능 필터 · 뱃지 점수 스케일링
    ══════════════════════════════════════════════════════════════════════ */
 const Q_TYPES = ['노말','불꽃','물','전기','풀','얼음','격투','독','땅','비행','에스퍼','벌레','바위','고스트','드래곤','강철','페어리'];   // 1세대 151종 고유 타입 17개 (악 타입 없음)
@@ -7865,8 +7912,8 @@ const Q_STREAK_MILESTONES = [
   { days:14, wood:600,  items:{ booster:1 } },
   { days:30, wood:1200, items:{ vitamin:3 } }
 ];
-const Q_KID_REWARDS = [ { wood:30, feed:1 }, { wood:40, feed:1 }, { wood:50, feed:1 } ];
-const Q_KID_ALL_WOOD = 100, Q_KID_ALL_FEED = 2;
+const Q_KID_REWARDS = [ { wood:60, feed:1 }, { wood:80, feed:1 }, { wood:100, feed:1 } ];   // v49i: 아이 모드 목재 보상 2배 (구 30/40/50)
+const Q_KID_ALL_WOOD = 200, Q_KID_ALL_FEED = 2;   // v49i: 100 → 200 (하루 합계 440개)
 const Q_RARITY_HIGH = ['rare','epic','legend'];
 const Q_SPECIAL_SYNC_EVENTS = ['affinity.gain','affinity.stageUp','hatch','evolve','transcend','ranch.send','ranch.return'];
 const Q_WEEKDAYS = ['일','월','화','수','목','금','토'];
@@ -8016,7 +8063,7 @@ const Q_WEEKLY_POOL = [
   { id:'weekly_ranch_greet', title:'목장 친구 인사하기', mode:'count', base:15, events:['ranch.greet'], reward:{ items:{ feed:10 }, wood:300 }, feasible:function(){ return qRanchMons().length > 0; } },
   { id:'weekly_stage_up', title:'호감도 단계 올리기', mode:'count', base:5, events:['affinity.stageUp'], reward:{ items:{ blanket:3 }, wood:300 }, feasible:function(){ return qAnyNotMax(); } },
   { id:'weekly_transcend', title:'포켓몬 초월하기', mode:'count', base:1, events:['transcend'], reward:{ items:{ vitamin:1 }, wood:400 }, feasible:function(){ return qAnyTranscendReady(); } },
-  { id:'weekly_deco_upgrade', title:'목재 오브젝트 강화하기', mode:'count', base:2, events:['ranch.decoUpgrade'], reward:{ items:{ booster:1 }, wood:300 }, feasible:function(){ return qOwnedDecoKeys().some(function(k){ return getRanchDecoLv(k) < 100; }); } }
+  { id:'weekly_deco_upgrade', title:'목재 오브젝트 강화하기', mode:'count', base:2, events:['ranch.decoUpgrade'], reward:{ items:{ booster:1 }, wood:300 }, feasible:function(){ return qOwnedDecoKeys().some(function(k){ return getRanchDecoLv(k) < RANCH_DECO_MAX_LV; }); } }
 ];
 
 /* ── 아이 모드 🌈 오늘의 놀이 (골드 0 · 쉬운 놀이 풀에서 날짜 시드 3종) ── */
@@ -8351,19 +8398,35 @@ function qDrawKidPlay(today){
     })
   };
 }
+/* v49i: 아이 모드 목재 보상 2배 — 구세이브의 오늘의 놀이 슬롯에 저장된 옛 보상(30/40/50)을 새 보상(60/80/100)으로 1회 보정한다.
+   · 아직 도장을 찍지 않아 받지 않은 슬롯(!done)만 보정하고, 이미 도장·수령한 슬롯(done)은 그대로 둔다.
+   · 옛 값(30/40/50)은 새 값(60/80/100)과 겹치지 않아 여러 번 불러도 두 번 늘어나지 않는다(멱등).
+   · 3/3 올클리어 보상(Q_KID_ALL_WOOD)은 수령 시점 상수라 미수령분은 자동으로 200이 된다. */
+function normalizeKidPlayReward(slot, idx){
+  if (!slot || typeof slot !== 'object' || !slot.reward || typeof slot.reward !== 'object') return false;
+  if (slot.done === true) return false;                     // 이미 도장을 찍어 받은 기록은 유지
+  const i = Math.max(0, Math.min(Q_KID_REWARDS.length - 1, Math.floor(Number(idx) || 0)));
+  const nw = Q_KID_REWARDS[i].wood;
+  const oldW = Math.round(nw / 2);                          // v49i 이전 보상(30/40/50)
+  const cur = Number(slot.reward.wood);
+  if (cur === oldW || !Number.isFinite(cur) || cur <= 0){ slot.reward.wood = nw; return true; }
+  return false;
+}
 function qEnsureKidPlay(){
   if (!S) return false;
   const today = localDateKey();
   const kp = S.questKidPlay;
   if (!kp || typeof kp !== 'object' || kp.day !== today || !qSlotsValid(kp.slots, 3)){ S.questKidPlay = qDrawKidPlay(today); return true; }
-  kp.slots.forEach(function(s){
+  let changed = false;
+  kp.slots.forEach(function(s, i){
     if (!Array.isArray(s.seen)) s.seen = [];
     if (!s.map || typeof s.map !== 'object' || Array.isArray(s.map)) s.map = {};
     if (typeof s.done !== 'boolean') s.done = s.done === true;
-    if (!s.reward || typeof s.reward !== 'object'){ const rw = Q_KID_REWARDS[kp.slots.indexOf(s)] || Q_KID_REWARDS[2]; s.reward = { wood: rw.wood, feed: rw.feed }; }
+    if (!s.reward || typeof s.reward !== 'object'){ const rw = Q_KID_REWARDS[i] || Q_KID_REWARDS[2]; s.reward = { wood: rw.wood, feed: rw.feed }; }
+    if (normalizeKidPlayReward(s, i)) changed = true;   // v49i: 미수령 슬롯의 옛 목재 보상(30/40/50) → 2배(60/80/100)
   });
   if (typeof kp.allClaimed !== 'boolean') kp.allClaimed = kp.allClaimed === true;
-  return false;
+  return changed;
 }
 function qEnsureMode(){
   if (!S) return false;
@@ -10586,7 +10649,7 @@ function badgeHotHtml(def){
 }
 function badgeCaseHtml(score){
   const scorePct = Math.max(0, Math.min(100, score / BADGE_MAX_SCORE * 100));
-  /* v45: 이로치 확률 버프 한 줄 요약 칩 (뱃지 14종 + 목장 오브젝트 12종 Lv.1~100) */
+  /* v45: 이로치 확률 버프 한 줄 요약 칩 (뱃지 14종 + 목장 오브젝트 12종 Lv.1~50) */
   const shinyBd = getShinyBuffBreakdown();
   // 획득 완료(claimed) 뱃지는 툴팁을 더 이상 띄우지 않는다 (탭하면 풀스크린 감상 쇼케이스)
   const tipId = (badgeTipId && badgeState(badgeTipId) !== 'claimed') ? badgeTipId : null;
@@ -12067,7 +12130,9 @@ function rollSpeciesForEgg(egg){
     const unseen = allSp.filter(function(s){ return !dex[s.id]; });
     const pool = unseen.length ? unseen : allSp.slice();
     const s = pool[Math.floor(Math.random() * pool.length)];
-    return { id: s.id, grade: s.grade, upgraded: false, baseGrade: s.grade, shiny: rollShinyForEgg('prism', s.id) };
+    const shiny = rollShinyForEgg('prism', s.id);
+    const rid = applyShinyDupDefense('prism', s.id, shiny);   // v49h: 랜덤 프리즘 경로에도 이로치 중복 방어(B안) 적용(전설 제외)
+    return { id: rid, grade: SP[rid].grade, upgraded: false, baseGrade: SP[rid].grade, shiny: shiny };
   }
   const table = GRADES[egg.grade].hatch;
   let r = Math.random(), acc = 0, picked = 'normal';
@@ -12103,7 +12168,9 @@ function rollSpeciesForEgg(egg){
     // 아이 모드(기본): 기존 '미등록 우선 → 호감도 MAX 미달 우선 → 랜덤' 그대로
     id = pickEggSpeciesUnseenFirst(pool, dex);
   }
-  return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade, shiny: rollShinyForEgg(egg.grade, id) };
+  const shiny = rollShinyForEgg(egg.grade, id);
+  id = applyShinyDupDefense(egg.grade, id, shiny);   // v49h 이로치 중복 방어(B안 · 1회 중복 → 다음 미보유 이로치 확정 · 전설 제외)
+  return { id: id, grade: SP[id].grade, upgraded: upgraded, baseGrade: beforeGrade, shiny: shiny };
 }
 function startHatch(uid){
   const egg = findEgg(uid);
@@ -12885,6 +12952,7 @@ function devSwitchMode(){
   applyModeClass();
   updateHeader(true);
   renderAll();
+  if (RANCH) renderRanchDecos();   // v49i: 목장 꾸미기 비용·부족 판정이 모드별로 달라지므로 전환 즉시 새 모드 기준으로 다시 그린다
   showToast(next === 'adult' ? '어른 모드로 전환했어요! (퀘스트 탭)' : '아이 모드로 전환했어요! (숙제 탭)', 'good');
   openDevMenu();   // 개발자 도구를 다시 그려 버튼에 '현재: ○○ 모드' 를 바로 반영
   syncKidTimerUI();
@@ -13963,7 +14031,7 @@ const RANCH_DECO_DEFS = [
   { key:'tree',      name:'사과나무',      price:10000, wood:540, cx:779.4, by:393, sc:0.96,  floor:false, kind:'func',
     effect:'하루 1회 탭 → 무료 간식 1개', desc:'빨갛게 익은 사과가 열려 있어요! 하루에 한 번 톡 누르면 영양제나 먹이를 받을 수 있어요.' },
   { key:'fountain',  name:'몬스터볼 분수', price:12000, wood:660, cx:607.0, by:594, sc:0.752, floor:false, kind:'func',
-    effect:'모두에게 인사하기 쿨타임 단축!', desc:'시원한 물줄기가 솟는 분수예요. 5레벨마다 인사 쿨타임이 6초씩 줄어들고(10분 → 8분), 친구들이 분수 주변에서 하트 인사를 보내요.' },
+    effect:'모두에게 인사하기 쿨타임 단축!', desc:'시원한 물줄기가 솟는 분수예요. 5레벨마다 인사 쿨타임이 6초씩 줄어들고(10분 → 9분), 친구들이 분수 주변에서 하트 인사를 보내요.' },
   { key:'tent',      name:'텐트',          price:8000,  wood:420, cx:891.3, by:526, sc:0.79,  floor:false, kind:'func',
     effect:'친구들이 텐트에서 편안한 휴식!', desc:'포근한 캠핑 텐트예요. 목장 친구들이 가끔 텐트 앞에서 낮잠을 자요.' },
   { key:'pond',      name:'연못',          price:6000,  wood:330, cx:245.8, by:753, sc:0.962, floor:true,  kind:'deco',
@@ -14049,42 +14117,49 @@ function ranchDecoOn(key){
 }
 /* v47c: 목장 오브젝트 골드 비용 전면 제거 — 아이·어른 모두 최초 설치·강화 전부 목재 전용 (골드 비용 항상 0) */
 function ranchDecoGoldCost(def){ return 0; }
-function ranchDecoWoodCost(def){ return def.wood; }
-/* ───────── v45: 목장 오브젝트 강화 (Lv.1 → Lv.100 · 이로치 확률 버프) ─────────
-   · S.ranchDecoLv[key] = 1..100 (보유한 key만 · 없으면 Lv.1) · 비주얼(스프라이트·크기·배치)은 레벨과 무관하게 그대로
-   · 레벨 버프(증가율): Lv.1 +1.3% · Lv.2~10 +0.3%/레벨(Lv.10 +4.0%) · Lv.11~50 +0.15%/레벨(Lv.50 +10.0%) · Lv.51~100 +0.1%/레벨(Lv.100 +15.0%, 12종 합 +180.0%)
-   · 강화 비용: 아이·어른 모두 목재 전용(gold 0) · Math.round(def.wood * (1 + (nextLv - 1) * 0.25)) */
+/* v49i: 목장 오브젝트 만렙 Lv.100 → Lv.50 (아이·어른 공통) · 아이 모드(!isAdultMode)는 설치·강화 목재 비용 50% 할인(어른 모드는 기존 비용 그대로) */
+const RANCH_DECO_MAX_LV = 50;
+function ranchDecoWoodCost(def){
+  /* 최초 설치 비용 — v47c: 목재 전용(골드 0) · v49i: 아이 모드는 50% 할인 · 최소 1개 */
+  const raw = Math.max(1, Math.round(Number(def && def.wood) || 1));
+  return isAdultMode() ? raw : Math.max(1, Math.round(raw * 0.5));
+}
+/* ───────── v45: 목장 오브젝트 강화 (Lv.1 → Lv.50 · 이로치 확률 버프) ─────────
+   · S.ranchDecoLv[key] = 1..50 (보유한 key만 · 없으면 Lv.1) · 비주얼(스프라이트·크기·배치)은 레벨과 무관하게 그대로
+   · 레벨 버프(증가율): Lv.1 +1.3% · Lv.2~10 +0.3%/레벨(Lv.10 +4.0%) · Lv.11~50 +0.15%/레벨(Lv.50 +10.0%, 12종 합 +120.0%)
+   · 강화 비용: 아이·어른 모두 목재 전용(gold 0) · 어른 Math.round(def.wood * (1 + (nextLv - 1) * 0.25)) · v49i 아이 모드는 그 50%(최소 1개) */
 function getRanchDecoLv(key){
   if (!ranchDecoOwned(key)) return 0;
   const raw = (S && S.ranchDecoLv && typeof S.ranchDecoLv === 'object') ? Number(S.ranchDecoLv[key]) : NaN;
-  return Number.isFinite(raw) ? Math.max(1, Math.min(100, Math.floor(raw))) : 1;   // 보유인데 레벨이 없으면 Lv.1
+  return Number.isFinite(raw) ? Math.max(1, Math.min(RANCH_DECO_MAX_LV, Math.floor(raw))) : 1;   // 보유인데 레벨이 없으면 Lv.1
 }
 function ranchDecoShinyBuffBp(lv){
-  /* v45: 레벨별 이로치 증가율 버프 bp (0.01% 정수) · Lv.1 1.3% · Lv.2~10 +0.3%/레벨(Lv.10 4.0%) · Lv.11~50 +0.15%/레벨(Lv.50 10.0%) · Lv.51~100 +0.1%/레벨(Lv.100 15.0%) */
+  /* v45: 레벨별 이로치 증가율 버프 bp (0.01% 정수) · Lv.1 1.3% · Lv.2~10 +0.3%/레벨(Lv.10 4.0%) · Lv.11~50 +0.15%/레벨(Lv.50 10.0%)
+     v49i: 만렙 Lv.50 — 50 초과는 50으로 클램프 (최대 1,000bp = +10.0% per object × 12종 = +120.0%) */
   lv = Math.floor(Number(lv) || 0);
   if (lv <= 0) return 0;
-  if (lv > 100) lv = 100;
+  if (lv > RANCH_DECO_MAX_LV) lv = RANCH_DECO_MAX_LV;
   if (lv === 1) return 130;
   if (lv <= 10) return 130 + (lv - 1) * 30;
-  if (lv <= 50) return 400 + (lv - 10) * 15;
-  return 1000 + (lv - 50) * 10;
+  return 400 + (lv - 10) * 15;   // Lv.11~50 → Lv.50 = 1,000bp (+10.0%)
 }
 function ranchDecoShinyBuffPct(lv){ return ranchDecoShinyBuffBp(lv) / 100; }
 function ranchDecoUpgradeWood(def, nextLv){
   if (!def) return 0;
-  const lv = Math.max(1, Math.min(100, Math.floor(Number(nextLv) || 1)));
-  return Math.round(def.wood * (1 + (lv - 1) * 0.25));
+  const lv = Math.max(1, Math.min(RANCH_DECO_MAX_LV, Math.floor(Number(nextLv) || 1)));
+  const raw = Math.round(def.wood * (1 + (lv - 1) * 0.25));
+  /* v49i: 아이 모드(!isAdultMode)는 50% 할인 · 어른 모드는 기존 비용 그대로 · 최소 1개 */
+  return isAdultMode() ? raw : Math.max(1, Math.round(raw * 0.5));
 }
 /* ───────── v46f: 오두막 마일스톤형 목장 수용 칸 수 ─────────
-   미설치(0) 20칸 · Lv.1~4 40 · Lv.5~9 50 · Lv.10~24 60 · Lv.25~49 70 · Lv.50~74 80 · Lv.75~99 90 · Lv.100 100
+   미설치(0) 20칸 · Lv.1~4 40 · Lv.5~9 50 · Lv.10~24 60 · Lv.25~49 70 · Lv.50 80
+   v49i: 만렙이 Lv.50이 되어 구 Lv.75(90칸)·Lv.100(100칸) 단계는 제거했다. 이미 받은 S.ranchCap 은 loadState Math.max 로 그대로 보존된다.
    마일스톤 레벨(CABIN_CAP_MILESTONES)에 도달할 때마다 +10칸씩 넓어진다. */
-const CABIN_CAP_MILESTONES = [5, 10, 25, 50, 75, 100];
+const CABIN_CAP_MILESTONES = [5, 10, 25, 50];
 function cabinCapForLevel(lv){
   lv = Math.floor(Number(lv) || 0);
   if (!(lv > 0)) return 20;
-  if (lv >= 100) return 100;
-  if (lv >= 75) return 90;
-  if (lv >= 50) return 80;
+  if (lv >= RANCH_DECO_MAX_LV) return 80;
   if (lv >= 25) return 70;
   if (lv >= 10) return 60;
   if (lv >= 5) return 50;
@@ -14161,7 +14236,7 @@ function renderRanchDecos(){
       if (owned){
         /* v45b: ON/OFF 텍스트 토글 제거 — 보유 오브젝트는 Lv.N(MAX) 배지만 표시하고, 배지를 누르면 강화 팝업(우상단 눈 토글 포함)이 열린다.
            미표출(on=false)은 배지 옆 작은 감은 눈 칩으로 구분(반투명/흐림 + 회색 점선 테두리는 CSS) — 일반 플레이 모드에서는 보유·ON만 그려지므로 on=false는 그대로 숨김. */
-        const dlv = getRanchDecoLv(def.key), lvMax = dlv >= 100;
+        const dlv = getRanchDecoLv(def.key), lvMax = dlv >= RANCH_DECO_MAX_LV;
         /* v48m: Lv 칩 2줄 — 윗줄 Lv.N · 아랫줄 다음 레벨 강화 목재(기존 ranchDecoUpgradeWood 비용 그대로 · 부족 시 기존 룰대로 빨간 숫자 is-short + 목재 아이콘 흑백)
            최대 레벨(MAX)은 기존처럼 한 줄 골드 칩 그대로 둔다. */
         const upNextLv = lvMax ? 0 : dlv + 1;
@@ -14172,7 +14247,7 @@ function renderRanchDecos(){
           : '<span class="rdm-lv-top">Lv.' + dlv + '</span>'
             + '<span class="rdm-lv-cost' + (upShort ? ' is-short' : '') + '"><span class="tier-sprite wood rdm-lv-ico" aria-hidden="true" style="background-position:0% 0"></span><span class="rdm-num rdm-lv-num' + (upShort ? ' is-short' : '') + '">' + fmtNum(upCost) + '</span></span>';
         marks += '<span class="rdm-owned" data-deco="' + def.key + '" style="left:' + mkx.toFixed(1) + 'px;top:' + mky.toFixed(1) + 'px;z-index:' + (40012 + i) + '">'
-          + '<button type="button" class="rdm-lv-btn' + (lvMax ? ' is-max' : ' has-cost') + (on ? '' : ' is-off') + '" data-act="deco-upgrade" data-deco="' + def.key + '" data-lv="' + dlv + '"' + (lvMax ? '' : ' data-next-wood="' + upCost + '" data-wood-short="' + (upShort ? '1' : '0') + '"') + ' aria-label="' + esc(def.name) + ' 강화 · ' + (lvMax ? 'Lv.100 MAX' : 'Lv.' + dlv + ' → Lv.' + (dlv + 1) + ' · 목재 ' + fmtNum(upCost) + '개' + (upShort ? ' 부족' : '')) + (on ? '' : ' · 지금 숨김') + '">' + lvChipInner + '</button>'
+          + '<button type="button" class="rdm-lv-btn' + (lvMax ? ' is-max' : ' has-cost') + (on ? '' : ' is-off') + '" data-act="deco-upgrade" data-deco="' + def.key + '" data-lv="' + dlv + '"' + (lvMax ? '' : ' data-next-wood="' + upCost + '" data-wood-short="' + (upShort ? '1' : '0') + '"') + ' aria-label="' + esc(def.name) + ' 강화 · ' + (lvMax ? 'Lv.' + RANCH_DECO_MAX_LV + ' MAX' : 'Lv.' + dlv + ' → Lv.' + (dlv + 1) + ' · 목재 ' + fmtNum(upCost) + '개' + (upShort ? ' 부족' : '')) + (on ? '' : ' · 지금 숨김') + '">' + lvChipInner + '</button>'
           + '</span>';   /* v46: 미표출 감은 눈 칩(.rdm-off-eye) 제거 — 미표출은 반투명/흐림 + 회색 점선 + 회색 Lv 배지로 구분 */
       } else {
         /* v47c: 아이·어른 모두 목재만 — 목재 칩 하나(+ 배지 + 목재 아이콘 + 필요 목재 숫자), 골드 가격 태그 없음
@@ -14307,8 +14382,8 @@ function openRanchDecoUpgradeModal(key){
   if (!def || !S || !ranchDecoOwned(key)) return;
   const idx = RANCH_DECO_DEFS.indexOf(def), m = RANCH_DECO_META[idx];
   const lv = getRanchDecoLv(key);
-  const maxed = lv >= 100;
-  const nextLv = maxed ? 100 : lv + 1;
+  const maxed = lv >= RANCH_DECO_MAX_LV;
+  const nextLv = maxed ? RANCH_DECO_MAX_LV : lv + 1;
   const curBp = ranchDecoShinyBuffBp(lv);
   const nextBp = maxed ? curBp : ranchDecoShinyBuffBp(nextLv);
   const cost = maxed ? 0 : ranchDecoUpgradeWood(def, nextLv);
@@ -14320,7 +14395,7 @@ function openRanchDecoUpgradeModal(key){
   const wIco = '<span class="tier-sprite wood rd-modal-ico" style="background-position:0% 0" aria-hidden="true"></span>';
   const arrow = '<span class="rdu-arrow" aria-hidden="true">→</span>';
   const lvHtml = maxed
-    ? '<span class="rdu-lv-cur">Lv.100</span><span class="rdu-max">MAX</span>'
+    ? '<span class="rdu-lv-cur">Lv.' + RANCH_DECO_MAX_LV + '</span><span class="rdu-max">MAX</span>'
     : '<span class="rdu-lv-cur">Lv.' + lv + '</span>' + arrow + '<span class="rdu-lv-next">Lv.' + nextLv + '</span>';
   const buffHtml = maxed
     ? '<span class="rdu-buff-main"><span class="rdu-spark" aria-hidden="true">✨</span> 이로치 획득 확률 <span class="rdu-buff-cur">+' + fmtShinyBp(curBp) + '% 증가</span></span><span class="rdu-buff-up">(MAX)</span>'
@@ -14334,7 +14409,7 @@ function openRanchDecoUpgradeModal(key){
   let cabinCapHtml = '';
   if (key === 'cabin'){
     if (maxed){
-      cabinCapHtml = '<div class="rdu-cap-row is-ms is-final" id="rduCapRow" data-cap-row="final"><span class="rdu-cap-tx">목장 최대 100칸 확장 완료!</span></div>';
+      cabinCapHtml = '<div class="rdu-cap-row is-ms is-final" id="rduCapRow" data-cap-row="final"><span class="rdu-cap-tx">목장 최대 ' + fmtNum(cabinCapForLevel(RANCH_DECO_MAX_LV)) + '칸 확장 완료!</span></div>';
     } else if (CABIN_CAP_MILESTONES.indexOf(nextLv) >= 0){
       const curCap = cabinCapForLevel(lv), nextCap = cabinCapForLevel(nextLv);
       cabinCapHtml = '<div class="rdu-cap-row is-ms" id="rduCapRow" data-cap-row="milestone" data-cap-cur="' + curCap + '" data-cap-next="' + nextCap + '"><span class="rdu-cap-tx">이번 강화 시 목장 +' + fmtNum(nextCap - curCap) + '칸! (' + fmtNum(curCap) + ' → ' + fmtNum(nextCap) + '칸)</span></div>';
@@ -14354,7 +14429,7 @@ function openRanchDecoUpgradeModal(key){
       const nextCd = fountainGreetCooldownMs(nextLv);
       greetCdHtml = '<div class="rdu-cap-row is-ms" id="rduGreetRow" data-greet-row="milestone" data-greet-cd-cur="' + curCd + '" data-greet-cd-next="' + nextCd + '"><span class="rdu-cap-tx">이번 강화 시 인사 쿨타임 -6초! (' + fmtRanchGreetCdTotal(curCd) + ' → ' + fmtRanchGreetCdTotal(nextCd) + ')</span></div>';
     } else {
-      const nextMs = Math.min(100, Math.ceil((lv + 1) / RANCH_GREET_FOUNTAIN_STEP_LV) * RANCH_GREET_FOUNTAIN_STEP_LV);
+      const nextMs = Math.min(RANCH_DECO_MAX_LV, Math.ceil((lv + 1) / RANCH_GREET_FOUNTAIN_STEP_LV) * RANCH_GREET_FOUNTAIN_STEP_LV);
       greetCdHtml = '<div class="rdu-cap-row" id="rduGreetRow" data-greet-row="next" data-next-ms="' + nextMs + '"><span class="rdu-cap-tx">모두에게 인사 쿨타임 ' + fmtRanchGreetCdTotal(curCd) + ' · 다음 단축: Lv.' + nextMs + ' (-6초)</span></div>';
     }
   }
@@ -14388,7 +14463,7 @@ function upgradeRanchDeco(key){
   const def = RANCH_DECO_BY_KEY[key];
   if (!def || !S || !ranchDecoOwned(key)) return false;
   const lv = getRanchDecoLv(key);
-  if (lv >= 100) return false;
+  if (lv >= RANCH_DECO_MAX_LV) return false;
   const nextLv = lv + 1;
   const cost = ranchDecoUpgradeWood(def, nextLv);
   const wood = Math.max(0, Math.round(Number(S.wood) || 0));
@@ -14482,14 +14557,14 @@ function harvestRanchTree(){
 }
 /* ───────── v44g: 목장 '모두에게 인사하기' — 10분 쿨타임 · 목장의 모든 포켓몬 호감도 +2 ─────────
    S.ranchGreetAt = 마지막 실행 시각(Unix ms · 0 = 아직 안 함) · 새로고침/재접속해도 쿨타임 유지.
-   v47: 몬스터볼 분수(fountain) 강화 레벨에 따라 5레벨마다 -6초 단축 (하한 8분).
-   미설치·Lv.1~4 = 10:00 · Lv.5 = 9:54 · Lv.50 = 9:00 · Lv.100 = 8:00 */
+   v47: 몬스터볼 분수(fountain) 강화 레벨에 따라 5레벨마다 -6초 단축.
+   v49i 만렙 Lv.50: 미설치·Lv.1~4 = 10:00 · Lv.5 = 9:54 · Lv.50 = 9:00 (최대 단축 · 구 Lv.100 8:00 은 만렙 50 하향으로 도달 불가) */
 const RANCH_GREET_CD_MS = 10 * 60 * 1000;      /* 600,000 ms — 분수 미설치 기본 */
 const RANCH_GREET_CD_MIN_MS = 8 * 60 * 1000;   /* 480,000 ms — 최대 단축 하한 */
 const RANCH_GREET_FOUNTAIN_STEP_LV = 5;        /* 분수 5레벨마다 */
 const RANCH_GREET_FOUNTAIN_STEP_MS = 6 * 1000; /* -6초 */
 function fountainGreetCooldownMs(lv){
-  lv = Math.max(0, Math.min(100, Math.floor(Number(lv) || 0)));
+  lv = Math.max(0, Math.min(RANCH_DECO_MAX_LV, Math.floor(Number(lv) || 0)));
   const cut = Math.min(120, Math.floor(lv / RANCH_GREET_FOUNTAIN_STEP_LV) * 6) * 1000;
   return Math.max(RANCH_GREET_CD_MIN_MS, RANCH_GREET_CD_MS - cut);
 }
