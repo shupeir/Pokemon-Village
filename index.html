@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b315380c96c5" />
+<meta name="pkv-build" content="b7558021bdf8" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -8653,7 +8653,7 @@ const Q_DAILY_POOL = [
     feasible:function(){ return qEggs().length > 0 || (firstEmptySlot() >= 0 && (Number(S.coins) || 0) >= GACHA.price); } },
   { id:'collect_dex_view', cat:'collect', title:'획득한 도감 확인하기', sub:'도감에서 등록한 친구', mode:'distinct', key:'speciesId', base:5, events:['dex.view'], match:function(ctx){ return ctx.registered === true; },
     cap:function(){ return qRegisteredCount(); }, feasible:function(){ return qRegisteredCount() > 0; } },
-  { id:'collect_today_type', cat:'collect', title:function(){ return '오늘의 타입[' + qTodayType() + '] 대표로 지정하기'; }, sub:'오늘의 타입 친구', mode:'count', base:1, events:['partner.set'], match:function(ctx){ return !!ctx.types && ctx.types.indexOf(qTodayType()) >= 0; },
+  { id:'collect_today_type', cat:'collect', title:function(){ return '오늘의 타입[' + qTodayType() + '] 대표로 지정하기'; }, sub:'오늘의 타입 친구', mode:'count', base:1, scale:false, events:['partner.set'], match:function(ctx){ return !!ctx.types && ctx.types.indexOf(qTodayType()) >= 0; },
     feasible:function(){ const t = qTodayType(); return qHomeMons().some(function(m){ return !m.partner && (SP[m.id].types || []).indexOf(t) >= 0; }); } },
   { id:'collect_egg_care', cat:'collect', title:'알 케어 아이템 사용하기', sub:'알에 아이템 사용', mode:'count', base:2, events:['item.use'], match:function(ctx){ return ctx.egg === true; },
     feasible:function(){ return qEggs().length > 0 && (qItemCount() > 0 || (Number(S.coins) || 0) >= ITEMS.feed.price); } },
@@ -8661,20 +8661,20 @@ const Q_DAILY_POOL = [
   /* 목장 (ranch) */
   { id:'ranch_greet', cat:'ranch', title:'목장 친구에게 인사하기', sub:'목장에서 콕!', mode:'distinct', key:'uid', base:3, events:['ranch.greet'],
     cap:function(){ return qRanchMons().length; }, feasible:function(){ return qRanchMons().length > 0; } },
-  { id:'ranch_move', cat:'ranch', title:'목장에 보내거나 데려오기', sub:'보내기 또는 데려오기', mode:'count', base:1, events:['ranch.send','ranch.return'],
+  { id:'ranch_move', cat:'ranch', title:'목장에 보내거나 데려오기', sub:'보내기 또는 데려오기', mode:'count', base:1, scale:false, events:['ranch.send','ranch.return'],
     feasible:function(){ const home = qHomeMons().length, rn = qRanchMons().length, cap = Math.max(1, Number(S.ranchCap) || 20); if (rn < 1) return false; return (home >= 2 && rn < cap) || firstEmptySlot() >= 0; } },
-  { id:'ranch_tree', cat:'ranch', title:'사과나무 수확하기', sub:'사과나무 하루 1회', mode:'count', base:1, events:['ranch.treeClaim'],
+  { id:'ranch_tree', cat:'ranch', title:'사과나무 수확하기', sub:'사과나무 하루 1회', mode:'count', base:1, scale:false, events:['ranch.treeClaim'],
     feasible:function(){ return ranchDecoOwned('tree') && S.ranchTreeClaimDay !== localDateKey(); } },
-  { id:'ranch_deco_toggle', cat:'ranch', title:'꾸미기 소품 켜고 끄기', sub:'소품 보이기/숨기기', mode:'count', base:1, events:['ranch.decoToggle'], feasible:function(){ return qOwnedDecoKeys().length > 0; } },
-  { id:'ranch_greet_all', cat:'ranch', title:'모두에게 인사하기', sub:'목장 인사 버튼', mode:'count', base:1, events:['ranch.greetAll'], feasible:function(){ return qRanchMons().length > 0; } },
+  { id:'ranch_deco_toggle', cat:'ranch', title:'꾸미기 소품 켜고 끄기', sub:'소품 보이기/숨기기', mode:'count', base:1, scale:false, events:['ranch.decoToggle'], feasible:function(){ return qOwnedDecoKeys().length > 0; } },
+  { id:'ranch_greet_all', cat:'ranch', title:'모두에게 인사하기', sub:'목장 인사 버튼', mode:'count', base:1, scale:false, events:['ranch.greetAll'], feasible:function(){ return qRanchMons().length > 0; } },
 
   /* 마을 (village) */
-  { id:'village_bg', cat:'village', title:'홈 배경 바꾸기', sub:'대표가 MAX일 때', mode:'count', base:1, events:['bg.change'], feasible:function(){ return bgUnlockInfo().unlocked; } },
-  { id:'village_bf_gift', cat:'village', title:'최고의 친구 선물 받기', sub:'찾아온 친구에게', mode:'count', base:1, events:['bestFriend.claim'],
+  { id:'village_bg', cat:'village', title:'홈 배경 바꾸기', sub:'대표가 MAX일 때', mode:'count', base:1, scale:false, events:['bg.change'], feasible:function(){ return bgUnlockInfo().unlocked; } },
+  { id:'village_bf_gift', cat:'village', title:'최고의 친구 선물 받기', sub:'찾아온 친구에게', mode:'count', base:1, scale:false, events:['bestFriend.claim'],
     feasible:function(){ const v = S.bestFriendVisit; if (v && !v.claimed && bfVisitIsValid(v)) return true; return bfVisitCandidates().length > 0; } },
   { id:'village_item_use', cat:'village', title:'케어 아이템 사용하기', sub:'알에 아이템 사용', mode:'count', base:3, events:['item.use'], feasible:function(){ return qEggs().length > 0 && (qItemCount() > 0 || (Number(S.coins) || 0) >= ITEMS.feed.price); } },
-  { id:'village_patch', cat:'village', title:'오박사의 새 소식 읽기', sub:'새 소식 다시 보기', mode:'count', base:1, events:['patch.open'], feasible:function(){ return typeof PATCH_NOTES !== 'undefined' && PATCH_NOTES.length > 0; } },
-  { id:'village_badge_view', cat:'village', title:'뱃지 감상하기', sub:'획득한 뱃지 콕!', mode:'count', base:1, events:['badge.showcase'], feasible:function(){ return qClaimedBadgeCount() > 0; } },
+  { id:'village_patch', cat:'village', title:'오박사의 새 소식 읽기', sub:'새 소식 다시 보기', mode:'count', base:1, scale:false, events:['patch.open'], feasible:function(){ return typeof PATCH_NOTES !== 'undefined' && PATCH_NOTES.length > 0; } },
+  { id:'village_badge_view', cat:'village', title:'뱃지 감상하기', sub:'획득한 뱃지 콕!', mode:'count', base:1, scale:false, events:['badge.showcase'], feasible:function(){ return qClaimedBadgeCount() > 0; } },
 
   /* 예비 변형 — 카테고리 필터 후 빈칸이 생길 때 안전 폴백 */
   { id:'core_care_plus', cat:'bond', variant:true, title:'교감 아무거나 더 하기', sub:'먹이·장난·교감·사냥', mode:'count', base:10, events:['care.feed','care.play','care.bond','care.hunt'] },
@@ -8980,6 +8980,20 @@ function qEnsureQuests(){
     if (!s.reward || typeof s.reward !== 'object'){ const rw = Q_DAILY_REWARDS[i] || Q_DAILY_REWARDS[2]; s.reward = { gold: rw.gold, wood: rw.wood, items: null }; }
   });
   if (typeof qd.allClaimed !== 'boolean') qd.allClaimed = qd.allClaimed === true;
+  /* v49q: 1회성 일일 퀘스트(scale:false) 목표치 보정 — 난이도 스케일이 적용돼 부풀려진 기존 세이브의 goal을 원래 base(1)로 즉시 되돌린다.
+     · Q_DAILY_VER 는 올리지 않는다(오늘 다른 퀘스트 진행도 유지).
+     · 사과나무(ranch_tree)는 오늘 이미 수확했으면(S.ranchTreeClaimDay === 오늘) progress를 goal까지 채워 바로 수령할 수 있게 한다(claimed 는 사용자가 직접 누름). */
+  qd.slots.forEach(function(s){
+    if (!s || typeof s !== 'object') return;
+    const def = Q_DEFS[s.questId];
+    if (!def || def.scale !== false) return;
+    const baseGoal = Math.max(1, Math.round(Number(def.base) || 1));
+    if ((Number(s.goal) || 0) > baseGoal){ s.goal = baseGoal; changed = true; }
+    if (def.id === 'ranch_tree' && S.ranchTreeClaimDay === today && s.claimed !== true){
+      const pr = Math.max(Number(s.progress) || 0, s.goal);
+      if (pr !== s.progress){ s.progress = pr; changed = true; }
+    }
+  });
 
   const wk = qWeekStartKey();
   let qw = S.questWeekly;
