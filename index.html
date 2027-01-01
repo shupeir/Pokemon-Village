@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b1970a58b65c" />
+<meta name="pkv-build" content="bc236f8c8705" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -8999,8 +8999,10 @@ const Q_DAILY_POOL = [
 
   /* 육성 (raise) */
   { id:'raise_stage_up', cat:'raise', title:'호감도 단계 올리기', sub:'단계가 오르면 +1', mode:'count', base:1, events:['affinity.stageUp'], feasible:function(){ return qAnyNotMax(); } },
-  { id:'raise_lv3_count', cat:'raise', title:'호감도 Lv.3 이상 친구 늘리기', sub:'Lv.3 이상 친구', mode:'state', base:1, events:['affinity.stageUp','affinity.gain','hatch','evolve','transcend'],
-    stateVal:function(){ return qAllMons().filter(function(m){ return stageInfo(m.intimacy, SP[m.id].grade, m.tr).idx >= 2; }).length; },
+  /* v50u: 현재 Lv.3+ 총 마릿수(state) 대신 'Lv.2 이하 → Lv.3 이상'으로 막 올라간 친구(uid)를 한 번씩 세는 distinct 방식.
+     오늘 초월·방생으로 Lv.3+ 친구가 줄어도, 이후 새로 Lv.3을 찍은 친구가 uid 기준으로 +1 된다. */
+  { id:'raise_lv3_count', cat:'raise', title:'호감도 Lv.3 이상 친구 늘리기', sub:'Lv.3 이상 친구', mode:'distinct', key:'uid', base:1, events:['affinity.stageUp'],
+    match:function(ctx){ return ctx.crossedLv3 === true; },
     cap:function(){ return qAllMons().filter(function(m){ return stageInfo(m.intimacy, SP[m.id].grade, m.tr).idx < 2; }).length; },
     feasible:function(){ return qAnyNotMax() && qAllMons().some(function(m){ return stageInfo(m.intimacy, SP[m.id].grade, m.tr).idx < 2; }); } },
   { id:'raise_max_aff_gain', cat:'raise', title:'한 친구에게 호감도 집중 육성', sub:'한 마리에게 집중', mode:'maxUid', base:100, events:['affinity.gain'],
@@ -9462,7 +9464,11 @@ function qApplyBump(slot, def, ctx){
   } else if (mode === 'distinct'){
     if (!Array.isArray(slot.seen)) slot.seen = [];
     const k = ctx[def.key];
-    if (k != null && slot.seen.indexOf(k) < 0){ slot.seen.push(k); slot.progress = Math.min(slot.goal, slot.seen.length); }
+    if (k != null && slot.seen.indexOf(k) < 0){
+      slot.seen.push(k);
+      /* v50u: 새 친구 1명당 +1 누적 · seen 길이보다 기존 progress 가 커도(구 state 저장 이전 진행도) 줄어들지 않게 */
+      slot.progress = Math.min(slot.goal, Math.max((Number(slot.progress) || 0) + 1, slot.seen.length));
+    }
   } else if (mode === 'kindDistinct'){
     if (!Array.isArray(slot.seen)) slot.seen = [];
     const k = ctx.kind;
@@ -10715,7 +10721,7 @@ function onPoke(ev){
     const gainedPts = Math.max(0, (Number(partner.intimacy) || 0) - beforeIntimacy);
     if (gainedPts > 0) bumpQuest('affinity.gain', { uid: partner.uid, amount: gainedPts, partner: !!partner.partner, speciesId: partner.id, grade: sp.grade });
     const afterIdxP = stageInfo(partner.intimacy, sp.grade, partner.tr).idx;
-    if (afterIdxP > before.idx) bumpQuest('affinity.stageUp', { uid: partner.uid, partner: !!partner.partner, maxed: afterIdxP >= 4, speciesId: partner.id, grade: sp.grade });
+    if (afterIdxP > before.idx) bumpQuest('affinity.stageUp', { uid: partner.uid, partner: !!partner.partner, maxed: afterIdxP >= 4, crossedLv3: before.idx < 2 && afterIdxP >= 2, speciesId: partner.id, grade: sp.grade });
   }
   if (stageBonus > 0) updateHeader(true);
   /* v48l: 일반 호감도 +1 은 디바운스 저장, 레벨업 보너스 지급처럼 드문 전이는 즉시 저장 */
@@ -11057,7 +11063,7 @@ function performCare(target, kind, now){
   const careCtx = { uid: target.uid, kind: kind, speciesId: target.id, grade: sp.grade, types: sp.types || [], partner: !!target.partner, evoStone: !!target.evoStone, amount: Math.max(0, (Number(target.intimacy) || 0) - beforeIntimacy) };
   bumpQuest('care.' + kind, careCtx);
   if (careCtx.amount > 0) bumpQuest('affinity.gain', careCtx);
-  if (after.idx > before.idx) bumpQuest('affinity.stageUp', Object.assign({}, careCtx, { maxed: after.idx >= 4 }));
+  if (after.idx > before.idx) bumpQuest('affinity.stageUp', Object.assign({}, careCtx, { maxed: after.idx >= 4, crossedLv3: before.idx < 2 && after.idx >= 2 }));
   return { sp: sp, c: c, before: before, after: after, stageBonus: stageBonus };
 }
 function doCare(kind, uid){
@@ -11168,7 +11174,7 @@ function bulkCare(kind){
     if (!res) return;
     ok++;
     doneList.push({ target: target, res: res });
-    if (res.after.idx > res.before.idx) stageUps.push({ id: target.id, idx: res.after.idx, bonus: res.stageBonus, tr: target.tr });
+    if (res.after.idx > res.before.idx) stageUps.push({ uid: target.uid, id: target.id, idx: res.after.idx, bonus: res.stageBonus, tr: target.tr });
   });
   updateHeader();
   saveNow();
@@ -11186,9 +11192,7 @@ function bulkCare(kind){
   const t = bulkCareToastMsg(kind, ok, failFood);
   showToast(t.msg, t.type);
   if (stageUps.length){
-    SFX.play('affinity-up');              // 호감도 단계가 오를 때만 재생
-    const su = stageUps[stageUps.length - 1];
-    openStageUpModal(su.id, su.idx, su.bonus, su.tr);
+    openStageUpQueue(stageUps);           // v50u: 여러 마리가 동시에 올랐으면 첫 번째부터 차례대로 모두 보여 준다 (SFX 는 팝업마다 1회)
   }
   return ok;
 }
@@ -13526,7 +13530,22 @@ function spawnHatchConfetti(){
 }
 
 /* ───────────────────────── 친밀도 상승 모달 ───────────────────────── */
-function openStageUpModal(id, stageIdx, goldBonus, tr){
+/* v50u: 일괄 케어에서 여러 마리가 한꺼번에 레벨업하면 stageUps 를 앞에서부터 하나씩 차례로 띄운다.
+   '좋아!' 를 누르면 closeModal() 뒤 큐에 다음 친구가 남아 있으면 이어서 열고, 남은 게 없으면 그냥 닫힌다.
+   단일 케어(doCare)·터치(onPoke)처럼 onDone 없이 부르는 기존 경로는 100% 그대로 1회만 열고 닫힌다. */
+let stageUpQueue = [];
+function openStageUpQueue(list){
+  stageUpQueue = Array.isArray(list) ? list.slice() : [];
+  nextStageUpFromQueue();
+}
+function nextStageUpFromQueue(){
+  if (!stageUpQueue.length) return;
+  const su = stageUpQueue.shift();
+  SFX.play('affinity-up');              // 호감도 단계가 오를 때만 재생 (팝업당 1회)
+  openStageUpModal(su.id, su.idx, su.bonus, su.tr, function(){ nextStageUpFromQueue(); });
+}
+function openStageUpModal(id, stageIdx, goldBonus, tr, onDone){
+  if (typeof onDone !== 'function') stageUpQueue = [];   // 단일 팝업이면 남아 있던 일괄 큐는 버린다
   const sp = SP[id];
   const st = STAGES[stageIdx];
   const trv = normTr(tr);
@@ -13549,7 +13568,7 @@ function openStageUpModal(id, stageIdx, goldBonus, tr){
       + '<div class="modal-msg jua-msg"><b>\'' + nmHtml + '\'</b>' + josa(sp.name, '과', '와') + ' 이제<br><b>' + esc(st.name) + '</b>예요!</div>'
       + goldBadge
       + '</div>',
-    actions: [{ label:'좋아!', cls:'green', fn:function(){ closeModal(); } }]
+    actions: [{ label:'좋아!', cls:'green', fn:function(){ closeModal(); if (typeof onDone === 'function') onDone(); } }]
   });
 }
 
@@ -17208,14 +17227,14 @@ function ranchGreetAll(){
     bumpDexMax(item);                           /* 일반 → S.dexMax · 이로치 → S.dexShinyMax (내부 분기) */
     greetBonusTotal += claimIntimacyGold(item);  /* v47: 레벨이 오른 친구는 즉시 보너스 지급 */
     const gAfter = stageInfo(item.intimacy, sp.grade, item.tr);
-    if (item.intimacy > cur) greetEvents.push({ uid: item.uid, speciesId: item.id, grade: sp.grade, amount: item.intimacy - cur, stageUp: gAfter.idx > beforeIdx, maxed: gAfter.idx >= 4 });
+    if (item.intimacy > cur) greetEvents.push({ uid: item.uid, speciesId: item.id, grade: sp.grade, amount: item.intimacy - cur, stageUp: gAfter.idx > beforeIdx, crossedLv3: beforeIdx < 2 && gAfter.idx >= 2, maxed: gAfter.idx >= 4 });
   });
   S.ranchGreetAt = now;
   /* v49 퀘스트 트리거: 모두에게 인사하기 + 친구별 호감도(+2)·단계 상승 */
   bumpQuest('ranch.greetAll', { count: list.length });
   greetEvents.forEach(function(e){
     bumpQuest('affinity.gain', { uid: e.uid, amount: e.amount, partner: false, speciesId: e.speciesId, grade: e.grade });
-    if (e.stageUp) bumpQuest('affinity.stageUp', { uid: e.uid, partner: false, maxed: e.maxed, speciesId: e.speciesId, grade: e.grade });
+    if (e.stageUp) bumpQuest('affinity.stageUp', { uid: e.uid, partner: false, maxed: e.maxed, crossedLv3: e.crossedLv3 === true, speciesId: e.speciesId, grade: e.grade });
   });
   scheduleSave(true);
   if (greetBonusTotal > 0){ updateHeader(true); updateRanchWallet('gold'); }
