@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="b6272a114560" />
+<meta name="pkv-build" content="b1970a58b65c" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -3837,6 +3837,39 @@ body.ranch-open{ overflow:hidden; }
 .ranch-scene.deco-editing .ranch-deco-done{ display:inline-flex; }
 .ranch-deco-done:active{ transform:translateY(2px); box-shadow:0 1px 0 #183A1C, inset 0 1px 0 rgba(235,255,220,.5); }
 .ranch-deco-done .rdd-ico{ font-size:13px; line-height:1; }
+/* v50m: 꾸미기 모드 우하단 버튼 줄 — '바로 강화하기' 토글이 '꾸미기 완료' 바로 왼쪽에 한 줄로 나란히(겹침·줄바꿈 0) */
+.ranch-deco-actions{
+  position:absolute; right:8px; bottom:10px; z-index:57000; pointer-events:auto;
+  display:none; align-items:center; gap:6px; flex-wrap:nowrap; white-space:nowrap;
+}
+.ranch-scene.deco-editing .ranch-deco-actions{ display:flex; }
+.ranch-deco-actions .ranch-deco-done{ position:static; right:auto; bottom:auto; z-index:auto; flex:0 0 auto; }
+/* v50m: '바로 강화하기' 토글 — OFF는 기본 목재/크림 톤 · ON은 황금/에메랄드 활성 테두리 + 눌린 듯한 안쪽 하이라이트 + ON 뱃지 */
+.ranch-fast-upg{
+  flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; min-height:36px; padding:5px 8px 4px 9px;
+  font-family:'Jua','Pretendard',sans-serif; font-weight:400; font-size:12.5px; line-height:1; color:#5A3417; white-space:nowrap;
+  background:linear-gradient(180deg,#FFF7E2 0%, #F4DCA8 55%, #E2BE7B 100%);
+  border:2.5px solid #6B4423; border-radius:12px; cursor:pointer; touch-action:manipulation;
+  box-shadow:0 3px 0 #5A3417, inset 0 2px 0 rgba(255,255,255,.65);
+  text-shadow:0 1px 0 rgba(255,255,255,.4);
+}
+.ranch-fast-upg:active{ transform:translateY(2px); box-shadow:0 1px 0 #5A3417, inset 0 1px 0 rgba(255,255,255,.5); }
+.ranch-fast-upg .rfu-on{
+  display:none; font-family:'Barlow Condensed','Jua','Pretendard',sans-serif; font-weight:700; font-size:11.5px; line-height:1;
+  letter-spacing:.3px; color:#FFF7D6; background:linear-gradient(180deg,#3E9B4F 0%, #1F6A33 100%);
+  border:1.5px solid #143D18; border-radius:999px; padding:2px 4px 1px; text-shadow:none;
+}
+.ranch-fast-upg.on{
+  color:#3A2106;
+  background:linear-gradient(180deg,#FFF3B0 0%, #FFD54A 48%, #E9A91C 100%);
+  border-color:#2C7A3A;
+  box-shadow:0 3px 0 #1C4E26, 0 0 0 2px rgba(255,224,102,.75), inset 0 3px 6px rgba(120,70,0,.35), inset 0 -2px 0 rgba(255,248,190,.75);
+}
+.ranch-fast-upg.on .rfu-on{ display:inline-block; }
+.ranch-fast-upg.on:active{ transform:translateY(2px); box-shadow:0 1px 0 #1C4E26, 0 0 0 2px rgba(255,224,102,.75), inset 0 3px 6px rgba(120,70,0,.35); }
+/* v50m: 바로 강화하기 ON — 편집 중 오브젝트 박스 자체가 탭 대상(기본 .ranch-deco 는 pointer-events:none) */
+.ranch-deco.is-fasttap{ pointer-events:auto; cursor:pointer; }
+.ranch-deco.is-fasttap:active .ranch-deco-art{ transform:scale(.96); transform-origin:50% 100%; }
 
 /* v46: 꾸미기 편집창의 '↺ 초기화' 버튼(.ranch-deco-reset) 삭제 — 목장 오브젝트 초기화는 개발자 도구 11번 버튼으로 이동. 편집창 하단에는 '✓ 꾸미기 완료'만 표시 */
 
@@ -3874,6 +3907,44 @@ body.ranch-open{ overflow:hidden; }
   14%{ opacity:1; transform:translate(calc(var(--hdx) * .22), calc(var(--hdy) * .22)) scale(1.08) rotate(calc(var(--hrot) * .3)); }
   62%{ opacity:1; transform:translate(calc(var(--hdx) * .82), calc(var(--hdy) * .82)) scale(var(--hsc,1)) rotate(calc(var(--hrot) * .8)); }
   100%{ opacity:0; transform:translate(var(--hdx), var(--hdy)) scale(calc(var(--hsc,1) * .82)) rotate(var(--hrot)); }
+}
+/* v50n: 바로 강화하기 성공 연출 — 강화된 오브젝트 주변 7곳에 심플하고 도톰한 90° 쉐브론(^) 화살표가
+   노랑→주황 세로 그라데이션(#FFE855→#FFAA20→#FF6B14 · 뒤에 #6A320A 굵은 stroke 외곽선)으로 빛나며,
+   로그 그래프처럼 초반에 빠르게 치솟다 급격히 감속해 멈추기 직전 스르륵 사라진다.
+   로그 감속 커브 cubic-bezier(0.08, 0.92, 0.22, 1) · translate(-50%, 6px → -46px) scale(.85 → 1.04) · opacity 0→1→0.
+   v50p: 화살표가 오브젝트 밑동에서 출발해 몸통을 스치며 오르도록 이동 거리를 6px → -72px · scale(.86 → 1.04) · opacity 0→1(10%)→1(70%)→0 로 확장.
+   v50p: Lv.N! 배지는 기존 그대로(ranchUpFloatBadge · 6px → -46px · scale .85→1.04 · 12%/68%) — 상승 거리가 늘어난 화살표용 -72px 를
+   함께 쓰면 무대 상단(하늘) 밖으로 잘려 사라지므로 배지 전용 키프레임으로 분리해 종전 모습 그대로 유지.
+   v50r: 상승 거리를 오브젝트 크기에 비례시켜 화살표 span 의 --rise(예: 표지판 -28px · 분수대 -55px · 사과나무 -73px · 오두막 -78px)로,
+   배지는 --brise(20~46px)로 상승 — 키프레임 100% 가 translate(-50%, var(--rise, -48px)) · translate(-50%, var(--brise, -46px)) 를 쓴다. */
+.ranch-up-defs{ position:absolute; left:0; top:0; width:0; height:0; overflow:hidden; pointer-events:none; }
+.ranch-up-fx{ position:absolute; inset:0; z-index:58000; pointer-events:none; overflow:hidden; }
+.ranch-up-fx .rua{
+  position:absolute; display:block; opacity:0;
+  animation:ranchUpFloat var(--dur,840ms) cubic-bezier(0.08, 0.92, 0.22, 1) var(--dl,0ms) forwards;
+}
+.ranch-up-fx .rua-arrow{ width:100%; height:100%; display:block; overflow:visible; }
+.ranch-up-fx .rua-badge{
+  position:absolute; opacity:0; white-space:nowrap; padding:3px 7px 2px; border-radius:999px;
+  font-family:'Barlow Condensed','Jua','Pretendard',sans-serif; font-weight:700; font-size:15px; line-height:1; letter-spacing:.3px;
+  color:#4A2404; background:linear-gradient(180deg,#FFF3B0 0%, #FFD54A 55%, #EDA51E 100%);
+  border:2px solid #5B3410; box-shadow:0 2px 0 rgba(60,30,4,.45); text-shadow:0 1px 0 rgba(255,250,210,.6);
+  animation:ranchUpFloatBadge var(--dur,900ms) cubic-bezier(0.08, 0.92, 0.22, 1) var(--dl,0ms) forwards;
+}
+@keyframes ranchUpFloat{
+  0%{ transform:translate(-50%, 6px) scale(.86); opacity:0; }
+  10%{ opacity:1; }
+  70%{ opacity:1; }
+  100%{ transform:translate(-50%, var(--rise, -48px)) scale(1.04); opacity:0; }
+}
+@keyframes ranchUpFloatBadge{
+  0%{ transform:translate(-50%, 6px) scale(.85); opacity:0; }
+  12%{ opacity:1; }
+  68%{ opacity:1; }
+  100%{ transform:translate(-50%, var(--brise, -46px)) scale(1.04); opacity:0; }
+}
+@media (prefers-reduced-motion: reduce){
+  .ranch-up-fx{ display:none; }
 }
 
 /* 구매 확인 팝업 (모달 본문) */
@@ -5719,7 +5790,10 @@ button.att-cell:focus-visible{ outline:2px solid #6FB1FF; outline-offset:1px; }
       </div>
       <div class="ranch-deco-layer" id="ranchDecoLayer"></div>
       <button type="button" class="scene-pick-btn ranch-edit-btn" id="ranchDecoToggle" data-act="deco-mode" aria-pressed="false" aria-label="목장 꾸미기" title="목장 꾸미기"><span class="scene-pick-ico ranch-edit-ico" aria-hidden="true"><span class="ui-ico pick" aria-hidden="true"></span></span><span class="ranch-edit-check" aria-hidden="true">✓</span></button>
-      <button type="button" class="ranch-deco-done" id="ranchDecoDone" data-act="deco-mode" aria-label="목장 꾸미기 완료"><span class="rdd-ico" aria-hidden="true">✓</span><span class="rdd-tx">꾸미기 완료</span></button>
+      <div class="ranch-deco-actions" id="ranchDecoActions">
+        <button type="button" class="ranch-fast-upg" id="ranchFastUpgrade" data-act="deco-fast-toggle" aria-pressed="false" aria-label="바로 강화하기 OFF · 켜면 오브젝트를 누를 때 팝업 없이 바로 강화해요" title="바로 강화하기 OFF"><span class="rfu-tx">바로 강화하기</span><span class="rfu-on" aria-hidden="true">(ON)</span></button>
+        <button type="button" class="ranch-deco-done" id="ranchDecoDone" data-act="deco-mode" aria-label="목장 꾸미기 완료"><span class="rdd-ico" aria-hidden="true">✓</span><span class="rdd-tx">꾸미기 완료</span></button>
+      </div>
       <button type="button" class="ranch-greet-btn" id="ranchGreetBtn" data-act="ranch-greet" aria-label="목장 친구 모두에게 인사하기"><span class="rgt-ico" id="ranchGreetIco" aria-hidden="true">👋</span><span class="rgt-tx" id="ranchGreetTx">모두에게 인사하기</span></button>
       <div class="ranch-scene-frame" aria-hidden="true"></div>
     </main>
@@ -5798,6 +5872,8 @@ button.att-cell:focus-visible{ outline:2px solid #6FB1FF; outline-offset:1px; }
   </div>
 </div>
 </div>
+<!-- v50n: 목장 바로 강화하기 상승 화살표(90° 쉐브론) 공용 그라데이션 defs — 노랑(#FFE855) → 주황(#FFAA20) → 진주황(#FF6B14) 수직 선형. 페이지에 1개만 두고 모든 화살표가 이 id 를 참조한다. -->
+<svg class="ranch-up-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs><linearGradient id="ranchUpChevGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE855"/><stop offset="0.5" stop-color="#FFAA20"/><stop offset="1" stop-color="#FF6B14"/></linearGradient></defs></svg>
 
 <script>
 const SPECIES=[{"id":1,"name":"이상해씨","types":["풀","독"],"grade":"advanced"},
@@ -5964,7 +6040,7 @@ const RESTORE_SAVE_MAX_BYTES = 900 * 1024;   // 관리자 '저장 데이터 이�
 const EGG_MS = 6 * 60 * 60 * 1000;           // 예전 알 최대 6시간 (마이그레이션 호환용)
 const MAX_PTS = 500;                          // 친밀도 최대치 기준값 (희귀 등급 = 100%)
 const START_COINS = 500;                      // 기존 세이브의 누락된 금화 복구용 기본값
-const ONBOARD_COINS = 300;                    // 오박사 인트로를 마친 신규 트레이너의 초기 자본금
+const ONBOARD_COINS = 1000;                   // v50m: 오박사 인트로를 마친 신규 트레이너(어른·아이 공통)의 초기 자본금 300 → 1,000 G (기존 세이브 보유 골드는 그대로)
 /* 등급별 호감도 필요 수치 배율 — 희귀(100%) 기준으로 일반 60% · 고급 80% · 레어 150% · 전설 200% */
 const GRADE_INTIMACY_PCT = { normal:0.6, advanced:0.8, rare:1.0, epic:1.5, legend:2.0 };
 const PROF_STACK_MAX = 5;                     // 박사님께 보내기 5스택: 꽉 차면 다음 알 구매 시 최소 고급 이상 확정
@@ -14135,6 +14211,7 @@ function openDevMenu(){
       + '<button type="button" class="btn green wide dev-menu-btn dev-att-bulk5-btn" id="devAttBulk5Btn" data-act="dev-att-bulk5"><b>19. 📅 5일치 미수령 쌓기 (개별·일괄 수령 테스트)</b><small>1~5일차 보상을 모두 미수령으로 쌓아 칸별 수령과 보상 모두 받기를 테스트해요</small></button>'
       + '<button type="button" class="btn green wide dev-menu-btn dev-att-all28-btn" id="devAttAll28Btn" data-act="dev-att-all28"><b>20. 📅 1~28일 전체 미수령 (알 부족 부분 수령 테스트)</b><small>28일치를 모두 미수령으로 쌓아 빈 알 칸이 부족할 때 일괄 수령을 테스트해요</small></button>'
       + '<button type="button" class="btn green wide dev-menu-btn dev-att-eggsonly-btn" id="devAttEggOnlyBtn" data-act="dev-att-eggsonly"><b>21. 📅 알 칸 4개만 미수령 남기기 (14·21·25·28일)</b><small>7일차 고급 알과 비알 보상은 수령 완료, 남은 알 4칸만 미수령으로 남겨요</small></button>'
+      + '<button type="button" class="btn wood wide dev-menu-btn dev-wood-10k-btn" id="devWood10kBtn" data-act="dev-wood-10k"><b>22. 🪵 목재 +10,000 지급</b><small>보유 목재에 10,000개를 바로 더해요</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -14156,6 +14233,21 @@ function devSwitchMode(){
   showToast(next === 'adult' ? '어른 모드로 전환했어요! (퀘스트 탭)' : '아이 모드로 전환했어요! (숙제 탭)', 'good');
   openDevMenu();   // 개발자 도구를 다시 그려 버튼에 '현재: ○○ 모드' 를 바로 반영
   syncKidTimerUI();
+}
+/* v50q: 개발자 도구 22. 🪵 목재 +10,000 지급 — 보유 목재에 10,000을 더하고 즉시 저장,
+   상단바 목재 HUD · 목장 화면이면 목장 HUD·꾸미기 부족 판정까지 바로 갱신한다. */
+function devWoodAdd10000(){
+  if (!devMode || !S || introSaveLocked) return;
+  S.wood = Math.max(0, Math.round(Number(S.wood) || 0)) + 10000;
+  saveNow();                        // 즉시 저장
+  updateHeader(true);               // 상단바 목재 HUD(#woodVal)
+  if (RANCH){
+    updateRanchWallet('wood');      // 목장 헤더 목재 HUD(#ranchWoodVal) + 목재 아이콘 강조
+    renderRanchDecos();             // 꾸미기 가격·부족(is-short) 판정 즉시 갱신
+  } else {
+    renderPage();                   // 현재 탭(홈·상점·업적 등)의 목재 표시 갱신
+  }
+  showToast('목재 +10,000 지급! (보유 ' + fmtNum(S.wood) + '개)', 'good');
 }
 /* 개발자 도구: 보관소의 모든 알을 즉시 부화(기존 rollSpeciesForEgg·도감 등록 로직 재사용) */
 function devHatchAllEggs(){
@@ -15429,13 +15521,23 @@ function openAttendanceRewardOverlay(titleText, parts, afterClose){
   });
   return el;
 }
+/* v50m: 수령 연출이 끝난 뒤 복귀 — 남은 미수령 보상·건너뛴 알이 있으면 출석부를 다시 열고,
+   남은 보상이 0개면 다시 열지 않고 닫힌 채로 둔 채 홈 출석 버튼(레드닷)만 갱신한다. */
+function attendanceReturnAfterClaim(skipped){
+  if (attendanceClaimableDays().length > 0){
+    openAttendanceModal();
+    if (skipped && skipped.length) showToast('알 칸이 부족해서 알 ' + skipped.length + '개는 빼고 받았어요!', 'bad');
+  } else {
+    refreshAttendanceBtn();
+  }
+}
 function playAttendanceReveal(res){
   if (!res){ openAttendanceModal(); return; }
   const parts = res.parts || [];
   const eggPart = parts.filter(function(p){ return p.kind === 'egg'; })[0] || null;
   const firstParts = parts.filter(function(p){ return p.kind !== 'egg'; });
   const titleText = '출석 ' + res.day + '일차 보상!';
-  const backToBoard = function(){ openAttendanceModal(); };
+  const backToBoard = function(){ attendanceReturnAfterClaim(null); };
   const startEgg = function(){
     if (eggPart) openEggGetOverlay(eggPart.grade, { count: eggPart.count, onClose: backToBoard });
     else backToBoard();
@@ -15450,10 +15552,7 @@ function playAttendanceBulkReveal(res){
   const nonEggParts = res.nonEggParts || [];
   const eggs = res.eggs || [];
   const skipped = res.skippedEggDays || [];
-  const backToBoard = function(){
-    openAttendanceModal();
-    if (skipped.length) showToast('알 칸이 부족해서 알 ' + skipped.length + '개는 빼고 받았어요!', 'bad');
-  };
+  const backToBoard = function(){ attendanceReturnAfterClaim(skipped); };
   const startEggs = function(idx){
     if (idx >= eggs.length){ backToBoard(); return; }
     const e = eggs[idx];
@@ -16325,6 +16424,7 @@ const RANCH_DECO_DEFS = [
 ];
 const RANCH_DECO_BY_KEY = (function(){ const o = {}; RANCH_DECO_DEFS.forEach(function(d){ o[d.key] = d; }); return o; })();
 let RANCH = null;
+let fastUpgrade = false;   // v50m: 목장 꾸미기 '바로 강화하기' 토글 — ON이면 오브젝트 1탭으로 팝업 없이 바로 1레벨 강화(꾸미기 모드 진입 시 OFF 시작 · 나갈 때 자동 OFF)
 /* v45b: 눈(Eye) 토글 아이콘 — 뜬 눈(표출 중) / 감은 눈(미표출) */
 /* v46b: 뜬 눈 아이콘 — 초록 대신 진갈색(#3B220D) 외곽선/눈동자로 팝업 내부 베이지와 통일 */
 const EYE_OPEN_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.2 12 C4.6 7.6 8.1 5.4 12 5.4 C15.9 5.4 19.4 7.6 21.8 12 C19.4 16.4 15.9 18.6 12 18.6 C8.1 18.6 4.6 16.4 2.2 12 Z" fill="#FFFDF4" stroke="#3B220D" stroke-width="2.2" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5" fill="#3B220D"/><circle cx="10.8" cy="10.8" r="1.15" fill="#FFFDF4"/></svg>';
@@ -16462,6 +16562,8 @@ function renderRanchDecos(){
   const scene = $('#ranchScene');
   if (!layer || !scene || !RANCH) return;
   const editing = !!RANCH.editing;
+  syncRanchFastUpgradeBtn();   /* v50m: 바로 강화하기 토글 버튼 상태 */
+  const fastOn = editing && fastUpgrade;   /* v50m: 바로 강화하기 ON이면 오브젝트 박스도 탭 대상 */
   const b = ranchBounds();
   const cov = ranchDecoCover(b);
   scene.classList.toggle('deco-editing', editing);
@@ -16490,6 +16592,7 @@ function renderRanchDecos(){
     const short = !owned && wShort;
     let cls = 'ranch-deco ' + def.key + (owned ? ' is-owned' : ' is-unowned') + ((owned && on) ? ' is-on' : ' is-off') + (short ? ' is-short' : '');
     cls += editing ? ' in-edit' : ' in-view';
+    if (fastOn) cls += ' is-fasttap';   /* v50m: 바로 강화하기 ON — 오브젝트 박스 자체가 탭 대상 */
     if (def.floor) cls += ' is-floor';
     const tappable = (def.key === 'tree' && owned && on && !editing);
     let inner = '<div class="ranch-deco-art' + (tappable ? ' ranch-deco-tap" role="button" tabindex="0" data-act="deco-harvest" aria-label="사과나무에서 간식 받기' : '') + '" style="' + ranchDecoArtCss(i, s) + '"></div>';
@@ -16498,7 +16601,8 @@ function renderRanchDecos(){
       const ol = RANCH_DECO_OUTLINES[i];
       inner += '<svg class="ranch-deco-outline" viewBox="0 0 ' + ol[0] + ' ' + ol[1] + '" preserveAspectRatio="none" aria-hidden="true" focusable="false"><path fill-rule="evenodd" d="' + ol[2] + '"/></svg>';
     }
-    html += '<div class="' + cls + '" data-deco="' + def.key + '" data-idx="' + i + '" data-owned="' + (owned ? '1' : '0') + '" data-on="' + (on ? '1' : '0') + '" data-ax="' + cx.toFixed(1) + '" data-ay="' + cy.toFixed(1) + '" style="left:' + left.toFixed(2) + 'px;top:' + top.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px;z-index:' + z + '">' + inner + '</div>';
+    const fastTapAttr = fastOn ? ' data-act="deco-fast-tap" role="button" tabindex="0" aria-label="' + esc(def.name + ' 바로 강화하기' + (owned ? '' : ' · 아직 설치하지 않음')) + '"' : '';
+    html += '<div class="' + cls + '" data-deco="' + def.key + '" data-idx="' + i + '" data-owned="' + (owned ? '1' : '0') + '" data-on="' + (on ? '1' : '0') + '" data-ax="' + cx.toFixed(1) + '" data-ay="' + cy.toFixed(1) + '" style="left:' + left.toFixed(2) + 'px;top:' + top.toFixed(2) + 'px;width:' + w.toFixed(2) + 'px;height:' + h.toFixed(2) + 'px;z-index:' + z + '"' + fastTapAttr + '>' + inner + '</div>';
     if (editing){
       /* 마커(미보유 + / 보유 ON·OFF)는 소품 박스와 별도로 레이어 위에 독립 배치 — 겹침 없이 탭하기 쉽게 */
       /* v47c: 아이·어른 모두 같은 목재 단일 칩이라 마커 위치·크기도 동일 (def.mk 그대로) */
@@ -16536,6 +16640,8 @@ function renderRanchDecos(){
 function setRanchDecoEditing(on){
   if (!RANCH) return;
   RANCH.editing = !!on;
+  if (!on) fastUpgrade = false;   /* v50m: 꾸미기 모드를 나가면 바로 강화하기 자동 OFF */
+  syncRanchFastUpgradeBtn();
   hideRanchHint();
   if (on && RANCH.showEdit){ RANCH.showEdit = false; syncRanchShowBtn(); renderRanchFriends(); }   /* v46d: 꾸미기 모드 진입 시 표출 변경 모드 해제 */
   if (on) hideRanchCard();
@@ -16543,6 +16649,27 @@ function setRanchDecoEditing(on){
   if (on) showToast('꾸미기 모드 ON — 명당자리의 + 로 소품 설치, Lv 배지를 눌러 강화해요!', 'good');
 }
 function toggleRanchDecoMode(){ if (!RANCH) return; setRanchDecoEditing(!RANCH.editing); }
+/* v50m: '바로 강화하기' 토글 — OFF는 기본 목재/크림 톤, ON은 황금/에메랄드 활성 테두리 + 눌린 듯한 하이라이트 + ON 뱃지.
+   ON일 때 오브젝트를 한 번 탭하면 상세 팝업 없이 바로 1레벨 강화한다(기존 강화 규칙·비용·효과 100% 동일). */
+function syncRanchFastUpgradeBtn(){
+  const btn = $('#ranchFastUpgrade');
+  if (!btn) return;
+  const on = !!fastUpgrade;
+  btn.classList.toggle('on', on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  const lab = on ? '바로 강화하기 ON · 오브젝트를 누르면 팝업 없이 바로 강화해요 (누르면 끄기)' : '바로 강화하기 OFF · 켜면 오브젝트를 누를 때 팝업 없이 바로 강화해요';
+  btn.setAttribute('aria-label', lab); btn.title = on ? '바로 강화하기 ON' : '바로 강화하기 OFF';
+}
+function setRanchFastUpgrade(on, opts){
+  fastUpgrade = !!on;
+  syncRanchFastUpgradeBtn();
+  if (RANCH && RANCH.editing) renderRanchDecos();
+  if (!(opts && opts.silent)) showToast(fastUpgrade ? '바로 강화하기 ON — 오브젝트를 한 번 누르면 바로 강화해요!' : '바로 강화하기 OFF', fastUpgrade ? 'good' : undefined);
+}
+function toggleRanchFastUpgrade(){
+  if (!RANCH || !RANCH.editing) return;
+  setRanchFastUpgrade(!fastUpgrade);
+}
 /* v46: 목장 오브젝트 초기화 — 꾸미기 편집창의 '↺ 초기화' 버튼을 없애고 개발자 도구 11번으로 이동.
    확인 모달(로직 재사용) → S.ranchDeco={}, S.ranchDecoLv={}, S.ranchCap=Math.max(20, S.ranch.length) 초기화 · 저장 · UI 갱신 */
 function openRanchDecoResetModal(){
@@ -16731,7 +16858,8 @@ function openRanchDecoUpgradeModal(key){
   });
 }
 /* v45: 강화 실행 — 목재만 소모(어른 모드 골드 소모 0) · S.ranchDecoLv[key] = nextLv · 팝업 유지·갱신(연속 강화) */
-function upgradeRanchDeco(key){
+function upgradeRanchDeco(key, opts){
+  const fast = !!(opts && opts.fast);   /* v50m: 바로 강화하기(팝업 없이 1레벨) */
   const def = RANCH_DECO_BY_KEY[key];
   if (!def || !S || !ranchDecoOwned(key)) return false;
   const lv = getRanchDecoLv(key);
@@ -16740,7 +16868,7 @@ function upgradeRanchDeco(key){
   const cost = ranchDecoUpgradeWood(def, nextLv);
   const wood = Math.max(0, Math.round(Number(S.wood) || 0));
   if (wood < cost){
-    showToast('목재 ' + fmtNum(cost - wood) + '개가 부족해요!', 'bad');
+    showToast(fast ? '목재가 부족해요!' : ('목재 ' + fmtNum(cost - wood) + '개가 부족해요!'), 'bad');
     flashRanchWallet('wood');
     return false;
   }
@@ -16768,9 +16896,136 @@ function upgradeRanchDeco(key){
   if (key === 'fountain' && nextLv % RANCH_GREET_FOUNTAIN_STEP_LV === 0){
     cdNote = ' 모두에게 인사 쿨타임이 ' + fmtRanchGreetCdTotal(fountainGreetCooldownMs(nextLv)) + '로 줄었어요!';
   }
-  openRanchDecoUpgradeModal(key);   // 팝업을 닫지 않고 다음 레벨로 갱신 → 연속 강화
+  if (!fast) openRanchDecoUpgradeModal(key);   // 팝업을 닫지 않고 다음 레벨로 갱신 → 연속 강화 · v50m: 바로 강화하기는 팝업 없이 바로 다음 레벨로
   showToast(def.name + ' Lv.' + nextLv + ' 강화! 이로치 획득 확률 +' + fmtShinyBp(ranchDecoShinyBuffBp(nextLv)) + '% 증가' + capNote + cdNote, 'good');
   return true;
+}
+/* v50m: 바로 강화하기 탭 처리 — 팝업 없이 1레벨 강화 시도.
+   미설치(미보유) · 최대 레벨(MAX) · 목재 부족이면 토스트 안내만 하고 아무것도 바꾸지 않는다. */
+function ranchFastUpgradeTap(key){
+  const def = RANCH_DECO_BY_KEY[key];
+  if (!def || !S) return false;
+  if (!ranchDecoOwned(key)){
+    showToast(def.name + josa(def.name, '은', '는') + ' 아직 설치하지 않은 오브젝트예요!', 'bad');
+    return false;
+  }
+  const lv = getRanchDecoLv(key);
+  if (lv >= RANCH_DECO_MAX_LV){
+    showToast(def.name + josa(def.name, '은', '는') + ' 이미 Lv.' + RANCH_DECO_MAX_LV + ' MAX예요!', 'bad');
+    return false;
+  }
+  const nextLv = lv + 1;
+  const cost = ranchDecoUpgradeWood(def, nextLv);
+  const wood = Math.max(0, Math.round(Number(S.wood) || 0));
+  if (wood < cost){
+    showToast('목재가 부족해요!', 'bad');
+    flashRanchWallet('wood');
+    return false;
+  }
+  if (!upgradeRanchDeco(key, { fast: true })) return false;   // 목재 차감·레벨·저장·HUD 갱신은 기존 강화 로직 그대로
+  spawnRanchUpArrowFx(key, nextLv);
+  return true;
+}
+/* v50n: 바로 강화하기 성공 연출 — 강화된 오브젝트 주변에 심플하고 도톰한 90° 쉐브론(^) 화살표가
+   노랑→주황 세로 그라데이션(#FFE855→#FFAA20→#FF6B14 · 갈색 #6A320A 이중 stroke 외곽선)으로 빛나며,
+   로그 그래프처럼 초반에 빠르게 치솟다 급격히 감속해 멈추기 직전 스르륵 사라진다.
+   CSS: animation ranchUpFloat · cubic-bezier(0.08, 0.92, 0.22, 1) · translate(-50%, 6px → var(--rise)) · opacity 0→1→0.
+   v50o: 화살표 7개(21~26px) → 3개 · 크기 1/3(7~9px) 로 축소(좌 8px · 중앙 9px · 우 7.5px · 시차 0/60/120ms).
+   v50p: 크기 확대(좌 14px · 중앙 16px · 우 13px) + 오브젝트 밑동/양옆(fy 0.32/0.24/0.30 > 0 = 중심보다 아래)에서 출발해
+         몸통을 스치며 -72px 상승(0% 6px → 100% -72px · opacity 0→1(10%)→1(70%)→0).
+   v50r: 개수·위치·높이·상승 거리를 오브젝트 실제 렌더 크기(w×h)에 비례 — 면적비 rel=(w*h)/(sw*sh) 기준
+           작은 소품(표지판·가로등·건초·모닥불·벤치·꽃밭, rel<0.02) 1~2개 · 11~13px · 짧은 rise(표지판 28px)
+           중간 소품(분수대·텐트·피크닉, rel<0.04) 3개 · 12~16px · 중간 rise(분수대 55px)
+           큰 소품(사과나무·연못·오두막) 4~5개(상한 5) · 12~16px · 긴 rise(사과나무 73px · 오두막 78px)
+         x=-0.42w~+0.42w 랜덤(|dx|<12px 이면 재시도 · 막히면 남은 자리 예약 배치로 겹침 0) · y=+0.06h~+0.36h 랜덤 ·
+         크기·시차(0~140ms) 랜덤 · rise=clamp(20,78,round(h*0.78)) 를 --rise 로 전달해 키프레임이 var(--rise) 만큼 상승.
+         'Lv.N!' 배지도 --brise(clamp(20,46,round(rise*0.72))) 로 오브젝트 크기에 맞춰 뜬다.
+   경량 DOM + CSS 애니메이션 · pointer-events none · 종료 후 DOM 자동 제거. */
+const RANCH_UP_FX_TTL = 1150;
+function spawnRanchUpArrowFx(key, nextLv){
+  const host = $('#ranchScene');
+  if (!host) return 0;
+  const el = host.querySelector('#ranchDecoLayer .ranch-deco[data-deco="' + key + '"]');
+  if (!el) return 0;
+  const er = el.getBoundingClientRect(), sr = host.getBoundingClientRect();
+  if (!er.width || !er.height || !sr.width || !sr.height) return 0;
+  const fk = frameScale() || 1;
+  const sw = sr.width / fk, sh = sr.height / fk;
+  const w = er.width / fk, h = er.height / fk;
+  const cx = (er.left + er.width / 2 - sr.left) / fk, cy = (er.top + er.height / 2 - sr.top) / fk;
+  /* 90° 쉐브론(^): M4 13 → L12 5 → L20 13 (두 벡터 (-8,8)·(8,8) 내적 0 = 정확히 90°).
+     뒤에 갈색 굵은 stroke(#6A320A), 앞에 공용 그라데이션 stroke — filter 없이 이중 stroke 로 잔디·하늘 위에서 또렷하게. */
+  const CHEV_D = 'M4 13 L12 5 L20 13';
+  const chev = '<svg class="rua-arrow" viewBox="0 0 24 16" aria-hidden="true" focusable="false">'
+    + '<path class="rua-chev-out" d="' + CHEV_D + '" fill="none" stroke="#6A320A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '<path class="rua-chev-fill" d="' + CHEV_D + '" fill="none" stroke="url(#ranchUpChevGrad)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>'
+    + '</svg>';
+  const AR = 16 / 24;   /* viewBox 24×16 비율 */
+  /* v50r: 개수 — 오브젝트 실제 면적이 무대 면적에서 차지하는 비율(무대 크기가 달라도 같은 기준).
+     390×844 실측 rel: 표지판 0.0057 · 가로등 0.0076 · 건초 0.0096 · 모닥불 0.0117 · 벤치 0.0120 · 꽃밭 0.0128 → 작은 소품 1~2개
+                      분수대 0.0285 · 텐트 0.0329 · 피크닉 0.0349 → 중간 소품 3개
+                      사과나무 0.0433 · 연못 0.0491 · 오두막 0.0818 → 큰 소품 4~5개(상한 5개) */
+  const rel = (w * h) / Math.max(1, sw * sh);
+  const tiny = rel < 0.02;
+  const count = tiny ? (1 + Math.floor(Math.random() * 2)) : (rel < 0.04 ? 3 : (4 + Math.floor(Math.random() * 2)));
+  /* v50r: 상승 거리 rise — 오브젝트 높이(h)의 78%, 20~78px. 배지 상승 거리 brise — rise의 72%, 20~46px */
+  const rise = Math.round(Math.max(20, Math.min(78, h * 0.78)));
+  const brise = Math.max(20, Math.min(46, Math.round(rise * 0.72)));
+  const sLo = tiny ? 11 : 12, sHi = tiny ? 13 : 16;   /* 작은 소품은 11~13px 로 살짝 아담하게 · 나머지 12~16px */
+  /* v50r: x — -0.42w ~ +0.42w 랜덤. 앞서 뽑은 화살표와 중심 간격 |dx| < 12px 이면 다시 뽑아 뭉침 방지(최대 24회).
+     그래도 자리가 없으면(간격 12px 를 지킬 최소 여유만 남기고) 왼쪽부터 남은 자리를 예약해 랜덤 배치 — 화살표끼리 겹침 0. */
+  const xLo = cx - w * 0.42, xHi = cx + w * 0.42;
+  const xs = [];
+  for (let i = 0; i < count; i++){
+    let pick = null, best = xLo, bestD = -1;
+    for (let t = 0; t < 24; t++){
+      const cand = xLo + Math.random() * (xHi - xLo);
+      let md = 1e9;
+      for (let j = 0; j < xs.length; j++) md = Math.min(md, Math.abs(cand - xs[j]));
+      if (md >= 12){ pick = cand; break; }
+      if (md > bestD){ bestD = md; best = cand; }
+    }
+    xs.push(pick === null ? best : pick);
+  }
+  xs.sort(function(a, b){ return a - b; });
+  if (count > 1 && (xHi - xLo < 12 * (count - 1) || xs.some(function(x, i){ return i > 0 && x - xs[i - 1] < 12; }))){
+    for (let i = 0; i < count; i++){
+      const lo = i ? xs[i - 1] + 12 : xLo;
+      const hi = Math.max(lo, xHi - 12 * (count - 1 - i));
+      xs[i] = lo + Math.random() * (hi - lo);
+    }
+  }
+  const spots = [];
+  for (let i = 0; i < count; i++){
+    const size = Math.round(sLo + Math.random() * (sHi - sLo));
+    spots.push({ x: xs[i], fy: 0.06 + Math.random() * 0.30, size: size, eh: Math.round(size * AR * 10) / 10, dl: Math.floor(Math.random() * 141) });
+  }
+  const box = document.createElement('div');
+  box.className = 'ranch-up-fx';
+  box.setAttribute('aria-hidden', 'true');
+  let out = '';
+  for (let i = 0; i < spots.length; i++){
+    const sp = spots[i];
+    const ew = sp.size, eh = sp.eh;
+    const lx = Math.max(ew / 2 + 2, Math.min(sw - ew / 2 - 2, sp.x));   /* left = 화살표 중심 x (translate(-50%) 로 가운데 정렬) */
+    /* v50r: 클램프 — ly 는 상승 후 꼭짓점이 무대 위 끝(rise+4) 아래에 머물 만큼만 끌어올린다.
+       (기존 eh+72+4 는 화살표 높이만큼 ly 를 밀어 올려 낮은 표지판의 출발점이 점프하는 원인) */
+    const ly = Math.max(rise + 4, Math.min(sh - eh - 6, cy + h * sp.fy - eh / 2));
+    const dur = 780 + ((i * 37 + nextLv * 17) % 141);   /* 780~920ms — 연타해도 매번 조금씩 다른 리듬 */
+    out += '<span class="rua" style="left:' + lx.toFixed(1) + 'px;top:' + ly.toFixed(1) + 'px;width:' + ew + 'px;height:' + eh + 'px;--dur:' + dur + 'ms;--dl:' + sp.dl + 'ms;--rise:-' + rise + 'px">' + chev + '</span>';
+  }
+  /* 위쪽 'Lv.N!' 미니 배지 — 같은 로그 감속 커브로 함께 떠오르며 사라진다(left = 배지 중심 x · --brise 는 오브젝트 높이 비례) */
+  const bw = 54;
+  const bx = Math.max(bw / 2 + 3, Math.min(sw - bw / 2 - 3, cx));
+  const by = Math.max(52, Math.min(sh - 24, cy - h * 0.4 - 24));
+  out += '<span class="rua-badge" style="left:' + bx.toFixed(1) + 'px;top:' + by.toFixed(1) + 'px;--dur:900ms;--dl:40ms;--brise:-' + brise + 'px">Lv.' + nextLv + '!</span>';
+  box.innerHTML = out;
+  host.appendChild(box);
+  box._cleanTimer = setTimeout(function(){
+    box._cleanTimer = 0;
+    if (box.parentNode) box.parentNode.removeChild(box);
+  }, RANCH_UP_FX_TTL);
+  return spots.length;
 }
 /* 보유 소품 숨기기/보이기 — 강화 팝업 우상단 눈 토글에서 호출(v45b). 팝업은 닫지 않고 제자리 DOM만 갱신 */
 function toggleRanchDecoEye(key){
@@ -17724,6 +17979,7 @@ function openRanch(){
   RANCH = { mons: [], sel: null, lastTs: 0, raf: 0, hintTimer: 0, alive: true, b: null,
     editing: false, showEdit: false, fxT: { fountain: 6 + Math.random() * 5, tent: 8 + Math.random() * 6 },
     emotes: [], emoteT: 1.6 + Math.random() * 1.8, greetTick: -1 };   /* v44: 꾸미기 모드 · 기능 건물 연출 타이머 / v44d: 감정표현 리액션 / v44g: 모두 인사 쿨타임 / v46d: 표출 변경 모드 */
+  fastUpgrade = false; syncRanchFastUpgradeBtn();   /* v50m: 목장에 들어올 때 바로 강화하기는 항상 OFF로 시작 */
   const scene = $('#ranchScene');
   const eico = $('#ranchEmptyIco');
   if (eico && !eico.firstChild) eico.innerHTML = RANCH_ICON;
@@ -17781,7 +18037,8 @@ function closeRanch(){
     if (RANCH.emotes) RANCH.emotes.slice().forEach(removeRanchEmote);
   }
   const scene = $('#ranchScene');
-  if (scene) $$('.ranch-mon, .ranch-spark, .ranch-emote', scene).forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); });
+  fastUpgrade = false; syncRanchFastUpgradeBtn();   /* v50m: 바로 강화하기 상태 초기화 */
+  if (scene) $$('.ranch-mon, .ranch-spark, .ranch-emote, .ranch-up-fx', scene).forEach(function(el){ if (el.parentNode) el.parentNode.removeChild(el); });
   const dLayer = $('#ranchDecoLayer'); if (dLayer) dLayer.innerHTML = '';
   if (scene){
     scene.classList.remove('deco-editing');
@@ -17991,6 +18248,7 @@ function onDocClick(ev){
       if (mactAct === 'dev-att-bulk5'){ if (devMode) devAttendanceApply({ unlocked: 5, claimed: [], open: true }); return; }   /* v50k: 개발자 도구 19 — 5일치 미수령 */
       if (mactAct === 'dev-att-all28'){ if (devMode) devAttendanceApply({ unlocked: 28, claimed: [], open: true }); return; }  /* v50k: 개발자 도구 20 — 1~28일 전체 미수령 */
       if (mactAct === 'dev-att-eggsonly'){ if (devMode) devAttendanceApply({ unlocked: 28, claimed: [1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,26,27], open: true }); return; }  /* v50k: 개발자 도구 21 — 알 4칸(14·21·25·28)만 미수령 */
+      if (mactAct === 'dev-wood-10k'){ if (devMode) devWoodAdd10000(); return; }   /* v50q: 개발자 도구 22 — 🪵 목재 +10,000 지급 */
       if (mactAct === 'prism-shiny-mode'){ prismPickSetShiny(mact.dataset.mode === 'shiny'); return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
@@ -18046,9 +18304,11 @@ function onDocClick(ev){
     case 'ranch-show-edit': toggleRanchShowEdit(); break;
     case 'ranch-sort': cycleRanchSort(); break;   /* v48m 목장 친구 정렬 3단 순환 */
     case 'deco-mode': toggleRanchDecoMode(); break;
-    case 'deco-buy': openRanchDecoModal(t.dataset.deco || ''); break;
+    case 'deco-fast-toggle': toggleRanchFastUpgrade(); break;   /* v50m: 바로 강화하기 ON/OFF 토글 */
+    case 'deco-fast-tap': if (fastUpgrade) ranchFastUpgradeTap(t.dataset.deco || ''); break;   /* v50m: 바로 강화하기 ON 상태 오브젝트 1탭 */
+    case 'deco-buy': if (fastUpgrade) ranchFastUpgradeTap(t.dataset.deco || ''); else openRanchDecoModal(t.dataset.deco || ''); break;
     case 'deco-toggle': toggleRanchDeco(t.dataset.deco || ''); break;
-    case 'deco-upgrade': ev.stopPropagation(); openRanchDecoUpgradeModal(t.dataset.deco || ''); break;
+    case 'deco-upgrade': ev.stopPropagation(); if (fastUpgrade) ranchFastUpgradeTap(t.dataset.deco || ''); else openRanchDecoUpgradeModal(t.dataset.deco || ''); break;
     case 'deco-harvest': harvestRanchTree(); break;
     case 'ranch-greet': ranchGreetAll(); break;
     case 'bg-set': setBgMode(t.dataset.bg || 'auto'); break;
@@ -18154,7 +18414,7 @@ function introHonorific(name, gender){
   return String(name || '') + (gender === 'female' ? '양' : '군');
 }
 
-/* 인트로 완료 후의 신규 트레이너 세이브: 300G · 고른 스타팅 1마리(대표) · 추가 알 없음 · 도감 1종 */
+/* 인트로 완료 후의 신규 트레이너 세이브: 1,000G(v50m) · 고른 스타팅 1마리(대표) · 추가 알 없음 · 도감 1종 */
 function buildOnboardingState(name, gender, starterId, mode){
   const now = Date.now();
   const s = baseState();
