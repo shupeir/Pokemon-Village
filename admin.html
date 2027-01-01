@@ -505,6 +505,12 @@ button, a, [role="button"], input, textarea, select, label{ touch-action:manipul
 .cmd-body{ flex:1; min-width:0; display:flex; flex-direction:column; gap:1px; }
 .cmd-body b{ font-size:12.5px; font-weight:700; color:var(--cream); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .cmd-body small{ font-family:var(--font-mono); font-size:10px; color:var(--muted2); }
+/* v50t: gift_mail 명령 이력에 giftId + 원클릭 복사 */
+.cmd-giftid{ display:flex; align-items:center; gap:6px; min-width:0; margin-top:1px; }
+.cmd-giftid code{ flex:1 1 auto; min-width:0; font-family:var(--font-mono); font-size:10.5px; line-height:1.45; color:var(--gold2); word-break:break-all; user-select:all; }
+.cmd-giftid-copy{ flex-shrink:0; padding:3px 8px; background:none; border:1px solid var(--line2); border-radius:7px; color:var(--gold2); font-family:inherit; font-size:10.5px; font-weight:700; line-height:1.3; white-space:nowrap; cursor:pointer; }
+.cmd-giftid-copy:hover{ border-color:var(--gold); color:var(--cream); }
+.cmd-giftid-copy:active{ transform:scale(.96); }
 .cmd-cancel{
   padding:4px 7px; background:none; border:1px solid var(--line2); border-radius:8px;
   color:var(--muted); font-size:10.5px; cursor:pointer;
@@ -2616,8 +2622,13 @@ function renderCommands(){
     var timeAttr = c.createdAt ? ' data-rel-ms="' + c.createdAt.getTime() + '" title="' + esc(c.createdAt.toLocaleString('ko-KR')) + '"' : '';
     var timeText = c.createdAt ? relTime(c.createdAt) : '방금';
     var silent = (c.params && c.params.silent) ? ' · 조용히' : '';
+    var giftRow = '';
+    if (c.type === 'gift_mail' && c.params && c.params.giftId){
+      var gidText = String(c.params.giftId);
+      giftRow = '<span class="cmd-giftid"><code>' + esc(gidText) + '</code><button type="button" class="cmd-giftid-copy" data-copy-giftid="' + esc(gidText) + '">복사</button></span>';
+    }
     return '<div class="cmd-item">' + status
-      + '<span class="cmd-body"><b>' + esc(cmdLabel(c)) + '</b><small><span' + timeAttr + '>' + timeText + '</span>' + silent + '</small></span>'
+      + '<span class="cmd-body"><b>' + esc(cmdLabel(c)) + '</b>' + giftRow + '<small><span' + timeAttr + '>' + timeText + '</span>' + silent + '</small></span>'
       + (pending ? '<button type="button" class="cmd-cancel" data-cancel="' + esc(c.id) + '">취소</button>' : '')
       + '</div>';
   }).join('');
@@ -2697,7 +2708,34 @@ function sendCommand(type, params){
     showToast(firestoreErrorKo(err), true);
   });
 }
+/* v50t: 텍스트 원클릭 복사(클립보드 API + execCommand 폴백) */
+function copyTextToClipboard(text, onDone, onFail){
+  var fallback = function(){
+    try{
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.top = '-9999px'; ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus(); ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      if (ok) onDone(); else if (onFail) onFail();
+    }catch(e){ if (onFail) onFail(); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ onDone(); }, fallback);
+  } else fallback();
+}
 cmdHistory.addEventListener('click', function(ev){
+  var cp = ev.target.closest('button[data-copy-giftid]');
+  if (cp){
+    var gid = cp.getAttribute('data-copy-giftid') || '';
+    copyTextToClipboard(gid,
+      function(){ showToast('giftId 복사 완료!'); },
+      function(){ showToast('복사하지 못했어요. 직접 선택해 복사해 주세요', true); });
+    return;
+  }
   var b = ev.target.closest('button[data-cancel]');
   if (!b || !FB || !selectedKey) return;
   var id = b.getAttribute('data-cancel');
