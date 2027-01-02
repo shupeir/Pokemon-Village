@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light only" />
 <title>포켓몬 빌리지</title>
-<meta name="pkv-build" content="bc236f8c8705" />
+<meta name="pkv-build" content="b24cc9afbcce" />
 <meta name="description" content="나만의 포켓몬을 부화시키고 키워봐요!" />
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="포켓몬 빌리지" />
@@ -4932,6 +4932,8 @@ body.ranch-open{ overflow:hidden; }
   font-family:'Jua','Pretendard',sans-serif; font-weight:400; line-height:1.12; text-align:center;
   touch-action:manipulation;
 }
+/* v50v: 날짜·보상은 .q-ms-in 안에 들어간다 — 완료(.claimed)일 때 이 안쪽만 채도·투명도를 낮추고 완료 도장은 바깥에 둔다 */
+.q-ms-in{ display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; width:100%; min-width:0; }
 .q-ms-day{ font-size:12px; color:#5A3417; white-space:nowrap; }
 /* v49f: 연속 달성 마일스톤 보상도 퀘스트 보상 슬롯처럼 밝은 크림/아이보리 둥근 네모 박스 안에 아이콘 + 순수 검정 숫자 */
 .q-ms-rew{ display:flex; align-items:center; justify-content:center; flex-wrap:nowrap; gap:2px; min-width:0; width:100%; }
@@ -4944,14 +4946,24 @@ body.ranch-open{ overflow:hidden; }
 .q-ms-ico .q-wood-ico{ width:20px; height:20px; }
 .q-ms-ico .item-ico{ width:19px; height:19px; display:block; object-fit:contain; }
 .q-ms-num{ position:absolute; right:2px; bottom:1px; pointer-events:none; font-family:'Bebas Neue','Pretendard',sans-serif; font-variant-numeric:tabular-nums; font-weight:400; font-size:11px; line-height:1; letter-spacing:.02em; color:#1E1B18; text-shadow:none; -webkit-text-stroke:0; white-space:nowrap; }
+/* v50x: 연속 달성 3단계 표현 — ① 수령 가능: 황금 테두리 + 밝은 강조 배경(펄스 숨쉬기·받기 배지 없음)
+   ② 수령 완료: 안쪽(날짜·보상) grayscale(.75) + opacity .55·회색 카드 + 카드 정중앙의 선명한 빨간 완료 도장(.stamp-done)
+   ③ 잠김: 기본(도장 없음) · 블러·will-change 사용 안 함 */
 .q-ms.claimable{
-  background:linear-gradient(180deg,#FFE88A,#FFC94A); border-color:#B0852A; color:#6B3B00; cursor:pointer;
-  box-shadow: 0 0 0 2px rgba(255,200,61,.6), inset 0 1px 0 rgba(255,255,255,.55);
+  background:linear-gradient(180deg,#FFF3AC,#FFD24A); border-color:#D1910A; color:#6B3B00; cursor:pointer;
 }
 .q-ms.claimable .q-ms-day{ color:#5A2E00; }
 .q-ms.claimable .q-ms-num{ color:#1E1B18; }
-.q-ms:active.claimable{ transform:translateY(1px); }
-.q-ms.claimed{ opacity:.78; background:linear-gradient(180deg,#EFE3C8,#E2D2AE); }
+.q-ms:active.claimable{
+  transform:translateY(1px) scale(.97);
+  box-shadow: 0 0 0 2px rgba(255,205,64,.7), inset 0 1px 0 rgba(255,255,255,.55);
+}
+.q-ms.claimed{ background:linear-gradient(180deg,#E8DECA,#D7CAAF); border-color:#A9997C; color:#8A7A62; }
+.q-ms.claimed .q-ms-in{ filter:grayscale(.75); opacity:.55; }
+.q-ms.claimed .q-ms-day{ color:#5F5342; }
+.q-ms.claimed .q-ms-num{ color:#3B342B; }
+/* v50x: 완료 도장은 카드 정중앙 — .q-ms-in 바깥(필터·투명도 영향 없음) 이라 선명한 빨간색 그대로 · 36px, 살짝 기울임 */
+.q-ms .stamp-done{ position:absolute; top:50%; left:50%; right:auto; bottom:auto; width:36px; height:36px; margin:0; transform:translate(-50%,-50%) rotate(-10deg); }
 .q-ms.locked{ opacity:.86; }
 
 .q-all{
@@ -5163,6 +5175,7 @@ body.ranch-open{ overflow:hidden; }
   .q-ms-ico .q-wood-ico{ width:19px; height:19px; }
   .q-ms-ico .item-ico{ width:18px; height:18px; }
   .q-ms-num{ font-size:10px; }
+  .q-ms .stamp-done{ width:34px; height:34px; }
   .qk-name{ font-size:11px; }
   .qk-stamp{ width:40px; height:40px; font-size:8px; right:-5px; }
   .q-sec-t{ font-size:12.5px; }
@@ -6542,13 +6555,14 @@ function registerDexShiny(id, when, shiny){
   else if (!Number.isFinite(Number(S.dexShiny[n].firstAt))) S.dexShiny[n].firstAt = t;
   return true;
 }
-/* ─ v49h 이로치 중복 방어(B안) ─
-   형님 확정: "B안으로 1회 중복시 다음 미보유 이로치 확정처리".
+/* ─ v49h 이로치 중복 방어(B안) · v50y 1회 내부 재추첨 완화 ─
+   형님 확정: "B안으로 1회 중복시 다음 미보유 이로치 확정처리" → v50y: "스택 0에서 중복이면 한 번 더 뽑아 두 번째 결과로 지급, 두 번째도 중복이면 스택 1".
    · 하위 4등급(normal/advanced/rare/epic)에만 적용 — 전설(legend)은 초월 재료 확보를 위해 중복 완전 허용(방어 미적용 · 스택 무변경)
-   · 이미 보유한 이로치가 또 뜨면 1회는 그대로 허용하고 스택을 1로, 스택이 1인데 또 중복이 뜨면
-     같은 등급의 미보유 이로치 중 랜덤 1마리로 교체하고 스택을 0으로 초기화한다
+   · 이미 보유한 이로치가 또 떴는데 스택이 0이면, 같은 등급의 이로치 가능 전체 풀에서 내부적으로 1회 재추첨해
+     두 번째 결과(rid2)로 지급한다 — 두 번째가 미보유면 스택 0, 두 번째도 보유 중복이면 그 결과 그대로 지급하고 스택을 1로
+   · 스택이 1인데 또 중복이 뜨면 같은 등급의 미보유 이로치 중 랜덤 1마리로 교체하고 스택을 0으로 초기화한다
    · 미보유 이로치가 나오면 스택 0 · 해당 등급 이로치를 100% 모았으면 중복 그대로 허용하고 스택 0
-   · S.shinyDupStack = { normal:0, advanced:0, rare:0, epic:0 } (등급별 독립 0/1 정수) · UI 어디에도 스택 수치를 노출하지 않는다(S.dupStack 숨은 스택과 같은 원칙) */
+   · S.shinyDupStack = { normal:0, advanced:0, rare:0, epic:0 } (등급별 독립 0/1 정수) · UI 어디에도 스택 수치·재추첨 안내를 노출하지 않는다(S.dupStack 숨은 스택과 같은 원칙) */
 function normalizeShinyDupStack(raw){
   const out = { normal:0, advanced:0, rare:0, epic:0 };
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
@@ -6573,8 +6587,17 @@ function applyShinyDupDefense(eggGrade, id, shiny){
       return nid;
     }
     if (!candidates.length){ S.shinyDupStack[g] = 0; return id; }   // 해당 등급 이로치 100% 달성 — 중복 그대로 허용·스택은 쌓지 않는다
-    S.shinyDupStack[g] = 1;     // 이번 1회 중복은 그대로 허용 → 다음 중복은 미보유 확정
-    return id;
+    /* v50y: 스택 0 중복 → 같은 등급의 이로치 가능 전체 풀에서 내부 1회 재추첨, 두 번째 결과로 지급 */
+    const rerollPool = (BY_GRADE[g] || []).filter(function(cid){ return canBeShinySpecies(cid); });
+    const rid2 = rerollPool.length ? rerollPool[Math.floor(Math.random() * rerollPool.length)] : id;
+    if (!isShinyDexOwned(rid2)){
+      S.shinyDupStack[g] = 0;
+      /* 재추첨으로 종이 바뀌었을 때 일반 도감에 미등록 종이면 어른 모드 숨은 중복 스택(dupStack)도 0으로 초기화 */
+      if (isAdultMode() && S.dex && !S.dex[rid2]) S.dupStack = 0;
+      return rid2;
+    }
+    S.shinyDupStack[g] = 1;     // 두 번째 결과도 보유 중복 → 그대로 지급하고 다음 중복은 미보유 확정
+    return rid2;
   }
   S.shinyDupStack[g] = 0;       // 미보유 이로치 획득 → 스택 초기화
   return id;
@@ -9607,10 +9630,15 @@ function qClaimStreak(days){
   S.questStreak.claimed[days] = true;
   const got = qRewardAdd({ gold:0, wood: ms.wood, items: ms.items });
   scheduleSave(true);
-  SFX.play('affinity-up');
   updateHeader(true);
   if (currentTab === 'mission') renderMission(); else renderNav();
-  showToast('연속 달성 ' + days + '일 보상! ' + got, 'good');
+  /* v50v: 수령 연출 — 출석체크·사냥·선물 수령이 쓰는 기존 아이템 획득 연출(openAttendanceRewardOverlay: 회전 빛살 +
+     목재·아이템 타일 + [이름 ×N] 라벨 + egg-normal 효과음)을 그대로 재사용한다. 별도 도장 낙하 연출 없음. */
+  const parts = [];
+  if (ms.wood > 0) parts.push({ kind:'wood', amount: ms.wood });
+  Object.keys(ms.items || {}).forEach(function(k){ const n = Math.round(Number(ms.items[k]) || 0); if (n > 0) parts.push({ kind:'item', item:k, count:n }); });
+  const ov = openAttendanceRewardOverlay('연속 달성 ' + days + '일 보상!', parts, null);
+  if (!ov) showToast('연속 달성 ' + days + '일 보상! ' + got, 'good');
 }
 function qClaimWeekly(i){
   if (!isAdultMode()) return;
@@ -9764,9 +9792,13 @@ function qStreakCardHtml(qd){
     const cls = claimed ? ' claimed' : (claimable ? ' claimable' : ' locked');
     /* v49f: 목재·아이템 보상 모두 밝은 크림색 작은 둥근 네모 슬롯(.q-ms-slot) 안에 아이콘 + 순수 검정 숫자 · 아이템 수량 앞 × 제거 */
     const its = Object.keys(m.items).map(function(k){ return '<span class="q-ms-slot q-ms-item" data-rw="' + esc(k) + '"><span class="q-ms-ico">' + (ITEM_ICON[k] || '') + '</span><span class="q-ms-num">' + fmtNum(m.items[k]) + '</span></span>'; }).join('');
-    const inner = '<span class="q-ms-day">' + m.days + '일' + (claimed ? ' ✓' : '') + '</span>'
-      + '<span class="q-ms-rew"><span class="q-ms-slot q-ms-rw" data-rw="wood"><span class="q-ms-ico">' + qWoodIco() + '</span><span class="q-ms-num">' + fmtNum(m.wood) + '</span></span>' + its + '</span>';
+    /* v50v: 3단계 표현 — 날짜·보상은 .q-ms-in 안에 넣어 완료(.claimed)일 때만 채도·투명도를 낮추고,
+       완료 도장은 그 바깥에 둬 선명한 빨간색을 유지한다. 완료 칸의 작은 ✓ 는 도장과 중복이라 뺀다.
+       v50x: 받기 배지 제거(수령 가능 칸은 황금 테두리·배경만으로 표시) · 완료 도장은 CSS에서 카드 정중앙 배치. */
+    const inner = '<span class="q-ms-in"><span class="q-ms-day">' + m.days + '일</span>'
+      + '<span class="q-ms-rew"><span class="q-ms-slot q-ms-rw" data-rw="wood"><span class="q-ms-ico">' + qWoodIco() + '</span><span class="q-ms-num">' + fmtNum(m.wood) + '</span></span>' + its + '</span></span>';
     if (claimable) return '<button type="button" class="q-ms' + cls + '" data-act="q-streak-claim" data-days="' + m.days + '" aria-label="' + m.days + '일 연속 달성 보상 받기">' + inner + '</button>';
+    if (claimed) return '<div class="q-ms' + cls + '" data-ms="' + m.days + '">' + inner + stampDoneHtml() + '</div>';
     return '<div class="q-ms' + cls + '" data-ms="' + m.days + '">' + inner + '</div>';
   }).join('');
   let allRight;
@@ -14231,6 +14263,8 @@ function openDevMenu(){
       + '<button type="button" class="btn green wide dev-menu-btn dev-att-all28-btn" id="devAttAll28Btn" data-act="dev-att-all28"><b>20. 📅 1~28일 전체 미수령 (알 부족 부분 수령 테스트)</b><small>28일치를 모두 미수령으로 쌓아 빈 알 칸이 부족할 때 일괄 수령을 테스트해요</small></button>'
       + '<button type="button" class="btn green wide dev-menu-btn dev-att-eggsonly-btn" id="devAttEggOnlyBtn" data-act="dev-att-eggsonly"><b>21. 📅 알 칸 4개만 미수령 남기기 (14·21·25·28일)</b><small>7일차 고급 알과 비알 보상은 수령 완료, 남은 알 4칸만 미수령으로 남겨요</small></button>'
       + '<button type="button" class="btn wood wide dev-menu-btn dev-wood-10k-btn" id="devWood10kBtn" data-act="dev-wood-10k"><b>22. 🪵 목재 +10,000 지급</b><small>보유 목재에 10,000개를 바로 더해요</small></button>'
+      + '<button type="button" class="btn primary wide dev-menu-btn dev-streak-7-btn" id="devStreak7Btn" data-act="dev-streak-7"><b>23. 🔥 연속 달성 7일 테스트</b><small>3일=완료 · 7일=받기 가능 · 14·30일=잠김 상태로 만들고 퀘스트 탭을 열어요</small></button>'
+      + '<button type="button" class="btn red wide dev-menu-btn dev-streak-reset-btn" id="devStreakResetBtn" data-act="dev-streak-reset"><b>24. 🔥 연속 달성 초기화</b><small>연속 달성 일수와 수령 기록(3·7·14·30일)을 0일 미수령 상태로 되돌려요</small></button>'
       + '<button type="button" class="dev-off-btn" data-act="dev-off">개발자 모드 끄기</button>'
       + '</div>',
     actions: [{ label:'닫기', cls:'wood', fn:function(){ closeModal(); } }]
@@ -14267,6 +14301,35 @@ function devWoodAdd10000(){
     renderPage();                   // 현재 탭(홈·상점·업적 등)의 목재 표시 갱신
   }
   showToast('목재 +10,000 지급! (보유 ' + fmtNum(S.wood) + '개)', 'good');
+}
+/* v50w: 개발자 도구 23. 🔥 연속 달성 7일 테스트 — 3일=완료(도장) · 7일=받기 가능 · 14·30일=잠김 상태를 만든다.
+   어른 모드면 퀘스트 탭을 바로 열어 확인하게 하고, 아이 모드면 S.mode 는 그대로 둔 채 저장만 하고 안내 토스트를 띄운다. */
+function devStreakSetTest7(){
+  if (!devMode || !S || introSaveLocked) return;
+  S.questStreak = { count: 7, lastDoneDay: localDateKey(), claimed: { 3: true } };
+  closeModal();
+  saveNow();
+  updateHeader(true);
+  if (isAdultMode()){
+    qEnsureQuests();
+    switchTab('mission');     // 퀘스트 탭 열기(렌더까지 수행)
+    showToast('연속 달성 7일 테스트 상태로 설정했어요! (3일 완료 · 7일 받기 가능)', 'good');
+  } else {
+    renderAll();
+    showToast('연속 달성 7일 테스트 상태를 저장했어요! 어른 모드로 전환하면 확인할 수 있어요', 'good');
+  }
+}
+/* v50w: 개발자 도구 24. 🔥 연속 달성 초기화 — 연속 일수·수령 기록(3·7·14·30일)을 0일 미수령 상태로 되돌린다. */
+function devStreakReset(){
+  if (!devMode || !S || introSaveLocked) return;
+  S.questStreak = { count: 0, lastDoneDay: '', claimed: {} };
+  closeModal();
+  saveNow();
+  updateHeader(true);
+  if (isAdultMode()){
+    if (currentTab === 'mission') renderMission(); else renderNav();
+  }
+  showToast('연속 달성 기록을 초기화했어요! (0일째)', 'good');
 }
 /* 개발자 도구: 보관소의 모든 알을 즉시 부화(기존 rollSpeciesForEgg·도감 등록 로직 재사용) */
 function devHatchAllEggs(){
@@ -18268,6 +18331,8 @@ function onDocClick(ev){
       if (mactAct === 'dev-att-all28'){ if (devMode) devAttendanceApply({ unlocked: 28, claimed: [], open: true }); return; }  /* v50k: 개발자 도구 20 — 1~28일 전체 미수령 */
       if (mactAct === 'dev-att-eggsonly'){ if (devMode) devAttendanceApply({ unlocked: 28, claimed: [1,2,3,4,5,6,7,8,9,10,11,12,13,15,16,17,18,19,20,22,23,24,26,27], open: true }); return; }  /* v50k: 개발자 도구 21 — 알 4칸(14·21·25·28)만 미수령 */
       if (mactAct === 'dev-wood-10k'){ if (devMode) devWoodAdd10000(); return; }   /* v50q: 개발자 도구 22 — 🪵 목재 +10,000 지급 */
+      if (mactAct === 'dev-streak-7'){ if (devMode) devStreakSetTest7(); return; }   /* v50w: 개발자 도구 23 — 🔥 연속 달성 7일 테스트 */
+      if (mactAct === 'dev-streak-reset'){ if (devMode) devStreakReset(); return; }   /* v50w: 개발자 도구 24 — 🔥 연속 달성 초기화 */
       if (mactAct === 'prism-shiny-mode'){ prismPickSetShiny(mact.dataset.mode === 'shiny'); return; }
       if (mactAct === 'prism-pick'){ prismPickChoose(Number(mact.dataset.id)); return; }
       if (mactAct === 'dev-off'){ closeModal(); setDevMode(false); showToast('개발자 모드 OFF'); return; }
